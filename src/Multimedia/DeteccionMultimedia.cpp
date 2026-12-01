@@ -82,6 +82,49 @@ namespace Multimedia
             return true;
         }
 
+
+        TipoArchivoMultimedia ClasificarArchivo(const QString& extension)
+        {
+            static const QSet<QString> extensionesVideo{
+                QStringLiteral("3g2"), QStringLiteral("3gp"), QStringLiteral("asf"),
+                QStringLiteral("avi"), QStringLiteral("divx"), QStringLiteral("flv"),
+                QStringLiteral("m2ts"), QStringLiteral("m2v"), QStringLiteral("m4v"),
+                QStringLiteral("mkv"), QStringLiteral("mov"), QStringLiteral("mp4"),
+                QStringLiteral("mpe"), QStringLiteral("mpeg"), QStringLiteral("mpg"),
+                QStringLiteral("mts"), QStringLiteral("mxf"), QStringLiteral("ogm"),
+                QStringLiteral("ogv"), QStringLiteral("qt"), QStringLiteral("rm"),
+                QStringLiteral("rmvb"), QStringLiteral("ts"), QStringLiteral("vob"),
+                QStringLiteral("webm"), QStringLiteral("wmv"), QStringLiteral("wtv")
+            };
+            static const QSet<QString> extensionesAudio{
+                QStringLiteral("aac"), QStringLiteral("ac3"), QStringLiteral("aif"),
+                QStringLiteral("aiff"), QStringLiteral("alac"), QStringLiteral("amr"),
+                QStringLiteral("ape"), QStringLiteral("au"), QStringLiteral("caf"),
+                QStringLiteral("dff"), QStringLiteral("dsf"), QStringLiteral("flac"),
+                QStringLiteral("m4a"), QStringLiteral("mid"), QStringLiteral("midi"),
+                QStringLiteral("mka"), QStringLiteral("mp2"), QStringLiteral("mp3"),
+                QStringLiteral("mpc"), QStringLiteral("ogg"), QStringLiteral("opus"),
+                QStringLiteral("tak"), QStringLiteral("tta"), QStringLiteral("wav"),
+                QStringLiteral("wma"), QStringLiteral("wv")
+            };
+            static const QSet<QString> extensionesSubtitulo{
+                QStringLiteral("ass"), QStringLiteral("idx"), QStringLiteral("lrc"),
+                QStringLiteral("mpl"), QStringLiteral("sami"), QStringLiteral("scc"),
+                QStringLiteral("sbv"), QStringLiteral("smi"), QStringLiteral("srt"),
+                QStringLiteral("ssa"), QStringLiteral("sub"), QStringLiteral("sup"),
+                QStringLiteral("vtt")
+            };
+
+            if (extensionesVideo.contains(extension))
+                return TipoArchivoMultimedia::Video;
+            if (extensionesAudio.contains(extension))
+                return TipoArchivoMultimedia::Audio;
+            if (extensionesSubtitulo.contains(extension))
+                return TipoArchivoMultimedia::Subtitulo;
+
+            return TipoArchivoMultimedia::Auxiliar;
+        }
+
 #ifdef Q_OS_WIN
 
         struct CerrarManejadorWindows
@@ -611,6 +654,55 @@ namespace Multimedia
             "La consulta de archivos abiertos solo está disponible en Windows."
         );
 #endif
+        return resultado;
+    }
+
+
+    ResultadoAnalisisArchivosAbiertos DeteccionMultimedia::AnalizarArchivosAbiertos(
+        const ResultadoArchivosAbiertos& archivos)
+    {
+        ResultadoAnalisisArchivosAbiertos resultado;
+        if (!archivos.soportado || !archivos.correcto)
+        {
+            resultado.error = archivos.error.isEmpty()
+                ? QStringLiteral("No hay una enumeración válida de archivos abiertos.")
+                : archivos.error;
+            return resultado;
+        }
+
+        resultado.archivos.reserve(archivos.rutas.size());
+        for (const QString& ruta : archivos.rutas)
+        {
+            ArchivoAbiertoAnalizado archivo;
+            archivo.ruta = ruta;
+            archivo.nombre = Texto::AnalizadorNombres::Analizar(ruta);
+            archivo.tipo = ClasificarArchivo(archivo.nombre.extension);
+            resultado.archivos.push_back(std::move(archivo));
+        }
+
+        resultado.archivosAnalizados = resultado.archivos.size();
+
+        bool hayVideoReconocible = false;
+        for (const ArchivoAbiertoAnalizado& archivo : resultado.archivos)
+        {
+            if (archivo.tipo == TipoArchivoMultimedia::Video && archivo.nombre.EsValido())
+            {
+                hayVideoReconocible = true;
+                break;
+            }
+        }
+
+        const TipoArchivoMultimedia tipoPrincipal = hayVideoReconocible
+            ? TipoArchivoMultimedia::Video
+            : TipoArchivoMultimedia::Audio;
+
+        for (ArchivoAbiertoAnalizado& archivo : resultado.archivos)
+        {
+            archivo.seleccionado =
+                archivo.tipo == tipoPrincipal && archivo.nombre.EsValido();
+        }
+
+        resultado.correcto = true;
         return resultado;
     }
 

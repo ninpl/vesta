@@ -218,6 +218,8 @@ if(BUILD_TESTING)
         tests/PruebasDeteccionMultimedia.cpp
         src/Multimedia/DeteccionMultimedia.cpp
         src/Multimedia/DeteccionMultimedia.h
+        src/Texto/AnalizadorNombres.cpp
+        src/Texto/AnalizadorNombres.h
         res/Recursos.qrc
     )
 

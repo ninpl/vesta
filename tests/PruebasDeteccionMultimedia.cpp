@@ -89,6 +89,101 @@ int main()
     );
 #endif
 
+
+    Multimedia::ResultadoArchivosAbiertos archivosPrueba;
+    archivosPrueba.soportado = true;
+    archivosPrueba.correcto = true;
+    archivosPrueba.rutas = {
+        QStringLiteral("C:/Anime/[SubsPlease] Sousou no Frieren - 28 (1080p) [A1B2C3D4].mkv"),
+        QStringLiteral("C:/Anime/[SubsPlease] Sousou no Frieren - 28 [1080p].ass"),
+        QStringLiteral("C:/Anime/Extras/Frieren - Audio.flac"),
+        QStringLiteral("C:/Anime/Extras/Frieren.nfo"),
+        QStringLiteral("C:/Anime/Sousou no Frieren - 29.MP4")
+    };
+
+    const auto analisisArchivos = DeteccionMultimedia::AnalizarArchivosAbiertos(archivosPrueba);
+    correcto &= Comprobar(
+        analisisArchivos.correcto && analisisArchivos.archivosAnalizados == 5,
+        "Analizar nombres de todos los archivos abiertos"
+    );
+
+    qsizetype videos = 0;
+    qsizetype audios = 0;
+    qsizetype subtitulos = 0;
+    qsizetype auxiliares = 0;
+    qsizetype seleccionados = 0;
+    bool tituloReconocido = false;
+    for (const auto& archivo : analisisArchivos.archivos)
+    {
+        switch (archivo.tipo)
+        {
+            case Multimedia::TipoArchivoMultimedia::Video: ++videos; break;
+            case Multimedia::TipoArchivoMultimedia::Audio: ++audios; break;
+            case Multimedia::TipoArchivoMultimedia::Subtitulo: ++subtitulos; break;
+            case Multimedia::TipoArchivoMultimedia::Auxiliar: ++auxiliares; break;
+        }
+
+        if (archivo.seleccionado)
+        {
+            ++seleccionados;
+            if (archivo.nombre.titulo == QStringLiteral("Sousou no Frieren"))
+                tituloReconocido = true;
+        }
+    }
+
+    correcto &= Comprobar(
+        videos == 2 && audios == 1 && subtitulos == 1 && auxiliares == 1,
+        "Clasificar video, audio, subtitulos y archivos auxiliares"
+    );
+    correcto &= Comprobar(
+        seleccionados == 2 && tituloReconocido,
+        "Seleccionar videos y extraer su titulo reconocible"
+    );
+
+    Multimedia::ResultadoArchivosAbiertos soloAudio;
+    soloAudio.soportado = true;
+    soloAudio.correcto = true;
+    soloAudio.rutas = {
+        QStringLiteral("C:/Musica/Artista - Tema 01.flac"),
+        QStringLiteral("C:/Musica/Artista - Tema 02.mp3"),
+        QStringLiteral("C:/Musica/Artista - Letras.srt")
+    };
+    const auto analisisAudio = DeteccionMultimedia::AnalizarArchivosAbiertos(soloAudio);
+    qsizetype audiosSeleccionados = 0;
+    for (const auto& archivo : analisisAudio.archivos)
+        if (archivo.seleccionado && archivo.tipo == Multimedia::TipoArchivoMultimedia::Audio)
+            ++audiosSeleccionados;
+
+    correcto &= Comprobar(
+        analisisAudio.correcto && audiosSeleccionados == 2,
+        "Seleccionar audio cuando no hay archivos de video"
+    );
+
+    Multimedia::ResultadoArchivosAbiertos sinContenido;
+    sinContenido.soportado = true;
+    sinContenido.correcto = true;
+    sinContenido.rutas = {
+        QStringLiteral("C:/Anime/portada.jpg"),
+        QStringLiteral("C:/Anime/informacion.nfo")
+    };
+    const auto analisisAuxiliares = DeteccionMultimedia::AnalizarArchivosAbiertos(sinContenido);
+    bool seleccionAuxiliar = false;
+    for (const auto& archivo : analisisAuxiliares.archivos)
+        seleccionAuxiliar |= archivo.seleccionado;
+    correcto &= Comprobar(
+        analisisAuxiliares.correcto && !seleccionAuxiliar,
+        "No seleccionar imagenes ni archivos auxiliares"
+    );
+
+    Multimedia::ResultadoArchivosAbiertos enumeracionFallida;
+    enumeracionFallida.soportado = true;
+    enumeracionFallida.error = QStringLiteral("Error de prueba");
+    const auto analisisFallido = DeteccionMultimedia::AnalizarArchivosAbiertos(enumeracionFallida);
+    correcto &= Comprobar(
+        !analisisFallido.correcto && analisisFallido.error == enumeracionFallida.error,
+        "Propagar errores de enumeracion sin analizar rutas parciales"
+    );
+
     const auto vlc = std::find_if(
         detector.Perfiles().cbegin(), detector.Perfiles().cend(),
         [](const PerfilMultimedia& perfil) { return perfil.nombre == QStringLiteral("VLC media player"); }

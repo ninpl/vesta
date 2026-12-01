@@ -7,6 +7,8 @@
 #include <QtGlobal>
 #include <QVector>
 
+#include "Texto/AnalizadorNombres.h"
+
 namespace Multimedia
 {
     enum class TipoAplicacionMultimedia : unsigned char
@@ -62,6 +64,30 @@ namespace Multimedia
         QString error;
     };
 
+    enum class TipoArchivoMultimedia : unsigned char
+    {
+        Video,
+        Audio,
+        Subtitulo,
+        Auxiliar
+    };
+
+    struct ArchivoAbiertoAnalizado
+    {
+        QString ruta;
+        TipoArchivoMultimedia tipo{TipoArchivoMultimedia::Auxiliar};
+        Texto::ResultadoAnalisisNombre nombre;
+        bool seleccionado{};
+    };
+
+    struct ResultadoAnalisisArchivosAbiertos
+    {
+        bool correcto{};
+        qsizetype archivosAnalizados{};
+        QVector<ArchivoAbiertoAnalizado> archivos;
+        QString error;
+    };
+
     class DeteccionMultimedia final
     {
     public:
@@ -98,6 +124,12 @@ namespace Multimedia
         /// Recupera las rutas de archivos de disco abiertos por el proceso indicado.
         /// </summary>
         [[nodiscard]] ResultadoArchivosAbiertos EnumerarArchivosAbiertos(quint32 idProceso) const;
+
+        /// <summary>
+        /// Clasifica los archivos abiertos y selecciona los medios reconocibles para analizar.
+        /// </summary>
+        [[nodiscard]] static ResultadoAnalisisArchivosAbiertos AnalizarArchivosAbiertos(
+            const ResultadoArchivosAbiertos& archivos);
 
         [[nodiscard]] const QVector<PerfilMultimedia>& Perfiles() const noexcept;
 
