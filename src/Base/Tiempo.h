@@ -40,7 +40,7 @@ namespace Base
         using TipoDias = std::chrono::duration<float, std::chrono::days::period>;
         using TipoSemanas = std::chrono::duration<float, std::chrono::weeks::period>;
         using TipoMeses = std::chrono::duration<float, std::chrono::months::period>;
-        using TipoAnnos = std::chrono::duration<float, std::chrono::years::period>;
+        using TipoAnios = std::chrono::duration<float, std::chrono::years::period>;
 
         explicit Duracion(TipoSegundos segundos);
 
@@ -52,7 +52,7 @@ namespace Base
         TipoDias::rep Dias() const;
         TipoSemanas::rep Semanas() const;
         TipoMeses::rep Meses() const;
-        TipoAnnos::rep Annos() const;
+        TipoAnios::rep Anios() const;
 
     private:
         TipoSegundos segundos_;
@@ -64,7 +64,7 @@ namespace Base
         using TipoSinSigno = unsigned short;
 
         FechaParcial() = default;
-        explicit FechaParcial(std::chrono::year anno, std::chrono::month mes, std::chrono::day dia);
+        explicit FechaParcial(std::chrono::year anio, std::chrono::month mes, std::chrono::day dia);
         explicit FechaParcial(const Fecha& fecha);
         explicit FechaParcial(std::string_view fecha);
 
@@ -77,16 +77,16 @@ namespace Base
         [[nodiscard]] bool EstaVacia() const;
         [[nodiscard]] std::string ComoTexto() const;
 
-        [[nodiscard]] TipoSinSigno Anno() const;
+        [[nodiscard]] TipoSinSigno Anio() const;
         [[nodiscard]] TipoSinSigno Mes() const;
         [[nodiscard]] TipoSinSigno Dia() const;
 
-        void EstablecerAnno(TipoSinSigno anno);
+        void EstablecerAnio(TipoSinSigno anio);
         void EstablecerMes(TipoSinSigno mes);
         void EstablecerDia(TipoSinSigno dia);
 
     private:
-        std::chrono::year anno_{};
+        std::chrono::year anio_{};
         std::chrono::month mes_{};
         std::chrono::day dia_{};
     };
