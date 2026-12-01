@@ -118,7 +118,7 @@ Después de definirla, reiniciar CLion para que herede la variable de entorno.
 1. Abrir la carpeta raíz \`Vesta\` desde CLion.
 2. Seleccionar el toolchain MSVC 2022 x64 con Ninja.
 3. Configurar CMake y compilar el objetivo \`Vesta\`.
-4. Compilar \`PruebasBase\` y ejecutar las pruebas desde la ventana CTest de CLion, o desde la terminal con \`ctest --test-dir cmake-build-clion-msvc-debug --output-on-failure\`.
+4. Compilar \`PruebasBase\` y ejecutar las pruebas desde la ventana CTest de CLion, o desde la terminal con \`ctest --test-dir <directorio-de-compilacion-del-perfil> --output-on-failure\`.
 
 La ruta de Qt se obtiene de \`VESTA_QT_DIR\` para que cada máquina pueda tener su propia ubicación. No se guardan rutas personales en los archivos compartidos.
 

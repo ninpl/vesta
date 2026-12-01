@@ -4,6 +4,7 @@
 #include <QLoggingCategory>
 #include <QMutexLocker>
 
+#include <cstddef>
 #include <cstdio>
 #include <utility>
 
@@ -97,7 +98,7 @@ namespace Base
         else
         {
             FILE* salida = tipo == QtDebugMsg ? stdout : stderr;
-            std::fwrite(datos.constData(), sizeof(char), static_cast<size_t>(datos.size()), salida);
+            std::fwrite(datos.constData(), sizeof(char), static_cast<std::size_t>(datos.size()), salida);
             std::fflush(salida);
         }
     }
