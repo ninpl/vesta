@@ -50,4 +50,4 @@ Solo se incorpora el conjunto de datos, no código fuente de Taiga ni del reposi
 - Recurso adaptado en Vesta: `res/Datos/ReproductoresMultimedia.json`.
 - El archivo de datos original declara expresamente que su contenido es de dominio público.
 
-Se ha adaptado únicamente la información declarativa de nombres, clases de ventana, ejecutables y tipo de aplicación. No se incorpora código fuente de Anisthesia ni se añade esa biblioteca como dependencia. La enumeración de ventanas y procesos y la validación del catálogo son código propio de Vesta.
+Se ha adaptado únicamente la información declarativa de nombres, clases de ventana, ejecutables, tipo de aplicación y formatos de extracción del título de ventana. No se incorpora código fuente de Anisthesia ni se añade esa biblioteca como dependencia. La enumeración de ventanas y procesos y la validación y aplicación de los patrones son código propio de Vesta.

@@ -160,7 +160,8 @@ namespace Multimedia
                     ejecutable,
                     rutaEjecutable,
                     claseVentana,
-                    tituloVentana
+                    tituloVentana,
+                    DeteccionMultimedia::ExtraerTituloMultimedia(perfil, tituloVentana)
                 });
                 break;
             }
@@ -244,6 +245,27 @@ namespace Multimedia
                 return resultado;
             }
 
+            const QJsonValue valorFormatoTitulo = objeto.value(QStringLiteral("formatoTitulo"));
+            if (!valorFormatoTitulo.isUndefined())
+            {
+                if (!valorFormatoTitulo.isString())
+                {
+                    resultado.error = QStringLiteral("El formato del título del perfil %1 no es texto.").arg(i);
+                    return resultado;
+                }
+
+                const QString formatoTitulo = valorFormatoTitulo.toString();
+                if (!formatoTitulo.isEmpty())
+                {
+                    perfil.formatoTitulo = QRegularExpression(formatoTitulo);
+                    if (!perfil.formatoTitulo.isValid())
+                    {
+                        resultado.error = QStringLiteral("El formato del título del perfil %1 no es válido.").arg(i);
+                        return resultado;
+                    }
+                }
+            }
+
             nuevosPerfiles.push_back(std::move(perfil));
         }
 
@@ -281,6 +303,27 @@ namespace Multimedia
         }
 
         return false;
+    }
+
+    QString DeteccionMultimedia::ExtraerTituloMultimedia(
+        const PerfilMultimedia& perfil, const QString& tituloVentana)
+    {
+        if (perfil.formatoTitulo.pattern().isEmpty())
+            return tituloVentana;
+
+        const auto coincidencia = perfil.formatoTitulo.match(tituloVentana);
+        if (!coincidencia.hasMatch() || coincidencia.capturedStart() != 0 ||
+            coincidencia.capturedLength() != tituloVentana.size())
+            return tituloVentana;
+
+        for (qsizetype i = 1; i <= coincidencia.lastCapturedIndex(); ++i)
+        {
+            const QString captura = coincidencia.captured(i);
+            if (!captura.isEmpty())
+                return captura;
+        }
+
+        return {};
     }
 
     ResultadoDeteccionMultimedia DeteccionMultimedia::Detectar() const

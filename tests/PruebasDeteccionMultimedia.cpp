@@ -85,6 +85,60 @@ int main()
         );
     }
 
+    const auto vlcTitulo = std::find_if(
+        detector.Perfiles().cbegin(), detector.Perfiles().cend(),
+        [](const PerfilMultimedia& perfil) { return perfil.nombre == QStringLiteral("VLC media player"); }
+    );
+    if (vlcTitulo != detector.Perfiles().cend())
+    {
+        correcto &= Comprobar(
+            DeteccionMultimedia::ExtraerTituloMultimedia(
+                *vlcTitulo, QStringLiteral("Naruto Shippuden - VLC media player")
+            ) == QStringLiteral("Naruto Shippuden"),
+            "Extraer contenido de titulo de VLC"
+        );
+        correcto &= Comprobar(
+            DeteccionMultimedia::ExtraerTituloMultimedia(
+                *vlcTitulo, QStringLiteral("VLC media player")
+            ).isEmpty(),
+            "Omitir titulo que solo identifica al reproductor"
+        );
+    }
+
+    const auto chromeTitulo = std::find_if(
+        detector.Perfiles().cbegin(), detector.Perfiles().cend(),
+        [](const PerfilMultimedia& perfil) { return perfil.nombre == QStringLiteral("Google Chrome"); }
+    );
+    if (chromeTitulo != detector.Perfiles().cend())
+    {
+        correcto &= Comprobar(
+            DeteccionMultimedia::ExtraerTituloMultimedia(
+                *chromeTitulo, QStringLiteral("MyAnimeList - Google Chrome")
+            ) == QStringLiteral("MyAnimeList"),
+            "Extraer titulo de pestaña del navegador"
+        );
+        correcto &= Comprobar(
+            DeteccionMultimedia::ExtraerTituloMultimedia(
+                *chromeTitulo, QStringLiteral("MyAnimeList (Incognito) - Google Chrome")
+            ) == QStringLiteral("MyAnimeList"),
+            "Extraer titulo de pestaña en modo privado"
+        );
+    }
+
+    const auto winampTitulo = std::find_if(
+        detector.Perfiles().cbegin(), detector.Perfiles().cend(),
+        [](const PerfilMultimedia& perfil) { return perfil.nombre == QStringLiteral("Winamp"); }
+    );
+    if (winampTitulo != detector.Perfiles().cend())
+    {
+        correcto &= Comprobar(
+            DeteccionMultimedia::ExtraerTituloMultimedia(
+                *winampTitulo, QStringLiteral("Título sin formato reconocido")
+            ) == QStringLiteral("Título sin formato reconocido"),
+            "Conservar el titulo cuando el patron no coincide"
+        );
+    }
+
     const auto navegador = std::find_if(
         detector.Perfiles().cbegin(), detector.Perfiles().cend(),
         [](const PerfilMultimedia& perfil) { return perfil.nombre == QStringLiteral("Google Chrome"); }
@@ -107,8 +161,9 @@ int main()
         "perfiles": [{
             "nombre": "Perfil incorrecto",
             "tipo": "reproductor",
-            "ventanas": ["^["],
-            "ejecutables": ["programa"]
+            "ventanas": ["Ventana"],
+            "ejecutables": ["programa"],
+            "formatoTitulo": "^["
         }]
     })";
     const auto cargaPatronInvalido = detector.Cargar(perfilInvalido);
@@ -123,7 +178,8 @@ int main()
             "nombre": "Reproductor de prueba",
             "tipo": "reproductor",
             "ventanas": ["VentanaPrueba"],
-            "ejecutables": ["Prueba"]
+            "ejecutables": ["Prueba"],
+            "formatoTitulo": "^(.+) - Prueba$"
         }]
     })";
     const auto cargaPrueba = detector.Cargar(catalogoPrueba);
@@ -136,6 +192,12 @@ int main()
             detector.Perfiles().front(), QStringLiteral("prueba"), QStringLiteral("ventanaprueba")
         ),
         "Coincidencia de un perfil personalizado"
+    );
+    correcto &= Comprobar(
+        DeteccionMultimedia::ExtraerTituloMultimedia(
+            detector.Perfiles().front(), QStringLiteral("Mi vídeo - Prueba")
+        ) == QStringLiteral("Mi vídeo"),
+        "Extraer titulo mediante formato personalizado"
     );
 
     return correcto ? 0 : 1;

@@ -3,6 +3,7 @@
 #include <QByteArray>
 #include <QString>
 #include <QStringList>
+#include <QRegularExpression>
 #include <QtGlobal>
 #include <QVector>
 
@@ -20,6 +21,7 @@ namespace Multimedia
         TipoAplicacionMultimedia tipo{TipoAplicacionMultimedia::Reproductor};
         QStringList clasesVentana;
         QStringList ejecutables;
+        QRegularExpression formatoTitulo;
     };
 
     struct InstanciaMultimedia
@@ -32,6 +34,7 @@ namespace Multimedia
         QString rutaEjecutable;
         QString claseVentana;
         QString tituloVentana;
+        QString tituloMultimedia;
     };
 
     struct ResultadoCargaCatalogo
@@ -75,6 +78,12 @@ namespace Multimedia
             const PerfilMultimedia& perfil,
             const QString& ejecutable,
             const QString& claseVentana);
+
+        /// <summary>
+        /// Extrae el contenido reproducido aplicando el patrón del título del perfil.
+        /// </summary>
+        [[nodiscard]] static QString ExtraerTituloMultimedia(
+            const PerfilMultimedia& perfil, const QString& tituloVentana);
 
         [[nodiscard]] const QVector<PerfilMultimedia>& Perfiles() const noexcept;
 
