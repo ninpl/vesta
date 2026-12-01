@@ -124,7 +124,7 @@ namespace Texto
             texto.remove(QRegularExpression(R"([\s._-]+$)"));
             texto.replace(u'_', u' ');
             texto.replace(QRegularExpression(R"([.]+)"), QStringLiteral(" "));
-            texto.replace(QRegularExpression(R"(\s*-\s*)"), u" - ");
+            texto.replace(QRegularExpression(R"(\s*-\s*)"), QStringLiteral(" - "));
             texto = texto.simplified();
         }
     }
@@ -181,7 +181,7 @@ namespace Texto
             QRegularExpression::CaseInsensitiveOption
         );
         resultado.fuente = ExtraerEtiqueta(texto, patronFuente).toUpper();
-        resultado.fuente.replace(QRegularExpression(R"([\s._])"), u"");
+        resultado.fuente.replace(QRegularExpression(R"([\s._-])"), QStringLiteral(""));
         if (resultado.fuente == QStringLiteral("WEBDL")) resultado.fuente = QStringLiteral("WEB-DL");
         else if (resultado.fuente == QStringLiteral("WEBRIP")) resultado.fuente = QStringLiteral("WEBRip");
         else if (resultado.fuente == QStringLiteral("BLURAY")) resultado.fuente = QStringLiteral("BluRay");
