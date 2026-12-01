@@ -32,6 +32,8 @@ add_executable(Vesta
     src/Aplicacion/Aplicacion.h
     src/Aplicacion/VentanaPrincipal.cpp
     src/Aplicacion/VentanaPrincipal.h
+    src/Base/RutasAplicacion.cpp
+    src/Base/RutasAplicacion.h
     src/Base/Tiempo.cpp
     src/Base/Tiempo.h
 )
