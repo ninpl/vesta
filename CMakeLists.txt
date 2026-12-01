@@ -44,6 +44,10 @@ add_executable(Vesta
     src/Base/Tiempo.h
 )
 
+target_include_directories(Vesta PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+
 target_link_libraries(Vesta PRIVATE
     Qt6::Concurrent
     Qt6::Core
@@ -80,6 +84,10 @@ if(BUILD_TESTING)
         src/Base/Registro.h
         src/Base/RutasAplicacion.cpp
         src/Base/RutasAplicacion.h
+    )
+
+    target_include_directories(PruebasBase PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
     )
 
     target_link_libraries(PruebasBase PRIVATE Qt6::Core)
