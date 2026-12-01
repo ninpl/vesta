@@ -28,6 +28,8 @@ find_package(Qt6 6.10 REQUIRED COMPONENTS
 
 add_executable(Vesta
     src/main.cpp
+    src/Base/Tiempo.cpp
+    src/Base/Tiempo.h
     src/Aplicacion/VentanaPrincipal.cpp
     src/Aplicacion/VentanaPrincipal.h
 )
