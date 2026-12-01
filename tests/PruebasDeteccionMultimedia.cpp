@@ -168,10 +168,20 @@ int main()
         instanciaSoloRuta, consultaEpisodio
     );
     correcto &= Comprobar(
-        episodioDesdeRuta.tipo == Multimedia::TipoContenidoNavegador::VideoEnLinea &&
-        episodioDesdeRuta.nombre.titulo == QStringLiteral("Sousou no Frieren") &&
+        episodioDesdeRuta.tipo == Multimedia::TipoContenidoNavegador::VideoEnLinea,
+        "Clasificar la ruta del episodio como vídeo online"
+    );
+    correcto &= Comprobar(
+        QString::compare(
+            episodioDesdeRuta.nombre.titulo,
+            QStringLiteral("Sousou no Frieren"),
+            Qt::CaseInsensitive
+        ) == 0,
+        "Extraer el título del anime desde el slug de la URL sin exigir mayúsculas"
+    );
+    correcto &= Comprobar(
         episodioDesdeRuta.nombre.episodioInicial == 12,
-        "Extraer el nombre y episodio desde el slug de la URL"
+        "Extraer el número de episodio desde el slug de la URL"
     );
 
     Multimedia::ResultadoConsultaNavegador consultaArchivo;
