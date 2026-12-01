@@ -27,3 +27,16 @@ Estos archivos conservan sus avisos de copyright y licencia. Su presencia no imp
 Si en el futuro se decide incorporar código de Taiga u otro proyecto externo, registrar aquí cada archivo, su ruta y commit de origen, los avisos conservados y su licencia. No atribuir a Taiga el código escrito específicamente para Vesta.
 
 La licencia del repositorio se encuentra en `LICENSE`. Los componentes de terceros pueden tener licencias y avisos independientes.
+
+
+## Recurso de datos de relaciones de anime
+
+- Proyecto de origen: [anime-relations](https://github.com/erengy/anime-relations).
+- Commit incorporado: `e8fe2b20e31beee06d67467abcc2a405742128f2`.
+- Archivo original: `anime-relations.txt`.
+- Archivo en Vesta: `res/Datos/RelacionesAnime.txt`.
+- Versión declarada: `1.3.0`.
+- Fecha declarada de actualización de los datos: `2026-10-19`.
+- Licencia del conjunto de datos: CC0 1.0 Universal, conservada en `res/Licencias/RelacionesAnime-CC0.txt`.
+
+Solo se incorpora el conjunto de datos, no código fuente de Taiga ni del repositorio anime-relations. El recurso se integra en Qt mediante `res/Recursos.qrc`; la lógica de lectura, validación e indexación está implementada dentro de Vesta.

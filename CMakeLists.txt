@@ -30,6 +30,9 @@ find_package(Qt6 6.10 REQUIRED COMPONENTS
 
 add_executable(Vesta
     src/main.cpp
+    src/Anime/RelacionesAnime.cpp
+    src/Anime/RelacionesAnime.h
+    res/Recursos.qrc
     src/Texto/NormalizacionUnicode.cpp
     src/Texto/NormalizacionUnicode.h
     src/Texto/AnalizadorNombres.cpp
@@ -173,4 +176,35 @@ if(BUILD_TESTING)
     endif()
 
     add_test(NAME PruebasAnalizadorNombres COMMAND PruebasAnalizadorNombres)
+
+    add_executable(PruebasRelacionesAnime
+        tests/PruebasRelacionesAnime.cpp
+        src/Anime/RelacionesAnime.cpp
+        src/Anime/RelacionesAnime.h
+        res/Recursos.qrc
+    )
+
+    target_include_directories(PruebasRelacionesAnime PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasRelacionesAnime PRIVATE Qt6::Core)
+    target_compile_features(PruebasRelacionesAnime PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasRelacionesAnime PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasRelacionesAnime PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasRelacionesAnime COMMAND PruebasRelacionesAnime)
 endif()
