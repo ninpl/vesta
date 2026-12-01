@@ -41,6 +41,7 @@ description: Convenciones para desarrollar Vesta en español, archivo por archiv
 - Utilizar la propiedad parental de Qt para objetos visuales cuando sea adecuada.
 - No mezclar lógica de dominio con widgets sin necesidad.
 - No añadir `Q_OBJECT` si la clase no necesita el sistema de metaobjetos.
+- Al usar `QString::replace` con `QRegularExpression`, pasar el reemplazo como `QStringLiteral(...)`; los literales `u"..."` no resuelven la sobrecarga de Qt 6 para este caso.
 
 ## Comprobación obligatoria por iteración
 

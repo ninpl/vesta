@@ -123,7 +123,7 @@ namespace Texto
         {
             texto.remove(QRegularExpression(R"([\s._-]+$)"));
             texto.replace(u'_', u' ');
-            texto.replace(QRegularExpression(R"([.]+)"), u" ");
+            texto.replace(QRegularExpression(R"([.]+)"), QStringLiteral(" "));
             texto.replace(QRegularExpression(R"(\s*-\s*)"), u" - ");
             texto = texto.simplified();
         }
