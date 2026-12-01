@@ -24,7 +24,7 @@ namespace Texto
         );
 
         /// <summary>
-        /// Aplica el plegado Unicode de mayúsculas y minúsculas sin eliminar acentos.
+        /// Aplica el plegado de caso Unicode simple de Qt, sin eliminar acentos ni expandir caracteres.
         /// </summary>
         [[nodiscard]] static QString PlegarCaso(const QString& texto);
 

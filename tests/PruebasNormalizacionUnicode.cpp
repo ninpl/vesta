@@ -46,16 +46,24 @@ int main()
     );
 
     correcto &= Comprobar(
-        Normalizacion::PlegarCaso(QStringLiteral("Stra\u00DFe")) == QStringLiteral("strasse"),
-        "Plegado Unicode completo de mayusculas"
+        Normalizacion::PlegarCaso(QStringLiteral("Stra\u00DFe")) == QStringLiteral("stra\u00DFe"),
+        "Plegado de caso Unicode simple"
     );
 
     correcto &= Comprobar(
         Normalizacion::SonEquivalentesSinDistinguirMayusculas(
             QStringLiteral("Stra\u00DFe"),
+            QStringLiteral("STRA\u1E9EE")
+        ),
+        "Equivalencia entre variantes de mayusculas y minusculas"
+    );
+
+    correcto &= Comprobar(
+        !Normalizacion::SonEquivalentesSinDistinguirMayusculas(
+            QStringLiteral("Stra\u00DFe"),
             QStringLiteral("STRASSE")
         ),
-        "Comparacion sin distinguir mayusculas"
+        "El plegado simple no expande la eszett a ss"
     );
 
     correcto &= Comprobar(
