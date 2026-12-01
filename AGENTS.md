@@ -1,42 +1,42 @@
 # Instrucciones de trabajo de Vesta
 
-## Identidad y origen
+## Identidad y referencia funcional
 
-Vesta es una adaptación de Taiga 2.0.0, rama `develop`, desarrollada archivo por archivo para disponer de una versión en español y con identidad propia.
+Vesta es un gestor multimedia de escritorio desarrollado en C++23 y Qt 6. Taiga 2.0 se utiliza como referencia funcional para conocer el comportamiento y el alcance que debe alcanzar Vesta.
 
-- Repositorio de origen: https://github.com/erengy/taiga
-- Rama de referencia: `develop`
-- Commit de referencia inicial: `6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf`
-- Licencia del código de Taiga: GNU GPL versión 3 o posterior.
+- Referencia funcional: https://github.com/erengy/taiga
+- Rama de referencia: \`develop\`
+- Commit de referencia: \`6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf\`
 
-No se debe presentar el código trasladado como una implementación independiente. Hay que conservar los avisos de copyright y licencia de los autores originales, señalar las modificaciones y mantener la licencia aplicable.
+**Vesta no debe construirse copiando el código fuente de Taiga ni traduciendo sus archivos mecánicamente.** Las nuevas funcionalidades se diseñan e implementan dentro de Vesta, archivo por archivo, a partir de sus requisitos y del comportamiento que se pretende reproducir.
 
-## Método de migración
+Los archivos \`src/Base/Tiempo.h\` y \`src/Base/Tiempo.cpp\` ya existían en la base inicial y constan como adaptaciones de Taiga en \`docs/ORIGEN_TAIGA.md\`. Deben conservar sus avisos y procedencia mientras permanezcan en el proyecto; no establecen el método para desarrollar los módulos nuevos.
 
-- Portar los archivos de Taiga de forma progresiva, respetando sus dependencias y orden lógico.
-- Traducir al español nombres de archivos, espacios de nombres, clases, métodos, variables, comentarios y documentación cuando pertenezcan al código de Taiga.
-- Mantener intactos los nombres oficiales de C++, la biblioteca estándar, Qt, protocolos, formatos y APIs externas.
-- Preservar el comportamiento original salvo que se documente y justifique expresamente una corrección.
-- No traducir identificadores de servicios externos, campos JSON, nombres de tablas, claves de configuración o elementos de protocolos que deban coincidir exactamente con sus especificaciones.
-- No hacer traducciones mecánicas a ciegas: revisar llamadas, sobrecargas, macros, plantillas, serialización y todos los usos de los símbolos renombrados.
-- Mantener en cada archivo derivado el aviso de copyright del original y añadir una nota visible de adaptación y fecha.
-- Registrar en `docs/ORIGEN_TAIGA.md` los archivos trasladados, sus rutas de origen y el commit de referencia.
-- No declarar una sección terminada hasta revisar todas sus referencias y actualizar CMake.
+## Método de desarrollo
+
+- Avanzar por secciones pequeñas y coherentes, sin generar de golpe módulos completos.
+- Antes de implementar una funcionalidad, definir qué debe hacer, sus entradas, salidas, errores y casos límite.
+- Consultar Taiga como referencia de comportamiento cuando sea necesario, pero escribir una implementación propia para Vesta.
+- Revisar los símbolos y usos existentes antes de modificar archivos.
+- Mantener la compatibilidad con Qt, C++, servicios externos, protocolos y formatos de datos.
+- No alterar comportamientos ya implementados sin una razón documentada.
+- Compilar y comprobar cada sección antes de continuar.
+- Registrar en \`docs/ORIGEN_TAIGA.md\` cualquier código de terceros que se incorpore realmente. No atribuir a Taiga el código nuevo escrito para Vesta.
 
 ## Módulos internos
 
-Las seis piezas estudiadas forman parte del código de Vesta bajo `src/`; no deben organizarse como submódulos ni como carpetas de dependencias externas:
+Las seis funcionalidades estudiadas forman parte del código de Vesta bajo \`src/\`; no deben organizarse como submódulos ni como carpetas de dependencias externas:
 
-- `RelacionesAnime`
-- `DeteccionMultimedia`
-- `AnalizadorNombres`
-- `Nstd`
-- `VersionadoSemantico`
-- `NormalizacionUnicode`
-
-Al trasladar código de proyectos terceros distintos de Taiga, comprobar y conservar sus avisos y licencias propios. La licencia de Taiga no sustituye las licencias independientes de sus submódulos.
+- \`RelacionesAnime\`
+- \`DeteccionMultimedia\`
+- \`AnalizadorNombres\`
+- \`Nstd\`
+- \`VersionadoSemantico\`
+- \`NormalizacionUnicode\`
 
 Los datos no ejecutables, como tablas de relaciones, deben almacenarse como recursos del proyecto, no mezclarse con los archivos de implementación.
+
+Al incorporar código de terceros distinto de los archivos heredados ya registrados, comprobar y conservar sus avisos y licencias propios. La licencia de un proyecto no sustituye las licencias independientes de sus componentes.
 
 ## Tecnologías
 
@@ -52,11 +52,13 @@ Componentes Qt previstos: Concurrent, Core, Gui, Network, Sql, Svg y Widgets. Li
 
 ## Idioma y nomenclatura
 
-- El código portado se escribe en español: identificadores propios, comentarios y documentación.
+- El código nuevo se escribe en español: identificadores propios, comentarios y documentación.
 - Tipos y clases en PascalCase.
-- Mantener una nomenclatura coherente entre declaraciones, definiciones, archivos y espacios de nombres.
+- Métodos y funciones en PascalCase.
+- Variables y parámetros en camelCase.
+- Miembros privados con guion bajo final.
 - Conservar exactamente los identificadores exigidos por APIs, protocolos, formatos de datos y bibliotecas externas.
-- No traducir nombres oficiales de C++, de la biblioteca estándar ni de Qt.
+- Seguir \`docs/CONVENCIONES_CODIGO.md\`.
 
 ## Criterios de implementación
 
@@ -71,10 +73,10 @@ Componentes Qt previstos: Concurrent, Core, Gui, Network, Sql, Svg y Widgets. Li
 
 ## Organización del repositorio
 
-- Código C++: `src/`.
-- Recursos gráficos y datos de ejecución: `res/`.
-- Documentación de decisiones y procedencia: `docs/`.
-- Instrucciones para agentes: `AGENTS.md` y `.agents/skills/`.
+- Código C++: \`src/\`.
+- Recursos gráficos y datos de ejecución: \`res/\`.
+- Documentación de decisiones y procedencia: \`docs/\`.
+- Instrucciones para agentes: \`AGENTS.md\` y \`.agents/skills/\`.
 - Archivos locales de CLion y directorios de compilación no se versionan.
 
 Conservar los recursos gráficos existentes salvo petición expresa de modificarlos o eliminarlos.

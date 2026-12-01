@@ -2,17 +2,16 @@
 
 Este documento recoge decisiones que afectan a la estructura general de Vesta. Se actualiza cuando una decisión cambia, no cada vez que se implementa una clase.
 
-## 001 — Adaptación de Taiga
+## 001 — Taiga como referencia funcional
 
 **Estado:** aceptada.
 
-Vesta toma Taiga 2.0.0, rama `develop`, como base funcional y de código. La adaptación se realizará archivo por archivo, traduciendo al español identificadores propios, comentarios, documentación y nombres internos.
+Taiga 2.0, rama \`develop\`, sirve como referencia funcional para definir el comportamiento y el alcance de Vesta. El código nuevo se diseña e implementa dentro de Vesta, archivo por archivo y en español; no se parte del código fuente de Taiga ni se traducen sus archivos mecánicamente.
 
-- Origen: https://github.com/erengy/taiga
-- Commit inicial de referencia: `6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf`
-- Licencia: GNU GPL versión 3 o posterior.
+- Referencia: https://github.com/erengy/taiga
+- Commit de referencia: \`6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf\`
 
-Se conservarán los avisos de copyright, la licencia y la identificación de los cambios. La procedencia de los archivos se registra en `docs/ORIGEN_TAIGA.md`.
+Los archivos \`src/Base/Tiempo.h\` y \`src/Base/Tiempo.cpp\` son adaptaciones heredadas que ya estaban presentes en la base inicial. Su origen se conserva documentado en \`docs/ORIGEN_TAIGA.md\`. No se utilizarán como plantilla para el desarrollo de nuevas funcionalidades.
 
 ## 002 — Qt como framework gráfico directo
 
@@ -26,18 +25,18 @@ La lógica de dominio se mantendrá separada de los widgets cuando aporte una ve
 
 **Estado:** aceptada.
 
-Las siguientes funcionalidades se integrarán como código dentro de `src/`, traducidas y adaptadas al proyecto:
+Las siguientes funcionalidades se desarrollarán como código propio dentro de \`src/\`:
 
 | Módulo | Responsabilidad |
 |---|---|
-| `RelacionesAnime` | Resolver relaciones, equivalencias y redirecciones entre episodios o identificadores |
-| `DeteccionMultimedia` | Detectar reproductores y contenido multimedia en ejecución |
-| `AnalizadorNombres` | Interpretar nombres de archivos y extraer sus datos |
-| `Nstd` | Reunir utilidades internas pequeñas que realmente necesite el proyecto |
-| `VersionadoSemantico` | Analizar y comparar versiones semánticas |
-| `NormalizacionUnicode` | Centralizar la normalización y comparación de texto Unicode |
+| \`RelacionesAnime\` | Resolver relaciones, equivalencias y redirecciones entre episodios o identificadores |
+| \`DeteccionMultimedia\` | Detectar reproductores y contenido multimedia en ejecución |
+| \`AnalizadorNombres\` | Interpretar nombres de archivos y extraer sus datos |
+| \`Nstd\` | Reunir utilidades internas pequeñas que realmente necesite el proyecto |
+| \`VersionadoSemantico\` | Analizar y comparar versiones semánticas |
+| \`NormalizacionUnicode\` | Centralizar la normalización y comparación de texto Unicode |
 
-No se incorporan como submódulos. Los datos que acompañen a una funcionalidad se almacenan como recursos del proyecto. Cuando un módulo proceda de un tercero distinto de Taiga, se respetará su licencia original.
+No se incorporan como submódulos. Los datos que acompañen a una funcionalidad se almacenan como recursos del proyecto. Si se incorpora código de terceros, se respetan sus licencias y avisos originales.
 
 ## 004 — Configuración de compilación
 
@@ -49,12 +48,12 @@ No se incorporan como submódulos. Los datos que acompañen a una funcionalidad 
 - MSVC 2022 x64 como entorno principal.
 - Qt 6.10 o superior.
 
-La ruta de Qt se configura localmente mediante la variable de entorno `VESTA_QT_DIR`; no se guardan rutas específicas de una máquina en el repositorio.
+La ruta de Qt se configura localmente mediante la variable de entorno \`VESTA_QT_DIR\`; no se guardan rutas específicas de una máquina en el repositorio.
 
-## 005 — Traducción y compatibilidad
+## 005 — Idioma y compatibilidad
 
 **Estado:** aceptada.
 
-Los identificadores internos de Taiga se traducen al español junto con sus declaraciones, definiciones y referencias. Los nombres impuestos por Qt, C++, servicios externos, protocolos, formatos y esquemas de datos permanecen intactos para no romper la compatibilidad.
+Los identificadores internos del código nuevo se escriben en español. Los nombres impuestos por Qt, C++, servicios externos, protocolos, formatos y esquemas de datos permanecen intactos para no romper la compatibilidad.
 
 Cada grupo de archivos se revisa y compila antes de continuar con el siguiente.

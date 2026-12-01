@@ -6,22 +6,19 @@
 
 <p align="center">Gestor de anime para Windows · C++23 · Qt 6</p>
 
-Vesta es una adaptación en español de Taiga 2.0.0. Su código se está trasladando progresivamente desde la rama `develop`, archivo por archivo, traduciendo identificadores internos, comentarios y documentación.
+Vesta es un gestor multimedia de escritorio desarrollado en C++23 y Qt 6. Taiga 2.0 se utiliza como referencia funcional para definir las características y el comportamiento esperado, pero las nuevas funcionalidades se diseñan y escriben dentro de Vesta, archivo por archivo y en español.
 
-No es una implementación independiente: conserva la procedencia del código original y sus avisos de licencia. El objetivo es disponer de una versión mantenible, con nomenclatura española y una estructura propia.
+Los archivos \`src/Base/Tiempo.h\` y \`src/Base/Tiempo.cpp\` ya estaban presentes como adaptaciones heredadas y mantienen su procedencia registrada. No son el punto de partida para desarrollar el resto del proyecto.
 
-> **Estado actual:** base CMake/Qt y primer módulo de fechas y duraciones portado. La aplicación todavía no implementa el flujo completo de biblioteca.
+> **Estado actual:** arranque de Qt separado del punto de entrada, ventana principal y módulo heredado de fechas y duraciones. La aplicación todavía no implementa el flujo completo de biblioteca.
 
-## Origen y licencia
+## Referencia y licencia
 
-- Proyecto original: [Taiga](https://github.com/erengy/taiga), de Eren Okka.
-- Rama de referencia: `develop`.
-- Commit inicial de referencia: `6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf`.
-- Licencia del código derivado: [GNU GPL versión 3 o posterior](./LICENSE).
+- Referencia funcional: [Taiga](https://github.com/erengy/taiga), rama \`develop\`.
+- Commit de referencia: \`6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf\`.
+- Licencia del repositorio: [GNU GPL versión 3 o posterior](./LICENSE).
 
-Los archivos trasladados conservan los avisos de copyright y señalan las modificaciones de Vesta. Consulta [docs/ORIGEN_TAIGA.md](./docs/ORIGEN_TAIGA.md) para conocer la procedencia archivo por archivo.
-
-Los componentes que en Taiga provienen de proyectos terceros mantienen sus propias licencias y avisos; no se consideran cubiertos automáticamente por la licencia de Taiga.
+Los archivos heredados conservan sus avisos de copyright y licencia. Si se incorpora código de otros proyectos, se mantendrán también sus avisos y licencias propios. Consulta [docs/ORIGEN_TAIGA.md](./docs/ORIGEN_TAIGA.md) para conocer la procedencia registrada.
 
 ## Tecnologías
 
@@ -38,22 +35,22 @@ Componentes Qt previstos: Concurrent, Core, Gui, Network, Sql, Svg y Widgets. Li
 
 ## Módulos previstos
 
-Estas funcionalidades se integrarán como código dentro de `src/`, no como submódulos ni carpetas de dependencias:
+Estas funcionalidades se desarrollarán como código propio dentro de \`src/\`, no como submódulos ni carpetas de dependencias:
 
 | Módulo | Responsabilidad |
 |---|---|
-| `RelacionesAnime` | Relaciones y equivalencias entre episodios o identificadores |
-| `DeteccionMultimedia` | Detección de reproductores y contenido multimedia |
-| `AnalizadorNombres` | Análisis de nombres de archivos |
-| `Nstd` | Utilidades internas necesarias para Vesta |
-| `VersionadoSemantico` | Lectura y comparación de versiones |
-| `NormalizacionUnicode` | Normalización y comparación de texto Unicode |
+| \`RelacionesAnime\` | Relaciones y equivalencias entre episodios e identificadores |
+| \`DeteccionMultimedia\` | Detección de reproductores y contenido multimedia en ejecución |
+| \`AnalizadorNombres\` | Análisis de nombres de archivos |
+| \`Nstd\` | Utilidades internas necesarias para Vesta |
+| \`VersionadoSemantico\` | Lectura y comparación de versiones |
+| \`NormalizacionUnicode\` | Normalización y comparación de texto Unicode |
 
 Los datos no ejecutables se guardarán como recursos del proyecto.
 
 ## Estructura actual
 
-```text
+\`\`\`text
 Vesta/
 ├── .agents/
 │   └── skills/
@@ -61,11 +58,14 @@ Vesta/
 │           └── SKILL.md
 ├── docs/
 │   ├── DECISIONES.md
+│   ├── CONVENCIONES_CODIGO.md
 │   └── ORIGEN_TAIGA.md
 ├── res/
 │   └── recursos gráficos existentes
 ├── src/
 │   ├── Aplicacion/
+│   │   ├── Aplicacion.cpp
+│   │   ├── Aplicacion.h
 │   │   ├── VentanaPrincipal.cpp
 │   │   └── VentanaPrincipal.h
 │   ├── Base/
@@ -76,9 +76,9 @@ Vesta/
 ├── CMakeLists.txt
 ├── CMakePresets.json
 └── LICENSE
-```
+\`\`\`
 
-La estructura crecerá conforme se porten los módulos y sus dependencias reales.
+La estructura crecerá conforme se implementen funcionalidades reales, sin crear capas vacías por adelantado.
 
 ## Preparar el entorno en Windows
 
@@ -93,34 +93,36 @@ No instalar la variante MinGW de Qt para este proyecto.
 
 ### Indicar dónde está Qt
 
-Definir la variable de entorno de usuario `VESTA_QT_DIR` con la ruta del kit de Qt para MSVC. Por ejemplo:
+Definir la variable de entorno de usuario \`VESTA_QT_DIR\` con la ruta del kit de Qt para MSVC. Por ejemplo:
 
-```powershell
+\`\`\`powershell
 [Environment]::SetEnvironmentVariable(
     "VESTA_QT_DIR",
     "C:\\Qt\\6.12.1\\msvc2022_64",
     "User"
 )
-```
+\`\`\`
 
 Después de definirla, reiniciar CLion para que herede la variable de entorno.
 
 ### Abrir y compilar
 
 1. Clonar el repositorio.
-2. Abrir la carpeta raíz `Vesta` desde CLion.
+2. Abrir la carpeta raíz \`Vesta\` desde CLion.
 3. Seleccionar el toolchain MSVC 2022 x64 con Ninja.
-4. Seleccionar el preset `msvc-x64-debug` o el perfil local equivalente.
-5. Configurar CMake y compilar el objetivo `Vesta`.
+4. Seleccionar el preset \`msvc-x64-debug\` o el perfil local equivalente.
+5. Configurar CMake y compilar el objetivo \`Vesta\`.
 
-La ruta de Qt se obtiene de `VESTA_QT_DIR` para que cada máquina pueda tener su propia ubicación. No se guardan rutas personales en los archivos compartidos.
+La ruta de Qt se obtiene de \`VESTA_QT_DIR\` para que cada máquina pueda tener su propia ubicación. No se guardan rutas personales en los archivos compartidos.
 
 ## Criterios del proyecto
 
-- Los identificadores internos y comentarios se traducen al español.
-- Se conserva la procedencia y licencia de los archivos derivados.
+- El código nuevo se escribe en español.
+- Taiga sirve como referencia funcional, no como base de código que se vaya a copiar.
+- Se conserva la procedencia y licencia de los archivos heredados.
 - Qt se integra directamente.
 - No se añaden submódulos para las seis funcionalidades previstas.
 - Se conservan los recursos gráficos existentes.
+- Se siguen las [convenciones de código](./docs/CONVENCIONES_CODIGO.md).
 
-Consulta [AGENTS.md](./AGENTS.md), [docs/DECISIONES.md](./docs/DECISIONES.md) y [docs/ORIGEN_TAIGA.md](./docs/ORIGEN_TAIGA.md) antes de modificar la arquitectura.
+Consulta [AGENTS.md](./AGENTS.md) y [docs/DECISIONES.md](./docs/DECISIONES.md) antes de modificar la arquitectura.
