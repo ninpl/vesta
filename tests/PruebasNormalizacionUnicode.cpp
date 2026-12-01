@@ -20,7 +20,7 @@ int main()
 
     const QString compuesto = QStringLiteral("\u00E9");
     const QString descompuesto = QStringLiteral("e\u0301");
-    const QString compatibilidad = QStringLiteral("\uFF21\uFF22\uFF23 \uFB03");
+    const QString compatibilidad = QStringLiteral("\uFF21\uFF22\uFF23 \uFB03 \u00E9");
 
     bool correcto = true;
 
@@ -36,8 +36,14 @@ int main()
 
     correcto &= Comprobar(
         Normalizacion::Normalizar(compatibilidad, Forma::ComposicionCompatibilidad) ==
-            QStringLiteral("ABC ffi"),
+            QStringLiteral("ABC ffi \u00E9"),
         "Normalizacion de compatibilidad NFKC"
+    );
+
+    correcto &= Comprobar(
+        Normalizacion::Normalizar(compatibilidad, Forma::DescomposicionCompatibilidad) ==
+            QStringLiteral("ABC ffi e\u0301"),
+        "Descomposicion de compatibilidad NFKD"
     );
 
     correcto &= Comprobar(
