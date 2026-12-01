@@ -1,0 +1,40 @@
+name: Verificacion Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar-y-probar:
+    name: MSVC 2022 x64 + Qt 6.12.1
+    runs-on: windows-2022
+
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.1'
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          archives: qtbase qtsvg qttools
+          cache: true
+
+      - name: Configurar CMake
+        shell: pwsh
+        run: cmake -S . -B build -A x64 "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" -DBUILD_TESTING=ON
+
+      - name: Compilar aplicación y pruebas
+        run: cmake --build build --config Debug --parallel
+
+      - name: Ejecutar pruebas
+        run: ctest --test-dir build --output-on-failure -C Debug

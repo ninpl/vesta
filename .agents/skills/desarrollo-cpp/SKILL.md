@@ -7,12 +7,13 @@ description: Convenciones para desarrollar Vesta en español, archivo por archiv
 
 ## Antes de modificar
 
-1. Leer `AGENTS.md`, `docs/DECISIONES.md`, `docs/CONVENCIONES_CODIGO.md` y la procedencia existente en `docs/ORIGEN_TAIGA.md`.
+1. Leer `AGENTS.md`, `docs/DECISIONES.md`, `docs/CONVENCIONES_CODIGO.md`, `docs/PROCESO_ITERACION.md` y la procedencia existente en `docs/ORIGEN_TAIGA.md`.
 2. Revisar los archivos de Vesta relacionados con el cambio.
 3. Definir el comportamiento requerido y sus casos límite.
 4. Consultar Taiga únicamente como referencia funcional cuando sea necesario; no copiar ni traducir mecánicamente su código.
 5. Identificar las dependencias reales y el objetivo CMake que debe incluir el archivo.
 6. Limitar cada iteración a un archivo o grupo pequeño y coherente.
+7. No pasar al siguiente archivo hasta completar la lista de comprobación de `docs/PROCESO_ITERACION.md`.
 
 ## Desarrollo y nomenclatura
 
@@ -41,10 +42,14 @@ description: Convenciones para desarrollar Vesta en español, archivo por archiv
 - No mezclar lógica de dominio con widgets sin necesidad.
 - No añadir `Q_OBJECT` si la clase no necesita el sistema de metaobjetos.
 
-## Comprobación
+## Comprobación obligatoria por iteración
 
-- Revisar todos los símbolos traducidos y sus referencias.
-- Compilar con el toolchain MSVC x64 configurado para Vesta.
-- Revisar advertencias y errores antes de dar por terminado un cambio.
-- Añadir pruebas cuando exista lógica independiente que merezca verificación.
-- Declarar expresamente cualquier comprobación que no haya podido ejecutarse.
+- Aplicar íntegramente `docs/PROCESO_ITERACION.md`; no sustituirlo por una revisión informal.
+- Resolver cada `#include` de forma explícita: ruta relativa al archivo y directorios `target_include_directories` del objetivo que compila ese archivo. No asumir que una ruta válida para `Vesta` también lo es para `PruebasBase` u otro objetivo.
+- Comprobar que todos los `.cpp`, encabezados, recursos y pruebas nuevos están asociados al objetivo CMake correcto.
+- Comprobar que cada módulo Qt usado está declarado en `find_package` y enlazado al objetivo que lo necesita.
+- Revisar declaraciones frente a definiciones, espacios de nombres, firmas, referencias, propiedad de recursos y advertencias.
+- Configurar/recargar CMake después de cambiar su configuración; compilar `Vesta` y todos los objetivos afectados, incluidas las pruebas.
+- Ejecutar CTest y las pruebas específicas afectadas. Una prueba que solo compila no cuenta como ejecutada.
+- Revisar el diff completo y `git diff --check` antes de cerrar la iteración.
+- No avanzar ni declarar el cambio verificado si una comprobación falla. Si el entorno no permite ejecutarla, indicar exactamente qué queda pendiente.

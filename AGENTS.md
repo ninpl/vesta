@@ -20,7 +20,8 @@ Los archivos `src/Base/Tiempo.h` y `src/Base/Tiempo.cpp` ya existían en la base
 - Revisar los símbolos y usos existentes antes de modificar archivos.
 - Mantener la compatibilidad con Qt, C++, servicios externos, protocolos y formatos de datos.
 - No alterar comportamientos ya implementados sin una razón documentada.
-- Compilar y comprobar cada sección antes de continuar.
+- Seguir obligatoriamente `docs/PROCESO_ITERACION.md` en cada cambio: análisis previo, revisión de inclusiones y CMake, compilación y pruebas afectadas.
+- No empezar la siguiente iteración hasta superar las comprobaciones de la iteración actual. Si alguna no puede ejecutarse, dejarla marcada como pendiente y no presentar el cambio como verificado.
 - Registrar en `docs/ORIGEN_TAIGA.md` cualquier código de terceros que se incorpore realmente. No atribuir a Taiga el código nuevo escrito para Vesta.
 
 ## Módulos internos
@@ -68,7 +69,7 @@ Componentes Qt previstos: Concurrent, Core, Gui, Network, Sql, Svg y Widgets. Li
 - No crear capas, interfaces o fábricas especulativas.
 - Preferir componentes pequeños con responsabilidades claras.
 - Mantener las opciones del compilador y la configuración de CMake centralizadas.
-- Añadir los archivos nuevos al objetivo CMake correspondiente.
+- Añadir los archivos nuevos al objetivo CMake correspondiente y comprobar explícitamente que todas las rutas `#include` se resuelven desde los directorios de inclusión de cada objetivo.
 - No afirmar que una compilación o prueba se ha ejecutado si no se ha ejecutado realmente.
 
 ## Organización del repositorio
