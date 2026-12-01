@@ -26,6 +26,10 @@ jobs:
           host: windows
           target: desktop
           arch: win64_msvc2022_64
+          # Qt 6.11+ movió Updates.xml a cada carpeta de arquitectura.
+          # Esta revisión incluye el soporte corregido de aqtinstall para esa estructura.
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b
+          # Conservar únicamente las bibliotecas usadas por Vesta y las herramientas de traducción.
           archives: qtbase qtsvg qttools
           cache: true
 

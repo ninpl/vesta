@@ -38,6 +38,12 @@ Este proceso se aplica a cada cambio de Vesta, incluidos los cambios pequeños. 
 - Mantener intactos los comportamientos existentes que no formen parte del cambio.
 - Añadir o ampliar pruebas para lógica que pueda verificarse de forma aislada.
 
+### Instaladores de Qt en CI
+
+- No asumir que la última versión de `aqtinstall` publicada es compatible con la versión de Qt fijada en el proyecto. Comprobar el formato real del repositorio Qt y las incidencias upstream antes de fijar la herramienta.
+- Qt 6.11+ cambió la ubicación de `Updates.xml` a subdirectorios específicos por arquitectura. `aqtinstall` 3.3.0 no resuelve esa estructura; para Qt 6.12.1, el flujo fija la corrección integrada en `miurahr/aqtinstall` mediante el commit `8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b`.
+- Mantener `archives` limitado a los paquetes realmente requeridos por los componentes Qt del proyecto. No instalar todos los módulos por comodidad ni quitar dependencias necesarias para compilar.
+
 ## 3. Puerta de verificación antes de avanzar
 
 La iteración no se considera terminada hasta completar todos los puntos aplicables:

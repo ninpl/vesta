@@ -66,6 +66,7 @@ Componentes Qt previstos: Concurrent, Core, Gui, Network, Sql, Svg y Widgets. Li
 - Priorizar claridad, corrección, RAII y propiedad explícita de los recursos.
 - Evitar asignaciones dinámicas, copias y trabajo innecesarios.
 - No introducir frameworks o dependencias adicionales sin una necesidad demostrada.
+- En CI, comprobar la compatibilidad real entre las versiones de Qt y sus instaladores; para Qt 6.11+ aplicar el criterio documentado en `docs/PROCESO_ITERACION.md`.
 - No crear capas, interfaces o fábricas especulativas.
 - Preferir componentes pequeños con responsabilidades claras.
 - Mantener las opciones del compilador y la configuración de CMake centralizadas.
