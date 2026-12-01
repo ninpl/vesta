@@ -32,6 +32,8 @@ add_executable(Vesta
     src/main.cpp
     src/Texto/NormalizacionUnicode.cpp
     src/Texto/NormalizacionUnicode.h
+    src/Texto/AnalizadorNombres.cpp
+    src/Texto/AnalizadorNombres.h
     src/Aplicacion/Aplicacion.cpp
     src/Aplicacion/Aplicacion.h
     src/Aplicacion/VentanaPrincipal.cpp
@@ -141,4 +143,34 @@ if(BUILD_TESTING)
     endif()
 
     add_test(NAME PruebasNormalizacionUnicode COMMAND PruebasNormalizacionUnicode)
+
+    add_executable(PruebasAnalizadorNombres
+        tests/PruebasAnalizadorNombres.cpp
+        src/Texto/AnalizadorNombres.cpp
+        src/Texto/AnalizadorNombres.h
+    )
+
+    target_include_directories(PruebasAnalizadorNombres PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasAnalizadorNombres PRIVATE Qt6::Core)
+    target_compile_features(PruebasAnalizadorNombres PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasAnalizadorNombres PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasAnalizadorNombres PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasAnalizadorNombres COMMAND PruebasAnalizadorNombres)
 endif()
