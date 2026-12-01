@@ -10,7 +10,7 @@ Vesta es un gestor multimedia de escritorio desarrollado en C++23 y Qt 6. Taiga 
 
 Los archivos \`src/Base/Tiempo.h\` y \`src/Base/Tiempo.cpp\` ya estaban presentes como adaptaciones heredadas y mantienen su procedencia registrada. No son el punto de partida para desarrollar el resto del proyecto.
 
-> **Estado actual:** arranque de Qt separado del punto de entrada, creación de directorios de usuario, registro persistente de mensajes y módulo heredado de fechas y duraciones. La aplicación todavía no implementa el flujo completo de biblioteca.
+> **Estado actual:** arranque de Qt, directorios de usuario, registro persistente, configuración INI y restauración de la geometría de la ventana. La aplicación todavía no implementa el flujo completo de biblioteca.
 
 ## Referencia y licencia
 
@@ -69,6 +69,8 @@ Vesta/
 │   │   ├── VentanaPrincipal.cpp
 │   │   └── VentanaPrincipal.h
 │   ├── Base/
+│   │   ├── Configuracion.cpp
+│   │   ├── Configuracion.h
 │   │   ├── Registro.cpp
 │   │   ├── Registro.h
 │   │   ├── RutasAplicacion.cpp

@@ -5,6 +5,7 @@
 #include <QDebug>
 #include <QMessageBox>
 
+#include "Base/Configuracion.h"
 #include "Base/Registro.h"
 #include "Base/RutasAplicacion.h"
 #include "VentanaPrincipal.h"
@@ -31,7 +32,8 @@ namespace Aplicacion
         else
             QMessageBox::warning(nullptr, QStringLiteral("Vesta"), error);
 
-        VentanaPrincipal ventana;
+        Base::Configuracion configuracion(Base::RutasAplicacion::ArchivoConfiguracion());
+        VentanaPrincipal ventana(configuracion);
         ventana.show();
 
         return aplicacion.exec();

@@ -1,27 +1,38 @@
 #include "VentanaPrincipal.h"
 
+#include <QCloseEvent>
+#include <QDebug>
 #include <QLabel>
 #include <QStatusBar>
 #include <QVBoxLayout>
 #include <QWidget>
 
+#include "Base/Configuracion.h"
+
 namespace Aplicacion
 {
-    VentanaPrincipal::VentanaPrincipal(QWidget *padre)
-        : QMainWindow(padre)
+    VentanaPrincipal::VentanaPrincipal(Base::Configuracion& configuracion, QWidget* padre)
+        : QMainWindow(padre), configuracion_(configuracion)
     {
         setWindowTitle(QStringLiteral("Vesta"));
-        resize(1100, 720);
         setMinimumSize(800, 500);
+        resize(1100, 720);
 
-        auto *contenedor = new QWidget(this);
-        auto *disposicion = new QVBoxLayout(contenedor);
+        const QByteArray geometria = configuracion_.Obtener(
+            QStringLiteral("Interfaz/VentanaPrincipal/Geometria")
+        ).toByteArray();
 
-        auto *titulo = new QLabel(QStringLiteral("Vesta"), contenedor);
+        if (!geometria.isEmpty() && !restoreGeometry(geometria))
+            qWarning() << "No se pudo restaurar la geometría de la ventana principal.";
+
+        auto* contenedor = new QWidget(this);
+        auto* disposicion = new QVBoxLayout(contenedor);
+
+        auto* titulo = new QLabel(QStringLiteral("Vesta"), contenedor);
         titulo->setAlignment(Qt::AlignCenter);
         titulo->setStyleSheet(QStringLiteral("font-size: 32px; font-weight: 600;"));
 
-        auto *descripcion = new QLabel(
+        auto* descripcion = new QLabel(
             QStringLiteral("Tu biblioteca multimedia, desde un solo lugar."),
             contenedor
         );
@@ -34,5 +45,19 @@ namespace Aplicacion
 
         setCentralWidget(contenedor);
         statusBar()->showMessage(QStringLiteral("Proyecto inicializado"));
+    }
+
+    void VentanaPrincipal::closeEvent(QCloseEvent* evento)
+    {
+        configuracion_.Establecer(
+            QStringLiteral("Interfaz/VentanaPrincipal/Geometria"),
+            saveGeometry()
+        );
+
+        QString error;
+        if (!configuracion_.Sincronizar(&error))
+            qWarning().noquote() << error;
+
+        QMainWindow::closeEvent(evento);
     }
 }

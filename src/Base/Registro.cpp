@@ -1,9 +1,11 @@
 #include "Registro.h"
 
 #include <QDateTime>
+#include <QLoggingCategory>
 #include <QMutexLocker>
 
 #include <cstdio>
+#include <utility>
 
 namespace Base
 {
@@ -69,8 +71,6 @@ namespace Base
     void Registro::ManejarMensaje(const QtMsgType tipo, const QMessageLogContext& contexto,
                                   const QString& mensaje)
     {
-        Q_UNUSED(contexto);
-
         const QString linea = QStringLiteral("[%1] [%2] %3\n")
             .arg(QDateTime::currentDateTime().toString(Qt::ISODateWithMs),
                  NombreTipo(tipo), mensaje);

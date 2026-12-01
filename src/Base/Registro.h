@@ -3,7 +3,7 @@
 #include <QFile>
 #include <QMutex>
 #include <QString>
-#include <QtLogging>
+#include <QLoggingCategory>
 
 namespace Base
 {
