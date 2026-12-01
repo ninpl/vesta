@@ -74,6 +74,26 @@ namespace Multimedia
         QString error;
     };
 
+
+    enum class TipoContenidoNavegador : unsigned char
+    {
+        Desconocido,
+        PaginaWeb,
+        VideoEnLinea,
+        ArchivoMultimedia
+    };
+
+    struct ResultadoAnalisisNavegador
+    {
+        bool correcto{};
+        TipoContenidoNavegador tipo{TipoContenidoNavegador::Desconocido};
+        QString direccion;
+        QString dominio;
+        QString tituloContenido;
+        Texto::ResultadoAnalisisNombre nombre;
+        QString error;
+    };
+
     struct ResultadoArchivosAbiertos
     {
         bool soportado{};
@@ -145,6 +165,14 @@ namespace Multimedia
         /// </summary>
         [[nodiscard]] ResultadoConsultaNavegador ConsultarInformacionNavegador(
             const InstanciaMultimedia& instancia) const;
+
+
+        /// <summary>
+        /// Clasifica la página activa y analiza su título para reconocer contenido multimedia.
+        /// </summary>
+        [[nodiscard]] static ResultadoAnalisisNavegador AnalizarContenidoNavegador(
+            const InstanciaMultimedia& instancia,
+            const ResultadoConsultaNavegador& consulta);
 
         /// <summary>
         /// Recupera las rutas de archivos de disco abiertos por el proceso indicado.

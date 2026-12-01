@@ -14,6 +14,8 @@
 #include <QJsonValue>
 #include <QRegularExpression>
 #include <QSet>
+#include <QUrl>
+#include <QUrlQuery>
 
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
@@ -127,6 +129,145 @@ namespace Multimedia
                 return TipoArchivoMultimedia::Subtitulo;
 
             return TipoArchivoMultimedia::Auxiliar;
+        }
+
+
+        QString SeleccionarTituloNavegador(
+            const InstanciaMultimedia& instancia,
+            const ResultadoConsultaNavegador& consulta,
+            const QUrl& url)
+        {
+            QString titulo;
+            for (const PestanaNavegador& pestana : consulta.pestanas)
+            {
+                if (pestana.seleccionada && !pestana.titulo.trimmed().isEmpty())
+                {
+                    titulo = pestana.titulo.trimmed();
+                    break;
+                }
+            }
+
+            if (titulo.isEmpty())
+                titulo = instancia.tituloMultimedia.trimmed();
+            if (titulo.isEmpty())
+                titulo = consulta.tituloVentana.trimmed();
+
+            const QString dominio = url.host(QUrl::FullyEncoded).toLower();
+            const QString etiquetaDominio = dominio.split(QLatin1Char('.'), Qt::SkipEmptyParts)
+                .size() >= 2
+                ? dominio.split(QLatin1Char('.'), Qt::SkipEmptyParts).at(
+                    dominio.split(QLatin1Char('.'), Qt::SkipEmptyParts).size() - 2
+                )
+                : QString();
+
+            QStringList sufijos;
+            if (!instancia.nombre.trimmed().isEmpty())
+                sufijos.push_back(instancia.nombre.trimmed());
+            if (!etiquetaDominio.isEmpty() && etiquetaDominio != QStringLiteral("www"))
+                sufijos.push_back(etiquetaDominio);
+
+            for (const QString& sufijo : sufijos)
+            {
+                for (const QString& separador : {QStringLiteral(" - "), QStringLiteral(" | "), QStringLiteral(" — ")})
+                {
+                    const QString final = separador + sufijo;
+                    if (titulo.endsWith(final, Qt::CaseInsensitive))
+                    {
+                        titulo.chop(final.size());
+                        titulo = titulo.trimmed();
+                        break;
+                    }
+                }
+            }
+
+            return titulo;
+        }
+
+        bool EsRutaDeVideo(const QUrl& url)
+        {
+            static const QSet<QString> rutasVideo{
+                QStringLiteral("watch"), QStringLiteral("video"), QStringLiteral("videos"),
+                QStringLiteral("episode"), QStringLiteral("episodes"), QStringLiteral("stream"),
+                QStringLiteral("embed"), QStringLiteral("player"), QStringLiteral("playback"),
+                QStringLiteral("shorts"), QStringLiteral("live")
+            };
+
+            const QStringList segmentos = url.path(QUrl::PrettyDecoded)
+                .split(QLatin1Char('/'), Qt::SkipEmptyParts);
+            if (segmentos.isEmpty())
+                return false;
+
+            bool hayRutaDeVideo = false;
+            for (qsizetype i = 0; i < segmentos.size(); ++i)
+            {
+                if (!rutasVideo.contains(segmentos.at(i).toLower()))
+                    continue;
+
+                hayRutaDeVideo = true;
+                if (i + 1 < segmentos.size())
+                    return true;
+            }
+
+            if (!hayRutaDeVideo)
+                return false;
+
+            const QUrlQuery consulta(url);
+            static const QStringList parametrosVideo{
+                QStringLiteral("v"), QStringLiteral("video"), QStringLiteral("video_id"),
+                QStringLiteral("episode"), QStringLiteral("episode_id"), QStringLiteral("content_id")
+            };
+            for (const QString& parametro : parametrosVideo)
+                if (consulta.hasQueryItem(parametro) && !consulta.queryItemValue(parametro).isEmpty())
+                    return true;
+
+            return false;
+        }
+
+        bool EsArchivoMultimediaDirecto(const QUrl& url)
+        {
+            static const QSet<QString> extensionesVideo{
+                QStringLiteral("avi"), QStringLiteral("m4v"), QStringLiteral("mkv"),
+                QStringLiteral("mov"), QStringLiteral("mp4"), QStringLiteral("mpe"),
+                QStringLiteral("mpeg"), QStringLiteral("mpg"), QStringLiteral("m2ts"),
+                QStringLiteral("ogv"), QStringLiteral("ts"), QStringLiteral("webm"),
+                QStringLiteral("wmv"), QStringLiteral("m3u8"), QStringLiteral("mpd")
+            };
+            return extensionesVideo.contains(QFileInfo(url.path()).suffix().toLower());
+        }
+
+        QString TituloDesdeRuta(const QUrl& url)
+        {
+            static const QSet<QString> segmentosGenericos{
+                QStringLiteral("watch"), QStringLiteral("video"), QStringLiteral("videos"),
+                QStringLiteral("episode"), QStringLiteral("episodes"), QStringLiteral("stream"),
+                QStringLiteral("embed"), QStringLiteral("player"), QStringLiteral("playback"),
+                QStringLiteral("shorts"), QStringLiteral("live"), QStringLiteral("watching")
+            };
+
+            const QStringList segmentos = url.path(QUrl::PrettyDecoded)
+                .split(QLatin1Char('/'), Qt::SkipEmptyParts);
+            for (qsizetype i = segmentos.size(); i > 0; --i)
+            {
+                const QString segmento = segmentos.at(i - 1).trimmed();
+                const QString minusculas = segmento.toLower();
+                if (segmento.isEmpty() || segmentosGenericos.contains(minusculas))
+                    continue;
+
+                static const QRegularExpression identificador(
+                    R"(^[a-z0-9]{8,}$)", QRegularExpression::CaseInsensitiveOption
+                );
+                if (identificador.match(segmento).hasMatch())
+                    continue;
+
+                QString titulo = segmento;
+                titulo.replace(u'-', u' ');
+                titulo.replace(u'_', u' ');
+                titulo = titulo.simplified();
+                if (!titulo.isEmpty())
+                    return titulo;
+            }
+
+            return {};
         }
 
 #ifdef Q_OS_WIN
@@ -527,9 +668,6 @@ namespace Multimedia
 
                 if (recorrerHijos)
                     RecorrerArbolNavegador(recorrido, hijo.get(), profundidad + 1, resultado);
-
-                if (!resultado.direccion.isEmpty() && !resultado.pestanas.isEmpty())
-                    break;
 
                 IUIAutomationElement* siguienteRaw = nullptr;
                 if (FAILED(recorrido->GetNextSiblingElement(hijo.get(), &siguienteRaw)))
@@ -942,6 +1080,75 @@ namespace Multimedia
             "La consulta de accesibilidad de navegadores solo está disponible en Windows."
         );
 #endif
+        return resultado;
+    }
+
+
+    ResultadoAnalisisNavegador DeteccionMultimedia::AnalizarContenidoNavegador(
+        const InstanciaMultimedia& instancia,
+        const ResultadoConsultaNavegador& consulta)
+    {
+        ResultadoAnalisisNavegador resultado;
+        if (instancia.tipo != TipoAplicacionMultimedia::Navegador)
+        {
+            resultado.error = QStringLiteral("La instancia indicada no es un navegador.");
+            return resultado;
+        }
+
+        if (!consulta.correcto)
+        {
+            resultado.error = consulta.error.isEmpty()
+                ? QStringLiteral("No hay información accesible del navegador para analizar.")
+                : consulta.error;
+            return resultado;
+        }
+
+        const QString direccion = consulta.direccion.trimmed();
+        if (direccion.isEmpty())
+        {
+            resultado.error = QStringLiteral("El navegador no ha proporcionado una dirección.");
+            return resultado;
+        }
+
+        const QUrl url(direccion, QUrl::StrictMode);
+        if (!url.isValid())
+        {
+            resultado.error = QStringLiteral("La dirección del navegador no es una URL válida.");
+            return resultado;
+        }
+
+        const QString esquema = url.scheme().toLower();
+        if ((esquema != QStringLiteral("http") && esquema != QStringLiteral("https")) ||
+            url.host().isEmpty())
+        {
+            resultado.correcto = true;
+            resultado.direccion = url.toString(QUrl::FullyEncoded);
+            resultado.tituloContenido = SeleccionarTituloNavegador(instancia, consulta, url);
+            if (!resultado.tituloContenido.isEmpty())
+                resultado.nombre = Texto::AnalizadorNombres::Analizar(resultado.tituloContenido);
+            return resultado;
+        }
+
+        resultado.correcto = true;
+        resultado.direccion = url.toString(QUrl::FullyEncoded);
+        resultado.dominio = url.host(QUrl::FullyEncoded).toLower();
+        if (resultado.dominio.startsWith(QStringLiteral("www.")))
+            resultado.dominio.remove(0, 4);
+
+        resultado.tipo = EsArchivoMultimediaDirecto(url)
+            ? TipoContenidoNavegador::ArchivoMultimedia
+            : EsRutaDeVideo(url)
+                ? TipoContenidoNavegador::VideoEnLinea
+                : TipoContenidoNavegador::PaginaWeb;
+
+        resultado.tituloContenido = SeleccionarTituloNavegador(instancia, consulta, url);
+        if (resultado.tituloContenido.isEmpty() &&
+            resultado.tipo != TipoContenidoNavegador::PaginaWeb)
+            resultado.tituloContenido = TituloDesdeRuta(url);
+
+        if (!resultado.tituloContenido.isEmpty())
+            resultado.nombre = Texto::AnalizadorNombres::Analizar(resultado.tituloContenido);
+
         return resultado;
     }
 

@@ -114,6 +114,121 @@ int main()
     );
 #endif
 
+
+    Multimedia::InstanciaMultimedia instanciaNavegador;
+    instanciaNavegador.nombre = QStringLiteral("Google Chrome");
+    instanciaNavegador.tipo = Multimedia::TipoAplicacionMultimedia::Navegador;
+    instanciaNavegador.tituloMultimedia = QStringLiteral("Título de ventana");
+    Multimedia::ResultadoConsultaNavegador consultaVideo;
+    consultaVideo.correcto = true;
+    consultaVideo.direccion = QStringLiteral("https://www.youtube.com/watch?v=abc123");
+    consultaVideo.tituloVentana = QStringLiteral("Sousou no Frieren - Episode 12 - Google Chrome");
+    consultaVideo.pestanas = {
+        {QStringLiteral("MyAnimeList"), false},
+        {QStringLiteral("Sousou no Frieren - Episode 12 - YouTube"), true},
+        {QStringLiteral("Otra pestaña"), false}
+    };
+    const auto videoNavegador = DeteccionMultimedia::AnalizarContenidoNavegador(
+        instanciaNavegador, consultaVideo
+    );
+    correcto &= Comprobar(
+        videoNavegador.correcto &&
+        videoNavegador.tipo == Multimedia::TipoContenidoNavegador::VideoEnLinea &&
+        videoNavegador.dominio == QStringLiteral("youtube.com"),
+        "Reconocer una ruta de vídeo online y normalizar el dominio"
+    );
+    correcto &= Comprobar(
+        videoNavegador.tituloContenido == QStringLiteral("Sousou no Frieren - Episode 12") &&
+        videoNavegador.nombre.titulo == QStringLiteral("Sousou no Frieren") &&
+        videoNavegador.nombre.episodioInicial == 12,
+        "Priorizar la pestaña activa y analizar el anime y episodio"
+    );
+
+    Multimedia::ResultadoConsultaNavegador consultaPagina;
+    consultaPagina.correcto = true;
+    consultaPagina.direccion = QStringLiteral("https://example.org/search?q=video");
+    consultaPagina.tituloVentana = QStringLiteral("Resultados de búsqueda");
+    const auto paginaNavegador = DeteccionMultimedia::AnalizarContenidoNavegador(
+        instanciaNavegador, consultaPagina
+    );
+    correcto &= Comprobar(
+        paginaNavegador.correcto &&
+        paginaNavegador.tipo == Multimedia::TipoContenidoNavegador::PaginaWeb,
+        "No confundir una página de búsqueda con una página de vídeo"
+    );
+
+    Multimedia::ResultadoConsultaNavegador consultaEpisodio;
+    consultaEpisodio.correcto = true;
+    consultaEpisodio.direccion = QStringLiteral(
+        "https://anime.example/watch/sousou-no-frieren-episode-12"
+    );
+    const auto episodioDesdeRuta = DeteccionMultimedia::AnalizarContenidoNavegador(
+        instanciaNavegador, consultaEpisodio
+    );
+    correcto &= Comprobar(
+        episodioDesdeRuta.tipo == Multimedia::TipoContenidoNavegador::VideoEnLinea &&
+        episodioDesdeRuta.nombre.titulo == QStringLiteral("Sousou no Frieren") &&
+        episodioDesdeRuta.nombre.episodioInicial == 12,
+        "Extraer el nombre y episodio desde el slug de la URL"
+    );
+
+    Multimedia::ResultadoConsultaNavegador consultaArchivo;
+    consultaArchivo.correcto = true;
+    consultaArchivo.direccion = QStringLiteral("https://cdn.example/anime/episodio-12.m3u8");
+    const auto archivoDirecto = DeteccionMultimedia::AnalizarContenidoNavegador(
+        instanciaNavegador, consultaArchivo
+    );
+    correcto &= Comprobar(
+        archivoDirecto.tipo == Multimedia::TipoContenidoNavegador::ArchivoMultimedia,
+        "Reconocer manifiestos y archivos multimedia directos"
+    );
+
+    Multimedia::ResultadoConsultaNavegador consultaInterna;
+    consultaInterna.correcto = true;
+    consultaInterna.direccion = QStringLiteral("chrome://settings/");
+    const auto paginaInterna = DeteccionMultimedia::AnalizarContenidoNavegador(
+        instanciaNavegador, consultaInterna
+    );
+    correcto &= Comprobar(
+        paginaInterna.correcto &&
+        paginaInterna.tipo == Multimedia::TipoContenidoNavegador::Desconocido &&
+        paginaInterna.dominio.isEmpty(),
+        "No tratar páginas internas del navegador como contenido web"
+    );
+
+    Multimedia::ResultadoConsultaNavegador consultaSinPestanaActiva;
+    consultaSinPestanaActiva.correcto = true;
+    consultaSinPestanaActiva.direccion = QStringLiteral("https://example.org/article");
+    consultaSinPestanaActiva.tituloVentana = QStringLiteral("Título de ventana - Google Chrome");
+    const auto tituloVentanaFallback = DeteccionMultimedia::AnalizarContenidoNavegador(
+        instanciaNavegador, consultaSinPestanaActiva
+    );
+    correcto &= Comprobar(
+        tituloVentanaFallback.tituloContenido == QStringLiteral("Título de ventana"),
+        "Usar el título de ventana cuando no se informa la pestaña seleccionada"
+    );
+
+    Multimedia::InstanciaMultimedia instanciaNoNavegador;
+    instanciaNoNavegador.tipo = Multimedia::TipoAplicacionMultimedia::Reproductor;
+    const auto rechazoNoNavegador = DeteccionMultimedia::AnalizarContenidoNavegador(
+        instanciaNoNavegador, consultaVideo
+    );
+    correcto &= Comprobar(
+        !rechazoNoNavegador.correcto,
+        "Rechazar el análisis web de instancias que no son navegadores"
+    );
+
+    Multimedia::ResultadoConsultaNavegador consultaFallida;
+    consultaFallida.error = QStringLiteral("Error de accesibilidad");
+    const auto rechazoConsultaFallida = DeteccionMultimedia::AnalizarContenidoNavegador(
+        instanciaNavegador, consultaFallida
+    );
+    correcto &= Comprobar(
+        !rechazoConsultaFallida.correcto &&
+        rechazoConsultaFallida.error == consultaFallida.error,
+        "Propagar errores de UI Automation"
+    );
+
     Multimedia::ResultadoArchivosAbiertos archivosPrueba;
     archivosPrueba.soportado = true;
     archivosPrueba.correcto = true;
