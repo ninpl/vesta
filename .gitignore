@@ -1,0 +1,35 @@
+# Configuración local de CLion y otros IDE
+.idea/
+.vs/
+.vscode/
+
+# Directorios de compilación
+/build/
+/out/
+/cmake-build-*/
+/cmake-build-*/
+
+# Configuración local de CMake
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+
+# Archivos generados por MSVC
+*.user
+*.suo
+*.VC.db
+*.VC.VC.opendb
+*.pdb
+*.ilk
+*.obj
+*.exe
+*.dll
+*.lib
+*.exp
+
+# Archivos temporales
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

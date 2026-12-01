@@ -1,229 +1,127 @@
 <div align="center">
-
-```ocaml
-NUNCA OMITIR / IGNORAR / EVITAR LEERME
-```
-
+  <img src="./res/LogoVesta@512x.png" alt="Vesta" width="160">
 </div>
 
-<h1 align="center">
-  <br>
-  <a href="https://github.com/Nervelink/nvh"><img src="./res/logo.png" alt="LogoRepo" width="100"></a>
-  <br>
-  NERvHUB
-  <br>
-</h1>
+<h1 align="center">Vesta</h1>
 
-<h4 align="center">Plataforma de gestión y distribución de productos, paquetes y repositorios del ecosistema <a href="https://github.com/Nervelink/alexandria" target="_blank">Nerve Link</a> para Unity.</h4>
+<p align="center">Gestor multimedia de escritorio · C++23 · Qt 6</p>
 
-<p align="center">
-  <a href="https://trello.com/c/0VubAvQH/49-nvh">
-    <img src="https://img.shields.io/badge/Trello-Activo-blue?style=flat&logo=trello"
-         alt="Trello">
-  </a>
-  <a href="https://unity.com/">
-    <img src="https://img.shields.io/badge/Unity-7.0%2B-blue?style=flat&logo=unity"
-         alt="Unity">
-  </a>
-  <a href="https://github.com/Nervelink/nvh">
-    <img src="https://img.shields.io/badge/Privado-%C2%A9-blue">
-  </a>
-</p>
+Vesta es una aplicación de escritorio en desarrollo para organizar una biblioteca de anime y gestionar el seguimiento de episodios y contenido multimedia.
 
-<pre align="center">
-  <a href="#configuracion">CONFIGURACION</a> • <a href="#dependencias">DEPENDENCIAS</a> • <a href="#descargar">DESCARGAR</a> • <a href="#colaboradores">COLABORADORES</a> • <a href="#licencia">LICENCIA</a>
-</pre>
-<h1>
-  <a href="#--------">
-    <img alt="" align="right" src="https://badges.pufler.dev/visits/owl4ce/dotfiles?style=flat-square&label=&color=000000&logo=github&logoColor=white&labelColor=000000"/>
-  </a>
-</h1>
+El proyecto se está implementando desde cero. Taiga se utiliza como referencia funcional para definir comportamientos, pero Vesta no parte de su código fuente ni es un fork de su repositorio.
 
-<p align="center">
-  <sup>
-      <img src="./res/idioma.png" width="18" height="18">
-      <sup>
-            Español,
-            <strike>Ingles</strike>,
-            <strike>Chino (中文)</strike>
-      </sup>
-  </sup>
-</p>
+> **Estado actual:** estructura inicial de CMake y Qt. La aplicación todavía no implementa las funciones de gestión de biblioteca.
 
-<p align="center"><img src="./res/fondo.png" width=600 alt="Imagen del ejemplo"></p>
+## Objetivos
 
-<p align="center"><em>Panel de control inicial de NERvHUB.</em></p>
+- Mantener una biblioteca personal de anime.
+- Reconocer información a partir de nombres de archivos.
+- Relacionar nombres, identificadores y episodios equivalentes.
+- Detectar reproductores y contenido multimedia en ejecución.
+- Gestionar datos, versiones y sincronización.
+- Ofrecer una interfaz de escritorio integrada.
 
-## :octocat: ‎ <sup><sub><samp>¡HOLA! ¡GRACIAS POR VENIR!</samp></sub></sup>
+Estos objetivos describen el alcance previsto, no funciones que ya estén disponibles.
 
-<img src="./res/info.png" align="right"
-     alt="Info" width="400" height="640">
-     
-**Nerve Hub (Nvh)** es la plataforma de gestión de productos del ecosistema Nerve Link.
+## Tecnologías
 
-Su función es centralizar el catálogo, la distribución, la instalación y el mantenimiento de los productos utilizados en los proyectos desarrollados con Unity.
+| Tecnología | Uso |
+|---|---|
+| C++23 | Lenguaje principal |
+| CMake 3.25+ | Configuración y generación de la compilación |
+| Ninja | Sistema de construcción |
+| MSVC 2022 x64 | Compilador principal en Windows |
+| Qt 6.10+ | Interfaz, sistema de objetos, red, SQL, concurrencia y SVG |
+| CLion | Entorno de desarrollo recomendado |
 
-Cada producto dispone de una definición que establece su identidad, versión, dependencias, método de instalación y procedencia. Los contenidos se distribuyen principalmente mediante repositorios Git, aunque también se admite la importación de archivos UnityPackage.
+Componentes Qt utilizados o previstos: Concurrent, Core, Gui, Network, Sql, Svg y Widgets. LinguistTools proporciona las herramientas para preparar traducciones.
 
-Nerve Hub permite:
+## Módulos internos
 
-- Consultar los productos disponibles en el catálogo.
-- Instalar y desinstalar productos.
-- Preparar y aplicar actualizaciones.
-- Activar y desactivar productos instalados.
-- Gestionar dependencias entre productos.
-- Mantener copias locales de los repositorios.
-- Publicar cambios desde los proyectos de desarrollo.
+Estas funcionalidades se desarrollarán como código propio dentro de `src/`. No se incorporarán como dependencias, submódulos ni paquetes separados.
 
-Nerve Hub funciona desde el editor de Unity mediante una ventana de administración propia, accesible desde el menú **Nerve Link → Nervhub**.
+| Módulo | Responsabilidad |
+|---|---|
+| `RelacionesAnime` | Relaciones y equivalencias entre episodios o identificadores |
+| `DeteccionMultimedia` | Detección de reproductores y contenido multimedia |
+| `AnalizadorNombres` | Análisis de nombres de archivos |
+| `Nstd` | Utilidades internas necesarias para Vesta |
+| `VersionadoSemantico` | Lectura y comparación de versiones |
+| `NormalizacionUnicode` | Normalización y comparación de texto Unicode |
 
-## 🌐 Ecosistema Nerve Link
+Los archivos de datos que necesiten estos módulos se guardarán como recursos del proyecto.
 
-Nerve Link está organizado en diferentes productos que cumplen responsabilidades independientes dentro del ecosistema.
-
-### Nerve Hub (Nvh)
-
-Gestor principal de productos y repositorios. Mantiene el catálogo centralizado y proporciona las operaciones necesarias para incorporar productos a los proyectos Unity.
-
-### Nerve SDK (Nvs)
-
-Biblioteca de funcionalidades compartidas de Nerve Link. Proporciona componentes y sistemas reutilizables para los diferentes productos del ecosistema.
-
-### Pandora
-
-Plataforma independiente que dispone de su propio sistema de gestión de módulos, integraciones y componentes experimentales.
-
-Nerve Hub puede distribuir Pandora como un producto, pero no administra directamente sus paquetes internos. Esta responsabilidad corresponde al propio gestor de Pandora.
-
-Cada plataforma mantiene su almacenamiento y organización de repositorios de manera independiente.
+## Estructura inicial
 
 ```text
-Nerve Link
-│
-├── Nvh · Nerve Hub
-│   ├── Catálogo de productos
-│   ├── Instalaciones
-│   └── Repositorios
-│
-├── Nvs · Nerve SDK
-│   └── Biblioteca compartida
-│
-└── Pandora
-    ├── Gestor de paquetes
-    ├── Módulos
-    ├── Integraciones
-    └── Experimentales
+Vesta/
+├── .agents/
+│   └── skills/
+│       └── desarrollo-cpp/
+│           └── SKILL.md
+├── docs/
+│   └── DECISIONES.md
+├── res/
+│   └── recursos gráficos existentes
+├── src/
+│   ├── Aplicacion/
+│   │   ├── VentanaPrincipal.cpp
+│   │   └── VentanaPrincipal.h
+│   └── main.cpp
+├── AGENTS.md
+├── CMakeLists.txt
+├── CMakePresets.json
+└── README.md
 ```
 
-## 📦 Gestión de repositorios
+La estructura crecerá a medida que se implementen los módulos; no se crean capas vacías por adelantado.
 
-Nerve Hub administra las copias locales de los repositorios Git utilizados para distribuir y desarrollar productos.
+## Preparar el entorno en Windows
 
-Cada fuente se configura mediante una `FuenteRepositorio`, que define el nombre, la URL, la rama y el directorio del producto dentro del repositorio.
+Instalar:
 
-### Tipos de repositorio
+1. Visual Studio 2022 Build Tools con la carga de trabajo **Desarrollo para el escritorio con C++** y el compilador MSVC v143 x64.
+2. CLion.
+3. Qt 6.10 o superior, compilado para **MSVC 2022 64-bit**, con los componentes indicados arriba.
+4. Git for Windows.
 
-Existen dos modalidades de almacenamiento:
+No instalar la variante MinGW de Qt para este proyecto.
 
-**Caché**
+### Indicar dónde está Qt
 
-Almacena copias temporales de los repositorios utilizadas durante las operaciones de instalación y actualización.
+Definir la variable de entorno de usuario `VESTA_QT_DIR` con la ruta del kit de Qt para MSVC. Por ejemplo, si el kit está instalado en `C:\Qt\6.x.x\msvc2022_64`, utilizar esa carpeta, sustituyendo `6.x.x` por la versión instalada.
 
-Estas copias pueden eliminarse y descargarse nuevamente cuando sea necesario.
+Se puede definir desde PowerShell:
 
-**Desarrollo**
-
-Mantiene copias persistentes de los repositorios destinadas al trabajo y publicación de productos.
-
-Conserva las modificaciones locales y permite sincronizar el contenido del proyecto con su repositorio de origen.
-
-### Sparse Checkout
-
-Nerve Hub utiliza Git Sparse Checkout para limitar el contenido materializado en las copias locales a las rutas necesarias para cada producto.
-
-Esto permite trabajar con repositorios que contienen varios productos independientes sin necesidad de mantener todo su contenido visible en cada copia de trabajo.
-
-
-
-<div align="center">
-
-```ocaml
-CLIC O TOQUE ❲☰❳ PARA VER EL ESPEJO
-```
-
-</div>
-<p align="right">
-  [<a href="https://gitlab.com/Nervelink/Herramientas/NERvHUD">espejo</a>]
-</p>
-
-## ⚙️ <samp>Configuracion</samp>
-
-Requisitos
-
-* Unity 7.0+
-* Git instalado y accesible desde el sistema.
-* Conexión a Internet para acceder a los repositorios remotos.
-
-Clonar el repositorio:
 ```powershell
-git clone https://github.com/Nervelink/nvh.git
+[Environment]::SetEnvironmentVariable(
+    "VESTA_QT_DIR",
+    "C:\Qt\6.x.x\msvc2022_64",
+    "User"
+)
 ```
 
-1- Abrir el directorio src como proyecto de Unity.
-2- Una vez cargado el proyecto, acceder al administrador desde:
-```powershell
-Nerve Link → Nervhub
-```
+Después de definirla, reiniciar CLion para que herede la variable de entorno.
 
-## 🧩 <samp>Dependencias</samp>
+### Abrir y compilar
 
-| Nombre                                                                                                 | Version                                                              | Licencia |
-|:-----------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------|:------------------------------|
-| [Terminal-Icons](https://github.com/devblackops/Terminal-Icons)                       | 0.10.0 | [MIT](https://github.com/devblackops/Terminal-Icons/blob/main/LICENSE)    |
-| [posh-git](https://github.com/dahlbyk/posh-git)            | 1.1.0 | [MIT](https://github.com/dahlbyk/posh-git/blob/master/LICENSE.txt)   |
-| [FiraCode](https://github.com/tonsky/FiraCode)                       | 6.2 | [OFL-1.1](https://github.com/tonsky/FiraCode/blob/master/LICENSE)    |
- 
+1. Clonar el repositorio.
+2. Abrir la carpeta raíz `Vesta` desde CLion.
+3. Seleccionar el toolchain de Visual Studio 2022 con `cl.exe`, Ninja y el depurador integrado de CLion.
+4. Seleccionar el preset `msvc-x64-debug`.
+5. Ejecutar la configuración CMake y compilar el objetivo `Vesta`.
 
-## ⬇️ <samp>Descargar</samp>
+También está disponible el preset `msvc-x64-release`.
 
-Puede [descargar](https://github.com/Nervelink/nvh/releases) la última versión instalable de **NERvHUB**.
+La ruta de Qt no está fijada en CMake: se obtiene de `VESTA_QT_DIR` para que cada máquina pueda tener su propia ubicación de instalación. El archivo `CMakeUserPresets.json` puede utilizarse para ajustes locales y está excluido de Git.
 
-## 👥 Colaboradores
+## Criterios del proyecto
 
-1. ¡Bifurcalo!
-2. Crea tu rama de características: `git checkout -b my-new-feature`
-3. Confirme sus cambios: `git commit -am 'Add some feature'`
-4. Empuje la rama: `git push origin my-new-feature`
-5. Envíe una pull request: D
+- El código de Vesta se escribe en español.
+- Las seis funcionalidades estudiadas forman parte de `src/`.
+- Qt se integra directamente; no se añade una capa especulativa para cambiar de framework.
+- No se añaden bibliotecas externas sin una necesidad concreta.
+- Se conservan los recursos gráficos existentes del repositorio.
+- No se añade una licencia hasta que se decida expresamente.
 
-El proyecto ahora es mantenido por [N9+](https://github.com/ninpl) con ayuda de los colaboradores ([lista](https://github.com/Nervelink/nvh/graphs/contributors)).
-
-<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
-<!-- prettier-ignore -->
-
-| [<img src="https://avatars3.githubusercontent.com/u/7427480?s=460&u=6c19110c744836fd6265dd1b4781e6ddd22dd20a&v=4" width="100px;"/><br /><sub><b>N9+</b></sub>](https://ninpl.com/)<br />  |
- | :-----------------------------------------------------------------------------------------------------------------------------------------------------------: |
-
-<!-- ALL-CONTRIBUTORS-LIST:END -->
-
-## 🙏 <samp>Agradecimientos</samp>
-
-|           |   | Inspiración y Recursos     |         |    Licencia        |
-|:---------:|:-:|:-------------------------------|:--------------------|:----------:|
-|  Readme | 1 | [Harry Kurn](https://github.com/owl4ce)  |   |   [GPL-3.0](https://github.com/owl4ce/dotfiles/blob/ng/LICENSE)         |
-|  contributors-img  | 2 | [Suguru Inatomi](https://github.com/lacolaco)         |   | Sin Licencia |
-|  Shields  | 3 | [Thaddée Tyl](https://github.com/espadrine)         |   | [CC0 LICENSE](https://github.com/badges/shields/blob/master/LICENSE) |
-
-## 🛡️ <samp>Politica de seguridad</samp>
-
-[Leer](./SECURITY.md).
-
-## 📜 <samp>Licencia</samp>
-
-<pre align="center">
-  <a href="https://github.com/Nervelink/nvh">PRIVADO</a> • <a href="https://nerve-link.com/">nerve-link.com</a> • <a href="https://github.com/Nervelink">@nervelink</a> • <a href="https://x.com/nervelink">@nervelink</a> • <a href="https://discord.gg/RT9kwXgZYa">Discord</a>
-</pre>
-
-<pre align="center">
-  <a href="#readme">VOLVER ARRIBA</a>
-</pre>
+Consulta [AGENTS.md](./AGENTS.md) y [docs/DECISIONES.md](./docs/DECISIONES.md) antes de modificar la arquitectura.

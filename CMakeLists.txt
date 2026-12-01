@@ -1,0 +1,60 @@
+cmake_minimum_required(VERSION 3.25)
+
+project(Vesta
+    VERSION 0.1.0
+    DESCRIPTION "Gestor multimedia de escritorio"
+    LANGUAGES CXX
+)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
+
+find_package(Qt6 6.10 REQUIRED COMPONENTS
+    Concurrent
+    Core
+    Gui
+    LinguistTools
+    Network
+    Sql
+    Svg
+    Widgets
+)
+
+add_executable(Vesta
+    src/main.cpp
+    src/Aplicacion/VentanaPrincipal.cpp
+    src/Aplicacion/VentanaPrincipal.h
+)
+
+target_link_libraries(Vesta PRIVATE
+    Qt6::Concurrent
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Network
+    Qt6::Sql
+    Qt6::Svg
+    Qt6::Widgets
+)
+
+target_compile_features(Vesta PRIVATE cxx_std_23)
+
+if(MSVC)
+    target_compile_options(Vesta PRIVATE
+        /W4
+        /permissive-
+        /Zc:__cplusplus
+        /utf-8
+    )
+else()
+    target_compile_options(Vesta PRIVATE
+        -Wall
+        -Wextra
+        -Wpedantic
+    )
+endif()
