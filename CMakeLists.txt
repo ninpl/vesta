@@ -30,6 +30,8 @@ find_package(Qt6 6.10 REQUIRED COMPONENTS
 
 add_executable(Vesta
     src/main.cpp
+    src/Texto/NormalizacionUnicode.cpp
+    src/Texto/NormalizacionUnicode.h
     src/Aplicacion/Aplicacion.cpp
     src/Aplicacion/Aplicacion.h
     src/Aplicacion/VentanaPrincipal.cpp
@@ -109,4 +111,34 @@ if(BUILD_TESTING)
     endif()
 
     add_test(NAME PruebasBase COMMAND PruebasBase)
+
+    add_executable(PruebasNormalizacionUnicode
+        tests/PruebasNormalizacionUnicode.cpp
+        src/Texto/NormalizacionUnicode.cpp
+        src/Texto/NormalizacionUnicode.h
+    )
+
+    target_include_directories(PruebasNormalizacionUnicode PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasNormalizacionUnicode PRIVATE Qt6::Core)
+    target_compile_features(PruebasNormalizacionUnicode PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasNormalizacionUnicode PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasNormalizacionUnicode PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasNormalizacionUnicode COMMAND PruebasNormalizacionUnicode)
 endif()
