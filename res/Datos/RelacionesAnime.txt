@@ -1040,7 +1040,7 @@
 # Rurouni Kenshin: Meiji Kenkaku Romantan -> ~ Special
 - 45|27|45:95 -> 12067|6659|12067:1
 
-# Rurouni Kenshin: Meiji Kenkaku Romantan (2023) -> ~ Kyoto Douran 
+# Rurouni Kenshin: Meiji Kenkaku Romantan (2023) -> ~ Kyoto Douran
 - 50613|45616|142877:25-47 -> 57554|48393|171637:1-23!
 
 # Saenai Heroine no Sodatekata -> ~: Ai to Seishun no Service Kai
