@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
         <file alias="Datos/RelacionesAnime.txt">Datos/RelacionesAnime.txt</file>
+        <file alias="Datos/ReproductoresMultimedia.json">Datos/ReproductoresMultimedia.json</file>
     </qresource>
 </RCC>

@@ -40,3 +40,14 @@ La licencia del repositorio se encuentra en `LICENSE`. Los componentes de tercer
 - Licencia del conjunto de datos: CC0 1.0 Universal, conservada en `res/Licencias/RelacionesAnime-CC0.txt`.
 
 Solo se incorpora el conjunto de datos, no código fuente de Taiga ni del repositorio anime-relations. El recurso se integra en Qt mediante `res/Recursos.qrc`; la lógica de lectura, validación e indexación está implementada dentro de Vesta.
+
+
+## Catálogo de aplicaciones multimedia
+
+- Proyecto de origen: [Anisthesia](https://github.com/erengy/anisthesia).
+- Commit de referencia: `7d5ac4bc83f223881260bb12dbf823b4ad22b905`.
+- Archivo original: `data/players.anisthesia`.
+- Recurso adaptado en Vesta: `res/Datos/ReproductoresMultimedia.json`.
+- El archivo de datos original declara expresamente que su contenido es de dominio público.
+
+Se ha adaptado únicamente la información declarativa de nombres, clases de ventana, ejecutables y tipo de aplicación. No se incorpora código fuente de Anisthesia ni se añade esa biblioteca como dependencia. La enumeración de ventanas y procesos y la validación del catálogo son código propio de Vesta.

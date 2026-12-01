@@ -1,0 +1,142 @@
+#include <algorithm>
+#include <cstdio>
+
+#include <QByteArray>
+#include <QString>
+
+#include "Multimedia/DeteccionMultimedia.h"
+
+namespace
+{
+    bool Comprobar(const bool condicion, const char* nombre)
+    {
+        std::fprintf(condicion ? stdout : stderr, "[%s] %s\n", condicion ? "OK" : "ERROR", nombre);
+        return condicion;
+    }
+}
+
+int main()
+{
+    using Multimedia::DeteccionMultimedia;
+    using Multimedia::PerfilMultimedia;
+    using Multimedia::TipoAplicacionMultimedia;
+
+    bool correcto = true;
+
+    DeteccionMultimedia detector;
+    const auto carga = detector.CargarDesdeRecurso();
+    correcto &= Comprobar(carga.correcto, "Catalogo multimedia cargado desde recursos");
+    correcto &= Comprobar(carga.perfilesCargados == 43, "Perfiles de aplicaciones multimedia");
+    correcto &= Comprobar(!detector.Perfiles().isEmpty(), "Perfiles disponibles tras la carga");
+
+    const auto deteccion = detector.Detectar();
+#ifdef Q_OS_WIN
+    correcto &= Comprobar(deteccion.soportado, "Deteccion nativa disponible en Windows");
+    correcto &= Comprobar(deteccion.correcto, "Enumeracion de ventanas completada");
+#else
+    correcto &= Comprobar(!deteccion.soportado && !deteccion.correcto,
+        "La deteccion indica que la plataforma no esta soportada");
+#endif
+
+    const auto vlc = std::find_if(
+        detector.Perfiles().cbegin(), detector.Perfiles().cend(),
+        [](const PerfilMultimedia& perfil) { return perfil.nombre == QStringLiteral("VLC media player"); }
+    );
+    correcto &= Comprobar(vlc != detector.Perfiles().cend(), "Perfil de VLC disponible");
+    if (vlc != detector.Perfiles().cend())
+    {
+        correcto &= Comprobar(
+            DeteccionMultimedia::Coincide(*vlc, QStringLiteral("vlc"), QStringLiteral("QWidget")),
+            "Coincidencia exacta sin distinguir mayusculas"
+        );
+        correcto &= Comprobar(
+            !DeteccionMultimedia::Coincide(*vlc, QStringLiteral("vlc"), QStringLiteral("OtraVentana")),
+            "La clase de ventana debe coincidir"
+        );
+        correcto &= Comprobar(
+            !DeteccionMultimedia::Coincide(*vlc, QStringLiteral("otro"), QStringLiteral("QWidget")),
+            "El ejecutable debe coincidir"
+        );
+    }
+
+    const auto haruna = std::find_if(
+        detector.Perfiles().cbegin(), detector.Perfiles().cend(),
+        [](const PerfilMultimedia& perfil) { return perfil.nombre == QStringLiteral("Haruna"); }
+    );
+    correcto &= Comprobar(haruna != detector.Perfiles().cend(), "Perfil de Haruna disponible");
+    if (haruna != detector.Perfiles().cend())
+    {
+        correcto &= Comprobar(
+            DeteccionMultimedia::Coincide(*haruna, QStringLiteral("haruna"), QStringLiteral("Qt6QWindowIcon")),
+            "Patron de clase de ventana"
+        );
+    }
+
+    const auto mpc = std::find_if(
+        detector.Perfiles().cbegin(), detector.Perfiles().cend(),
+        [](const PerfilMultimedia& perfil) { return perfil.nombre == QStringLiteral("MPC-HC"); }
+    );
+    correcto &= Comprobar(mpc != detector.Perfiles().cend(), "Perfil de MPC-HC disponible");
+    if (mpc != detector.Perfiles().cend())
+    {
+        correcto &= Comprobar(
+            DeteccionMultimedia::Coincide(*mpc, QStringLiteral("mpc-hc-nvo"), QStringLiteral("MediaPlayerClassicW")),
+            "Patron de ejecutable"
+        );
+    }
+
+    const auto navegador = std::find_if(
+        detector.Perfiles().cbegin(), detector.Perfiles().cend(),
+        [](const PerfilMultimedia& perfil) { return perfil.nombre == QStringLiteral("Google Chrome"); }
+    );
+    correcto &= Comprobar(
+        navegador != detector.Perfiles().cend() &&
+        navegador->tipo == TipoAplicacionMultimedia::Navegador,
+        "Los navegadores tienen un tipo diferenciado"
+    );
+
+    const qsizetype perfilesAnteriores = detector.Perfiles().size();
+    const auto cargaInvalida = detector.Cargar(QByteArray("{ JSON incorrecto"));
+    correcto &= Comprobar(
+        !cargaInvalida.correcto && detector.Perfiles().size() == perfilesAnteriores,
+        "JSON invalido conserva el catalogo anterior"
+    );
+
+    const QByteArray perfilInvalido = R"({
+        "formato": 1,
+        "perfiles": [{
+            "nombre": "Perfil incorrecto",
+            "tipo": "reproductor",
+            "ventanas": ["["],
+            "ejecutables": ["programa"]
+        }]
+    })";
+    const auto cargaPatronInvalido = detector.Cargar(perfilInvalido);
+    correcto &= Comprobar(
+        !cargaPatronInvalido.correcto && detector.Perfiles().size() == perfilesAnteriores,
+        "Patron regular invalido rechazado sin sustituir el catalogo"
+    );
+
+    const QByteArray catalogoPrueba = R"({
+        "formato": 1,
+        "perfiles": [{
+            "nombre": "Reproductor de prueba",
+            "tipo": "reproductor",
+            "ventanas": ["VentanaPrueba"],
+            "ejecutables": ["Prueba.exe"]
+        }]
+    })";
+    const auto cargaPrueba = detector.Cargar(catalogoPrueba);
+    correcto &= Comprobar(
+        cargaPrueba.correcto && cargaPrueba.perfilesCargados == 1,
+        "Catalogo alternativo valido cargado"
+    );
+    correcto &= Comprobar(
+        DeteccionMultimedia::Coincide(
+            detector.Perfiles().front(), QStringLiteral("prueba"), QStringLiteral("ventanaprueba")
+        ),
+        "Coincidencia de un perfil personalizado"
+    );
+
+    return correcto ? 0 : 1;
+}

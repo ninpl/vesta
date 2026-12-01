@@ -1,0 +1,84 @@
+#pragma once
+
+#include <QByteArray>
+#include <QString>
+#include <QStringList>
+#include <QtGlobal>
+#include <QVector>
+
+namespace Multimedia
+{
+    enum class TipoAplicacionMultimedia : unsigned char
+    {
+        Reproductor,
+        Navegador
+    };
+
+    struct PerfilMultimedia
+    {
+        QString nombre;
+        TipoAplicacionMultimedia tipo{TipoAplicacionMultimedia::Reproductor};
+        QStringList clasesVentana;
+        QStringList ejecutables;
+    };
+
+    struct InstanciaMultimedia
+    {
+        QString nombre;
+        TipoAplicacionMultimedia tipo{TipoAplicacionMultimedia::Reproductor};
+        quint32 idProceso{};
+        quintptr identificadorVentana{};
+        QString ejecutable;
+        QString rutaEjecutable;
+        QString claseVentana;
+        QString tituloVentana;
+    };
+
+    struct ResultadoCargaCatalogo
+    {
+        bool correcto{};
+        qsizetype perfilesCargados{};
+        QString error;
+    };
+
+    struct ResultadoDeteccionMultimedia
+    {
+        bool soportado{};
+        bool correcto{};
+        qsizetype ventanasExaminadas{};
+        QVector<InstanciaMultimedia> instancias;
+        QString error;
+    };
+
+    class DeteccionMultimedia final
+    {
+    public:
+        /// <summary>
+        /// Carga el catálogo de reproductores y navegadores integrado en Vesta.
+        /// </summary>
+        [[nodiscard]] ResultadoCargaCatalogo CargarDesdeRecurso();
+
+        /// <summary>
+        /// Valida y carga un catálogo JSON sin sustituir el catálogo actual si hay errores.
+        /// </summary>
+        [[nodiscard]] ResultadoCargaCatalogo Cargar(const QByteArray& contenido);
+
+        /// <summary>
+        /// Enumera las ventanas visibles y localiza las aplicaciones del catálogo.
+        /// </summary>
+        [[nodiscard]] ResultadoDeteccionMultimedia Detectar() const;
+
+        /// <summary>
+        /// Comprueba la pareja de ejecutable y clase de ventana de un perfil.
+        /// </summary>
+        [[nodiscard]] static bool Coincide(
+            const PerfilMultimedia& perfil,
+            const QString& ejecutable,
+            const QString& claseVentana);
+
+        [[nodiscard]] const QVector<PerfilMultimedia>& Perfiles() const noexcept;
+
+    private:
+        QVector<PerfilMultimedia> perfiles_;
+    };
+}

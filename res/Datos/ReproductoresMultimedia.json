@@ -1,0 +1,474 @@
+{
+  "formato": 1,
+  "procedencia": {
+    "proyecto": "Anisthesia",
+    "repositorio": "https://github.com/erengy/anisthesia",
+    "revision": "7d5ac4bc83f223881260bb12dbf823b4ad22b905",
+    "archivo": "data/players.anisthesia",
+    "declaracion": "El archivo de datos declara estar en dominio público."
+  },
+  "perfiles": [
+    {
+      "nombre": "5KPlayer",
+      "tipo": "reproductor",
+      "ventanas": [
+        "Qt5QWindowIcon"
+      ],
+      "ejecutables": [
+        "5KPlayer"
+      ]
+    },
+    {
+      "nombre": "Ace Player HD",
+      "tipo": "reproductor",
+      "ventanas": [
+        "QWidget"
+      ],
+      "ejecutables": [
+        "ace_player"
+      ]
+    },
+    {
+      "nombre": "ALLPlayer",
+      "tipo": "reproductor",
+      "ventanas": [
+        "TApplication"
+      ],
+      "ejecutables": [
+        "ALLPlayer"
+      ]
+    },
+    {
+      "nombre": "Baka MPlayer",
+      "tipo": "reproductor",
+      "ventanas": [
+        "Qt5QWindowIcon"
+      ],
+      "ejecutables": [
+        "Baka MPlayer"
+      ]
+    },
+    {
+      "nombre": "BESTplayer",
+      "tipo": "reproductor",
+      "ventanas": [
+        "TBESTplayerApp.UnicodeClass"
+      ],
+      "ejecutables": [
+        "BESTplayer"
+      ]
+    },
+    {
+      "nombre": "bomi",
+      "tipo": "reproductor",
+      "ventanas": [
+        "Qt5QWindowGLOwnDCIcon"
+      ],
+      "ejecutables": [
+        "bomi"
+      ]
+    },
+    {
+      "nombre": "BS.Player",
+      "tipo": "reproductor",
+      "ventanas": [
+        "BSPlayer"
+      ],
+      "ejecutables": [
+        "bsplayer"
+      ]
+    },
+    {
+      "nombre": "DivX Player",
+      "tipo": "reproductor",
+      "ventanas": [
+        "Qt5QWindowIcon",
+        "QWidget"
+      ],
+      "ejecutables": [
+        "DivX Player",
+        "DivX Plus Player"
+      ]
+    },
+    {
+      "nombre": "GOM Player",
+      "tipo": "reproductor",
+      "ventanas": [
+        "GomPlayer1.x",
+        "GomPlayerPlus32_2.x",
+        "GomPlayerPlus64_2.x"
+      ],
+      "ejecutables": [
+        "GOM",
+        "GOM64"
+      ]
+    },
+    {
+      "nombre": "Haruna",
+      "tipo": "reproductor",
+      "ventanas": [
+        "^Qt.+QWindow(OwnDC)?Icon"
+      ],
+      "ejecutables": [
+        "haruna"
+      ]
+    },
+    {
+      "nombre": "Kantaris",
+      "tipo": "reproductor",
+      "ventanas": [
+        "^WindowsForms10\\.Window\\.20008\\.app\\..+"
+      ],
+      "ejecutables": [
+        "Kantaris",
+        "KantarisMain"
+      ]
+    },
+    {
+      "nombre": "KMPlayer",
+      "tipo": "reproductor",
+      "ventanas": [
+        "KMPlayer 64X",
+        "TApplication"
+      ],
+      "ejecutables": [
+        "KMPlayer",
+        "KMPlayer64"
+      ]
+    },
+    {
+      "nombre": "Kodi",
+      "tipo": "reproductor",
+      "ventanas": [
+        "Kodi",
+        "XBMC"
+      ],
+      "ejecutables": [
+        "kodi",
+        "XBMC"
+      ]
+    },
+    {
+      "nombre": "Light Alloy",
+      "tipo": "reproductor",
+      "ventanas": [
+        "TApplication"
+      ],
+      "ejecutables": [
+        "LA"
+      ]
+    },
+    {
+      "nombre": "Media Player Classic",
+      "tipo": "reproductor",
+      "ventanas": [
+        "MediaPlayerClassicW"
+      ],
+      "ejecutables": [
+        "mplayerc",
+        "mplayerc64"
+      ]
+    },
+    {
+      "nombre": "Media Player Classic Qute Theater",
+      "tipo": "reproductor",
+      "ventanas": [
+        "^Qt.+QWindowIcon"
+      ],
+      "ejecutables": [
+        "mpc-qt"
+      ]
+    },
+    {
+      "nombre": "Memento",
+      "tipo": "reproductor",
+      "ventanas": [
+        "^Qt.+QWindow(OwnDC)?Icon"
+      ],
+      "ejecutables": [
+        "memento"
+      ]
+    },
+    {
+      "nombre": "Miro",
+      "tipo": "reproductor",
+      "ventanas": [
+        "gdkWindowToplevel"
+      ],
+      "ejecutables": [
+        "Miro"
+      ]
+    },
+    {
+      "nombre": "MPC-BE",
+      "tipo": "reproductor",
+      "ventanas": [
+        "MediaPlayerClassicW",
+        "MPC-BE"
+      ],
+      "ejecutables": [
+        "mpc-be",
+        "mpc-be64"
+      ]
+    },
+    {
+      "nombre": "MPC-HC",
+      "tipo": "reproductor",
+      "ventanas": [
+        "MediaPlayerClassicW"
+      ],
+      "ejecutables": [
+        "mpc-hc",
+        "mpc-hc64",
+        "^mpc-hc.+",
+        "iris",
+        "shoukaku"
+      ]
+    },
+    {
+      "nombre": "MPCSTAR",
+      "tipo": "reproductor",
+      "ventanas": [
+        "^wxWindow@.*",
+        "wxWindowClassNR"
+      ],
+      "ejecutables": [
+        "mpcstar"
+      ]
+    },
+    {
+      "nombre": "MPDN",
+      "tipo": "reproductor",
+      "ventanas": [
+        "^WindowsForms10\\.Window\\.8\\.app\\..+"
+      ],
+      "ejecutables": [
+        "MediaPlayerDotNet"
+      ]
+    },
+    {
+      "nombre": "mpv",
+      "tipo": "reproductor",
+      "ventanas": [
+        "mpv"
+      ],
+      "ejecutables": [
+        "mpv"
+      ]
+    },
+    {
+      "nombre": "mpv.net",
+      "tipo": "reproductor",
+      "ventanas": [
+        "^WindowsForms10\\.Window\\.8\\.app\\..+"
+      ],
+      "ejecutables": [
+        "mpvnet"
+      ]
+    },
+    {
+      "nombre": "MV2Player",
+      "tipo": "reproductor",
+      "ventanas": [
+        "TApplication"
+      ],
+      "ejecutables": [
+        "Mv2Player",
+        "Mv2PlayerPlus"
+      ]
+    },
+    {
+      "nombre": "PotPlayer",
+      "tipo": "reproductor",
+      "ventanas": [
+        "PotPlayer",
+        "PotPlayer64"
+      ],
+      "ejecutables": [
+        "PotPlayer",
+        "PotPlayer64",
+        "PotPlayerMini",
+        "PotPlayerMini64",
+        "sumire",
+        "zuikaku"
+      ]
+    },
+    {
+      "nombre": "SMPlayer",
+      "tipo": "reproductor",
+      "ventanas": [
+        "^Qt.+QWindowIcon",
+        "QWidget"
+      ],
+      "ejecutables": [
+        "smplayer",
+        "smplayer2"
+      ]
+    },
+    {
+      "nombre": "Splash",
+      "tipo": "reproductor",
+      "ventanas": [
+        "DX_DISPLAY0"
+      ],
+      "ejecutables": [
+        "Splash",
+        "SplashLite"
+      ]
+    },
+    {
+      "nombre": "SPlayer",
+      "tipo": "reproductor",
+      "ventanas": [
+        "MediaPlayerClassicW"
+      ],
+      "ejecutables": [
+        "splayer"
+      ]
+    },
+    {
+      "nombre": "UMPlayer",
+      "tipo": "reproductor",
+      "ventanas": [
+        "QWidget"
+      ],
+      "ejecutables": [
+        "umplayer"
+      ]
+    },
+    {
+      "nombre": "VLC media player",
+      "tipo": "reproductor",
+      "ventanas": [
+        "^Qt.+QWindowIcon",
+        "QWidget",
+        "SkinWindowClass"
+      ],
+      "ejecutables": [
+        "vlc"
+      ]
+    },
+    {
+      "nombre": "WebTorrent Desktop",
+      "tipo": "reproductor",
+      "ventanas": [
+        "Chrome_WidgetWin_1"
+      ],
+      "ejecutables": [
+        "WebTorrent"
+      ]
+    },
+    {
+      "nombre": "Winamp",
+      "tipo": "reproductor",
+      "ventanas": [
+        "Winamp v1.x"
+      ],
+      "ejecutables": [
+        "winamp"
+      ]
+    },
+    {
+      "nombre": "Windows Media Player",
+      "tipo": "reproductor",
+      "ventanas": [
+        "WMPlayerApp",
+        "WMP Skin Host"
+      ],
+      "ejecutables": [
+        "wmplayer"
+      ]
+    },
+    {
+      "nombre": "Zoom Player",
+      "tipo": "reproductor",
+      "ventanas": [
+        "TApplication"
+      ],
+      "ejecutables": [
+        "zplayer"
+      ]
+    },
+    {
+      "nombre": "Brave Browser",
+      "tipo": "navegador",
+      "ventanas": [
+        "Chrome_WidgetWin_1"
+      ],
+      "ejecutables": [
+        "brave"
+      ]
+    },
+    {
+      "nombre": "Google Chrome",
+      "tipo": "navegador",
+      "ventanas": [
+        "Chrome_WidgetWin_1"
+      ],
+      "ejecutables": [
+        "chrome"
+      ]
+    },
+    {
+      "nombre": "Internet Explorer",
+      "tipo": "navegador",
+      "ventanas": [
+        "IEFrame"
+      ],
+      "ejecutables": [
+        "iexplore"
+      ]
+    },
+    {
+      "nombre": "LibreWolf",
+      "tipo": "navegador",
+      "ventanas": [
+        "MozillaWindowClass"
+      ],
+      "ejecutables": [
+        "librewolf"
+      ]
+    },
+    {
+      "nombre": "Microsoft Edge",
+      "tipo": "navegador",
+      "ventanas": [
+        "Chrome_WidgetWin_1"
+      ],
+      "ejecutables": [
+        "msedge"
+      ]
+    },
+    {
+      "nombre": "Mozilla Firefox",
+      "tipo": "navegador",
+      "ventanas": [
+        "MozillaUIWindowClass",
+        "MozillaWindowClass"
+      ],
+      "ejecutables": [
+        "firefox"
+      ]
+    },
+    {
+      "nombre": "Opera",
+      "tipo": "navegador",
+      "ventanas": [
+        "Chrome_WidgetWin_1"
+      ],
+      "ejecutables": [
+        "opera"
+      ]
+    },
+    {
+      "nombre": "Waterfox",
+      "tipo": "navegador",
+      "ventanas": [
+        "MozillaWindowClass"
+      ],
+      "ejecutables": [
+        "waterfox"
+      ]
+    }
+  ]
+}

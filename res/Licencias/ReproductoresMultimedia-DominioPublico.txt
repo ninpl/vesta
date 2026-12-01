@@ -1,0 +1,8 @@
+CATÁLOGO DE APLICACIONES MULTIMEDIA
+
+El archivo original data/players.anisthesia del proyecto Anisthesia declara que sus datos son de dominio público.
+
+Origen: https://github.com/erengy/anisthesia
+Revisión: 7d5ac4bc83f223881260bb12dbf823b4ad22b905
+
+Vesta incorpora una adaptación de los nombres de aplicaciones, clases de ventana, nombres de ejecutable y tipos de aplicación. No incorpora código fuente de Anisthesia.

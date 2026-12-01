@@ -30,6 +30,8 @@ find_package(Qt6 6.10 REQUIRED COMPONENTS
 
 add_executable(Vesta
     src/main.cpp
+    src/Multimedia/DeteccionMultimedia.cpp
+    src/Multimedia/DeteccionMultimedia.h
     src/Anime/RelacionesAnime.cpp
     src/Anime/RelacionesAnime.h
     res/Recursos.qrc
@@ -64,6 +66,10 @@ target_link_libraries(Vesta PRIVATE
     Qt6::Svg
     Qt6::Widgets
 )
+
+if(WIN32)
+    target_link_libraries(Vesta PRIVATE user32)
+endif()
 
 target_compile_features(Vesta PRIVATE cxx_std_23)
 
@@ -207,4 +213,40 @@ if(BUILD_TESTING)
     endif()
 
     add_test(NAME PruebasRelacionesAnime COMMAND PruebasRelacionesAnime)
+
+    add_executable(PruebasDeteccionMultimedia
+        tests/PruebasDeteccionMultimedia.cpp
+        src/Multimedia/DeteccionMultimedia.cpp
+        src/Multimedia/DeteccionMultimedia.h
+        res/Recursos.qrc
+    )
+
+    target_include_directories(PruebasDeteccionMultimedia PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasDeteccionMultimedia PRIVATE Qt6::Core)
+
+    if(WIN32)
+        target_link_libraries(PruebasDeteccionMultimedia PRIVATE user32)
+    endif()
+
+    target_compile_features(PruebasDeteccionMultimedia PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasDeteccionMultimedia PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasDeteccionMultimedia PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasDeteccionMultimedia COMMAND PruebasDeteccionMultimedia)
 endif()
