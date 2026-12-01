@@ -6,7 +6,7 @@
 # Directorios de compilación
 /build/
 /out/
-/cmake-build-*/
+/cmake-build/
 /cmake-build-*/
 
 # Configuración local de CMake
