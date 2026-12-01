@@ -10,7 +10,7 @@ Vesta es un gestor multimedia de escritorio desarrollado en C++23 y Qt 6. Taiga 
 
 Los archivos \`src/Base/Tiempo.h\` y \`src/Base/Tiempo.cpp\` ya estaban presentes como adaptaciones heredadas y mantienen su procedencia registrada. No son el punto de partida para desarrollar el resto del proyecto.
 
-> **Estado actual:** arranque de Qt, directorios de usuario, registro persistente, configuración INI y restauración de la geometría de la ventana. La aplicación todavía no implementa el flujo completo de biblioteca.
+> **Estado actual:** arranque de Qt, directorios de usuario, registro persistente, configuración INI, restauración de la ventana y pruebas automáticas de la capa base.
 
 ## Referencia y licencia
 
@@ -78,6 +78,8 @@ Vesta/
 │   │   ├── Tiempo.cpp
 │   │   └── Tiempo.h
 │   └── main.cpp
+├── tests/
+│   └── PruebasBase.cpp
 ├── AGENTS.md
 ├── CMakeLists.txt
 ├── CMakePresets.json
@@ -111,13 +113,12 @@ Definir la variable de entorno de usuario \`VESTA_QT_DIR\` con la ruta del kit d
 
 Después de definirla, reiniciar CLion para que herede la variable de entorno.
 
-### Abrir y compilar
+### Compilar y ejecutar pruebas
 
-1. Clonar el repositorio.
-2. Abrir la carpeta raíz \`Vesta\` desde CLion.
-3. Seleccionar el toolchain MSVC 2022 x64 con Ninja.
-4. Seleccionar el preset \`msvc-x64-debug\` o el perfil local equivalente.
-5. Configurar CMake y compilar el objetivo \`Vesta\`.
+1. Abrir la carpeta raíz \`Vesta\` desde CLion.
+2. Seleccionar el toolchain MSVC 2022 x64 con Ninja.
+3. Configurar CMake y compilar el objetivo \`Vesta\`.
+4. Compilar \`PruebasBase\` y ejecutar las pruebas desde la ventana CTest de CLion, o desde la terminal con \`ctest --test-dir cmake-build-clion-msvc-debug --output-on-failure\`.
 
 La ruta de Qt se obtiene de \`VESTA_QT_DIR\` para que cada máquina pueda tener su propia ubicación. No se guardan rutas personales en los archivos compartidos.
 

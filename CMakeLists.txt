@@ -6,6 +6,8 @@ project(Vesta
     LANGUAGES CXX
 )
 
+include(CTest)
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -67,4 +69,36 @@ else()
         -Wextra
         -Wpedantic
     )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(PruebasBase
+        tests/PruebasBase.cpp
+        src/Base/Configuracion.cpp
+        src/Base/Configuracion.h
+        src/Base/Registro.cpp
+        src/Base/Registro.h
+        src/Base/RutasAplicacion.cpp
+        src/Base/RutasAplicacion.h
+    )
+
+    target_link_libraries(PruebasBase PRIVATE Qt6::Core)
+    target_compile_features(PruebasBase PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasBase PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasBase PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasBase COMMAND PruebasBase)
 endif()

@@ -73,3 +73,11 @@ Los directorios necesarios se crean durante el arranque. Los recursos distribuid
 El registro utiliza el mecanismo de mensajes de Qt para guardar información, advertencias y errores en un archivo dentro del directorio de datos de Vesta. El receptor anterior de Qt se conserva y se restaura al detener el registro.
 
 El registro no debe impedir el arranque de la aplicación si el archivo no puede abrirse; en ese caso se notifica al usuario y se mantiene la salida de depuración disponible.
+
+## 008 — Configuración persistente
+
+**Estado:** aceptada.
+
+La configuración utiliza un archivo INI en el directorio de configuración del usuario. La clase de configuración expone operaciones explícitas de lectura, escritura, eliminación y sincronización; no entrega el objeto interno de Qt al resto de la aplicación.
+
+La geometría de la ventana principal se guarda al cerrarse y se restaura al iniciar.
