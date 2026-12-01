@@ -107,7 +107,7 @@ int main()
         "perfiles": [{
             "nombre": "Perfil incorrecto",
             "tipo": "reproductor",
-            "ventanas": ["["],
+            "ventanas": ["^["],
             "ejecutables": ["programa"]
         }]
     })";
@@ -123,7 +123,7 @@ int main()
             "nombre": "Reproductor de prueba",
             "tipo": "reproductor",
             "ventanas": ["VentanaPrueba"],
-            "ejecutables": ["Prueba.exe"]
+            "ejecutables": ["Prueba"]
         }]
     })";
     const auto cargaPrueba = detector.Cargar(catalogoPrueba);
