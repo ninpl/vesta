@@ -16,8 +16,8 @@ Vesta adapta código de Taiga. Los archivos se trasladan progresivamente, con tr
 
 | Archivo en Vesta | Archivo de origen | Commit de origen | Estado |
 |---|---|---|---|
-| `src/Base/Tiempo.h` | `src/base/chrono.hpp` | `6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf` | Portado |
-| `src/Base/Tiempo.cpp` | `src/base/chrono.cpp` | `6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf` | Portado |
+| `src/Base/Tiempo.h` | `src/base/chrono.hpp` | `6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf` | Portado; compilación pendiente |
+| `src/Base/Tiempo.cpp` | `src/base/chrono.cpp` | `6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf` | Portado; compilación pendiente |
 
 Los siguientes archivos se añadirán a esta tabla a medida que se porten.
 
