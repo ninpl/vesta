@@ -90,6 +90,30 @@ int main()
 #endif
 
 
+
+    Multimedia::InstanciaMultimedia instanciaReproductor;
+    const auto consultaReproductor = detector.ConsultarInformacionNavegador(instanciaReproductor);
+#ifdef Q_OS_WIN
+    correcto &= Comprobar(
+        consultaReproductor.soportado && !consultaReproductor.correcto,
+        "La consulta UI Automation rechaza reproductores"
+    );
+
+    Multimedia::InstanciaMultimedia navegadorSinVentana;
+    navegadorSinVentana.tipo = TipoAplicacionMultimedia::Navegador;
+    navegadorSinVentana.idProceso = static_cast<quint32>(QCoreApplication::applicationPid());
+    const auto consultaSinVentana = detector.ConsultarInformacionNavegador(navegadorSinVentana);
+    correcto &= Comprobar(
+        consultaSinVentana.soportado && !consultaSinVentana.correcto,
+        "La consulta UI Automation rechaza identificadores de ventana nulos"
+    );
+#else
+    correcto &= Comprobar(
+        !consultaReproductor.soportado && !consultaReproductor.correcto,
+        "La consulta UI Automation indica que Windows no está soportado"
+    );
+#endif
+
     Multimedia::ResultadoArchivosAbiertos archivosPrueba;
     archivosPrueba.soportado = true;
     archivosPrueba.correcto = true;

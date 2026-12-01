@@ -21,6 +21,10 @@
 #endif
 #include <windows.h>
 
+#include <objbase.h>
+#include <oleauto.h>
+#include <uiautomation.h>
+
 #include <array>
 #include <vector>
 #endif
@@ -355,6 +359,185 @@ namespace Multimedia
 
             return TRUE;
         }
+
+
+        template<typename T>
+        struct LiberarInterfazCOM
+        {
+            void operator()(T* interfaz) const noexcept
+            {
+                if (interfaz)
+                    interfaz->Release();
+            }
+        };
+
+        template<typename T>
+        using InterfazCOM = std::unique_ptr<T, LiberarInterfazCOM<T>>;
+
+        struct FinalizarCOM
+        {
+            bool necesario{};
+
+            ~FinalizarCOM()
+            {
+                if (necesario)
+                    ::CoUninitialize();
+            }
+        };
+
+        QString ErrorUIAutomation(const QString& operacion, const HRESULT codigo)
+        {
+            const QString hexadecimal = QString::number(
+                static_cast<quint32>(codigo), 16
+            ).rightJustified(8, QLatin1Char('0'));
+            return QStringLiteral("%1 falló (HRESULT 0x%2).").arg(operacion, hexadecimal);
+        }
+
+        QString LeerNombreAccesible(IUIAutomationElement* elemento)
+        {
+            BSTR texto = nullptr;
+            if (FAILED(elemento->get_CurrentName(&texto)) || !texto)
+                return {};
+
+            const QString nombre = QString::fromWCharArray(
+                texto, static_cast<qsizetype>(::SysStringLen(texto))
+            );
+            ::SysFreeString(texto);
+            return nombre.trimmed();
+        }
+
+        bool PropiedadBooleana(
+            IUIAutomationElement* elemento, const PROPERTYID propiedad, const bool esperado)
+        {
+            VARIANT valor{};
+            ::VariantInit(&valor);
+            const HRESULT estado = elemento->GetCurrentPropertyValue(propiedad, &valor);
+            const bool coincide = SUCCEEDED(estado) && valor.vt == VT_BOOL &&
+                (valor.boolVal != VARIANT_FALSE) == esperado;
+            ::VariantClear(&valor);
+            return coincide;
+        }
+
+        bool EsBarraDireccionAccesible(IUIAutomationElement* elemento)
+        {
+            return PropiedadBooleana(elemento, UIA_IsEnabledPropertyId, true) &&
+                PropiedadBooleana(elemento, UIA_IsKeyboardFocusablePropertyId, true) &&
+                PropiedadBooleana(elemento, UIA_IsValuePatternAvailablePropertyId, true) &&
+                PropiedadBooleana(elemento, UIA_ValueIsReadOnlyPropertyId, false);
+        }
+
+        QString LeerValorAccesible(IUIAutomationElement* elemento)
+        {
+            IUIAutomationValuePattern* patronRaw = nullptr;
+            if (FAILED(elemento->GetCurrentPatternAs(
+                UIA_ValuePatternId, IID_IUIAutomationValuePattern,
+                reinterpret_cast<void**>(&patronRaw)
+            )))
+                return {};
+
+            InterfazCOM<IUIAutomationValuePattern> patron(patronRaw);
+            if (!patron)
+                return {};
+
+            BSTR texto = nullptr;
+            if (FAILED(patron->get_CurrentValue(&texto)) || !texto)
+                return {};
+
+            const QString valor = QString::fromWCharArray(
+                texto, static_cast<qsizetype>(::SysStringLen(texto))
+            );
+            ::SysFreeString(texto);
+            return valor.trimmed();
+        }
+
+        bool EstaPestanaSeleccionada(IUIAutomationElement* elemento)
+        {
+            IUIAutomationSelectionItemPattern* patronRaw = nullptr;
+            if (FAILED(elemento->GetCurrentPatternAs(
+                UIA_SelectionItemPatternId, IID_IUIAutomationSelectionItemPattern,
+                reinterpret_cast<void**>(&patronRaw)
+            )))
+                return false;
+
+            InterfazCOM<IUIAutomationSelectionItemPattern> patron(patronRaw);
+            if (!patron)
+                return false;
+
+            BOOL seleccionada = FALSE;
+            return SUCCEEDED(patron->get_CurrentIsSelected(&seleccionada)) &&
+                seleccionada != FALSE;
+        }
+
+        void RecorrerArbolNavegador(
+            IUIAutomationTreeWalker* recorrido,
+            IUIAutomationElement* padre,
+            const qsizetype profundidad,
+            ResultadoConsultaNavegador& resultado)
+        {
+            constexpr qsizetype ProfundidadMaxima = 12;
+            constexpr qsizetype ElementosMaximos = 128;
+
+            if (profundidad >= ProfundidadMaxima)
+            {
+                resultado.exploracionLimitada = true;
+                return;
+            }
+
+            IUIAutomationElement* primerHijoRaw = nullptr;
+            if (FAILED(recorrido->GetFirstChildElement(padre, &primerHijoRaw)))
+                return;
+
+            InterfazCOM<IUIAutomationElement> hijo(primerHijoRaw);
+            while (hijo)
+            {
+                if (resultado.elementosInspeccionados >= ElementosMaximos)
+                {
+                    resultado.exploracionLimitada = true;
+                    break;
+                }
+
+                ++resultado.elementosInspeccionados;
+                CONTROLTYPEID tipoControl = 0;
+                hijo->get_CurrentControlType(&tipoControl);
+
+                bool recorrerHijos = true;
+                if (tipoControl == UIA_DocumentControlTypeId ||
+                    tipoControl == UIA_MenuBarControlTypeId ||
+                    tipoControl == UIA_TitleBarControlTypeId)
+                {
+                    // El contenido del documento no forma parte de la interfaz del navegador.
+                    recorrerHijos = false;
+                }
+                else if (tipoControl == UIA_EditControlTypeId ||
+                    tipoControl == UIA_ComboBoxControlTypeId)
+                {
+                    if (resultado.direccion.isEmpty() && EsBarraDireccionAccesible(hijo.get()))
+                    {
+                        resultado.direccion = LeerValorAccesible(hijo.get());
+                        recorrerHijos = false;
+                    }
+                }
+                else if (tipoControl == UIA_TabItemControlTypeId)
+                {
+                    const QString titulo = LeerNombreAccesible(hijo.get());
+                    if (!titulo.isEmpty())
+                        resultado.pestanas.push_back({titulo, EstaPestanaSeleccionada(hijo.get())});
+                    recorrerHijos = false;
+                }
+
+                if (recorrerHijos)
+                    RecorrerArbolNavegador(recorrido, hijo.get(), profundidad + 1, resultado);
+
+                if (!resultado.direccion.isEmpty() && !resultado.pestanas.isEmpty())
+                    break;
+
+                IUIAutomationElement* siguienteRaw = nullptr;
+                if (FAILED(recorrido->GetNextSiblingElement(hijo.get(), &siguienteRaw)))
+                    break;
+                hijo.reset(siguienteRaw);
+            }
+        }
+
 #endif
     }
 
@@ -657,6 +840,110 @@ namespace Multimedia
         return resultado;
     }
 
+
+
+    ResultadoConsultaNavegador DeteccionMultimedia::ConsultarInformacionNavegador(
+        const InstanciaMultimedia& instancia) const
+    {
+        ResultadoConsultaNavegador resultado;
+#ifdef Q_OS_WIN
+        resultado.soportado = true;
+
+        if (instancia.tipo != TipoAplicacionMultimedia::Navegador)
+        {
+            resultado.error = QStringLiteral("La instancia indicada no es un navegador.");
+            return resultado;
+        }
+
+        if (instancia.idProceso == 0 || instancia.identificadorVentana == 0)
+        {
+            resultado.error = QStringLiteral("La instancia no contiene un proceso y una ventana válidos.");
+            return resultado;
+        }
+
+        const HWND ventana = reinterpret_cast<HWND>(instancia.identificadorVentana);
+        if (!::IsWindow(ventana))
+        {
+            resultado.error = QStringLiteral("La ventana del navegador ya no existe.");
+            return resultado;
+        }
+
+        DWORD idProceso = 0;
+        ::GetWindowThreadProcessId(ventana, &idProceso);
+        if (idProceso == 0 || idProceso != instancia.idProceso)
+        {
+            resultado.error = QStringLiteral("La ventana ya no pertenece al proceso detectado.");
+            return resultado;
+        }
+
+        const HRESULT estadoCOM = ::CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+        if (FAILED(estadoCOM) && estadoCOM != RPC_E_CHANGED_MODE)
+        {
+            resultado.error = ErrorUIAutomation(QStringLiteral("CoInitializeEx"), estadoCOM);
+            return resultado;
+        }
+        const FinalizarCOM finalizar{SUCCEEDED(estadoCOM)};
+
+        IUIAutomation* automatizacionRaw = nullptr;
+        const HRESULT creacion = ::CoCreateInstance(
+            CLSID_CUIAutomation, nullptr, CLSCTX_INPROC_SERVER,
+            IID_IUIAutomation, reinterpret_cast<void**>(&automatizacionRaw)
+        );
+        InterfazCOM<IUIAutomation> automatizacion(automatizacionRaw);
+        if (FAILED(creacion) || !automatizacion)
+        {
+            resultado.error = ErrorUIAutomation(QStringLiteral("CoCreateInstance de UI Automation"), creacion);
+            return resultado;
+        }
+
+        IUIAutomation2* automatizacionAvanzadaRaw = nullptr;
+        if (SUCCEEDED(automatizacion->QueryInterface(
+            IID_IUIAutomation2, reinterpret_cast<void**>(&automatizacionAvanzadaRaw)
+        )) && automatizacionAvanzadaRaw)
+        {
+            InterfazCOM<IUIAutomation2> automatizacionAvanzada(automatizacionAvanzadaRaw);
+            automatizacionAvanzada->put_ConnectionTimeout(1000);
+            automatizacionAvanzada->put_TransactionTimeout(1000);
+        }
+
+        IUIAutomationElement* ventanaAccesibleRaw = nullptr;
+        const HRESULT obtencionVentana = automatizacion->ElementFromHandle(
+            ventana, &ventanaAccesibleRaw
+        );
+        InterfazCOM<IUIAutomationElement> ventanaAccesible(ventanaAccesibleRaw);
+        if (FAILED(obtencionVentana) || !ventanaAccesible)
+        {
+            resultado.error = ErrorUIAutomation(
+                QStringLiteral("Obtener el elemento accesible de la ventana"), obtencionVentana
+            );
+            return resultado;
+        }
+
+        resultado.tituloVentana = LeerNombreAccesible(ventanaAccesible.get());
+        if (resultado.tituloVentana.isEmpty())
+            resultado.tituloVentana = instancia.tituloVentana;
+
+        IUIAutomationTreeWalker* recorridoRaw = nullptr;
+        const HRESULT obtencionRecorrido = automatizacion->get_ControlViewWalker(&recorridoRaw);
+        InterfazCOM<IUIAutomationTreeWalker> recorrido(recorridoRaw);
+        if (FAILED(obtencionRecorrido) || !recorrido)
+        {
+            resultado.error = ErrorUIAutomation(
+                QStringLiteral("Obtener el recorrido de controles accesibles"), obtencionRecorrido
+            );
+            return resultado;
+        }
+
+        RecorrerArbolNavegador(recorrido.get(), ventanaAccesible.get(), 0, resultado);
+        resultado.correcto = true;
+#else
+        Q_UNUSED(instancia);
+        resultado.error = QStringLiteral(
+            "La consulta de accesibilidad de navegadores solo está disponible en Windows."
+        );
+#endif
+        return resultado;
+    }
 
     ResultadoAnalisisArchivosAbiertos DeteccionMultimedia::AnalizarArchivosAbiertos(
         const ResultadoArchivosAbiertos& archivos)

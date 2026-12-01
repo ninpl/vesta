@@ -55,6 +55,25 @@ namespace Multimedia
         QString error;
     };
 
+
+    struct PestanaNavegador
+    {
+        QString titulo;
+        bool seleccionada{};
+    };
+
+    struct ResultadoConsultaNavegador
+    {
+        bool soportado{};
+        bool correcto{};
+        qsizetype elementosInspeccionados{};
+        bool exploracionLimitada{};
+        QString tituloVentana;
+        QString direccion;
+        QVector<PestanaNavegador> pestanas;
+        QString error;
+    };
+
     struct ResultadoArchivosAbiertos
     {
         bool soportado{};
@@ -119,6 +138,13 @@ namespace Multimedia
         /// </summary>
         [[nodiscard]] static QString ExtraerTituloMultimedia(
             const PerfilMultimedia& perfil, const QString& tituloVentana);
+
+
+        /// <summary>
+        /// Recupera la dirección actual y las pestañas accesibles de una ventana de navegador.
+        /// </summary>
+        [[nodiscard]] ResultadoConsultaNavegador ConsultarInformacionNavegador(
+            const InstanciaMultimedia& instancia) const;
 
         /// <summary>
         /// Recupera las rutas de archivos de disco abiertos por el proceso indicado.

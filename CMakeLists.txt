@@ -68,7 +68,7 @@ target_link_libraries(Vesta PRIVATE
 )
 
 if(WIN32)
-    target_link_libraries(Vesta PRIVATE user32)
+    target_link_libraries(Vesta PRIVATE user32 uiautomationcore ole32 oleaut32)
 endif()
 
 target_compile_features(Vesta PRIVATE cxx_std_23)
@@ -230,7 +230,7 @@ if(BUILD_TESTING)
     target_link_libraries(PruebasDeteccionMultimedia PRIVATE Qt6::Core)
 
     if(WIN32)
-        target_link_libraries(PruebasDeteccionMultimedia PRIVATE user32)
+        target_link_libraries(PruebasDeteccionMultimedia PRIVATE user32 uiautomationcore ole32 oleaut32)
     endif()
 
     target_compile_features(PruebasDeteccionMultimedia PRIVATE cxx_std_23)
