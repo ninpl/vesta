@@ -1,27 +1,20 @@
-#include <QCoreApplication>
-#include <QDebug>
+#include <cstdio>
+
 #include <QString>
 
 #include "Texto/NormalizacionUnicode.h"
 
 namespace
 {
-    bool Comprobar(const bool condicion, const QString& nombre)
+    bool Comprobar(const bool condicion, const char* nombre)
     {
-        if (!condicion)
-        {
-            qCritical().noquote() << QStringLiteral("[ERROR] %1").arg(nombre);
-            return false;
-        }
-
-        qInfo().noquote() << QStringLiteral("[OK] %1").arg(nombre);
-        return true;
+        std::fprintf(condicion ? stdout : stderr, "[%s] %s\n", condicion ? "OK" : "ERROR", nombre);
+        return condicion;
     }
 }
 
-int main(int argc, char* argv[])
+int main()
 {
-    QCoreApplication aplicacion(argc, argv);
     using Forma = Texto::NormalizacionUnicode::Forma;
     using Normalizacion = Texto::NormalizacionUnicode;
 
@@ -33,28 +26,28 @@ int main(int argc, char* argv[])
 
     correcto &= Comprobar(
         Normalizacion::Normalizar(descompuesto) == compuesto,
-        QStringLiteral("Composicion canonica NFC")
+        "Composicion canonica NFC"
     );
 
     correcto &= Comprobar(
         Normalizacion::Normalizar(compuesto, Forma::DescomposicionCanonica) == descompuesto,
-        QStringLiteral("Descomposicion canonica NFD")
+        "Descomposicion canonica NFD"
     );
 
     correcto &= Comprobar(
         Normalizacion::Normalizar(compatibilidad, Forma::ComposicionCompatibilidad) ==
             QStringLiteral("ABC ffi"),
-        QStringLiteral("Normalizacion de compatibilidad NFKC")
+        "Normalizacion de compatibilidad NFKC"
     );
 
     correcto &= Comprobar(
         Normalizacion::SonEquivalentes(compuesto, descompuesto),
-        QStringLiteral("Equivalencia canonica")
+        "Equivalencia canonica"
     );
 
     correcto &= Comprobar(
         Normalizacion::PlegarCaso(QStringLiteral("Stra\u00DFe")) == QStringLiteral("strasse"),
-        QStringLiteral("Plegado Unicode completo de mayusculas")
+        "Plegado Unicode completo de mayusculas"
     );
 
     correcto &= Comprobar(
@@ -62,7 +55,7 @@ int main(int argc, char* argv[])
             QStringLiteral("Stra\u00DFe"),
             QStringLiteral("STRASSE")
         ),
-        QStringLiteral("Comparacion sin distinguir mayusculas")
+        "Comparacion sin distinguir mayusculas"
     );
 
     correcto &= Comprobar(
@@ -70,12 +63,12 @@ int main(int argc, char* argv[])
             QStringLiteral("caf\u00E9"),
             QStringLiteral("cafe")
         ),
-        QStringLiteral("La comparacion conserva las diferencias de acentos")
+        "La comparacion conserva las diferencias de acentos"
     );
 
     correcto &= Comprobar(
         Normalizacion::Normalizar(QString()) == QString(),
-        QStringLiteral("Cadena vacia")
+        "Cadena vacia"
     );
 
     return correcto ? 0 : 1;
