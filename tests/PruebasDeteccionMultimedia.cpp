@@ -2,7 +2,10 @@
 #include <cstdio>
 
 #include <QByteArray>
+#include <QCoreApplication>
+#include <QFile>
 #include <QString>
+#include <QTemporaryDir>
 
 #include "Multimedia/DeteccionMultimedia.h"
 
@@ -36,6 +39,54 @@ int main()
 #else
     correcto &= Comprobar(!deteccion.soportado && !deteccion.correcto,
         "La deteccion indica que la plataforma no esta soportada");
+#endif
+
+#ifdef Q_OS_WIN
+    QTemporaryDir directorioTemporal;
+    const QString rutaArchivoPrueba = directorioTemporal.filePath(QStringLiteral("Vesta_ArchivoAbierto_Prueba.mkv"));
+    QFile creadorArchivo(rutaArchivoPrueba);
+    const bool archivoCreado = creadorArchivo.open(QIODevice::WriteOnly) &&
+        creadorArchivo.write("video", 5) == 5;
+    creadorArchivo.close();
+
+    QFile archivoAbierto(rutaArchivoPrueba);
+    const bool archivoAbiertoCorrectamente = archivoAbierto.open(QIODevice::ReadOnly);
+    QFile segundoManejador(rutaArchivoPrueba);
+    const bool segundoManejadorAbierto = segundoManejador.open(QIODevice::ReadOnly);
+    correcto &= Comprobar(
+        archivoCreado && archivoAbiertoCorrectamente && segundoManejadorAbierto,
+        "Archivo temporal creado y abierto dos veces en solo lectura"
+    );
+
+    const auto archivosAbiertos = detector.EnumerarArchivosAbiertos(
+        static_cast<quint32>(QCoreApplication::applicationPid())
+    );
+    correcto &= Comprobar(
+        archivosAbiertos.soportado && archivosAbiertos.correcto,
+        "Consulta de manejadores del proceso actual"
+    );
+
+    qsizetype coincidenciasArchivo = 0;
+    for (const QString& ruta : archivosAbiertos.rutas)
+    {
+        if (ruta.contains(QStringLiteral("Vesta_ArchivoAbierto_Prueba.mkv"), Qt::CaseInsensitive))
+            ++coincidenciasArchivo;
+    }
+    correcto &= Comprobar(
+        coincidenciasArchivo == 1,
+        "Ruta recuperada y duplicados del mismo archivo eliminados"
+    );
+    archivoAbierto.close();
+    segundoManejador.close();
+
+    const auto procesoInvalido = detector.EnumerarArchivosAbiertos(0);
+    correcto &= Comprobar(!procesoInvalido.correcto, "Rechazar identificador de proceso cero");
+#else
+    const auto archivosNoSoportados = detector.EnumerarArchivosAbiertos(1);
+    correcto &= Comprobar(
+        !archivosNoSoportados.soportado && !archivosNoSoportados.correcto,
+        "Consulta de archivos informa plataforma no soportada"
+    );
 #endif
 
     const auto vlc = std::find_if(

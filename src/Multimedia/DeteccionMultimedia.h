@@ -53,6 +53,15 @@ namespace Multimedia
         QString error;
     };
 
+    struct ResultadoArchivosAbiertos
+    {
+        bool soportado{};
+        bool correcto{};
+        qsizetype manejadoresInspeccionados{};
+        QStringList rutas;
+        QString error;
+    };
+
     class DeteccionMultimedia final
     {
     public:
@@ -84,6 +93,11 @@ namespace Multimedia
         /// </summary>
         [[nodiscard]] static QString ExtraerTituloMultimedia(
             const PerfilMultimedia& perfil, const QString& tituloVentana);
+
+        /// <summary>
+        /// Recupera las rutas de archivos de disco abiertos por el proceso indicado.
+        /// </summary>
+        [[nodiscard]] ResultadoArchivosAbiertos EnumerarArchivosAbiertos(quint32 idProceso) const;
 
         [[nodiscard]] const QVector<PerfilMultimedia>& Perfiles() const noexcept;
 

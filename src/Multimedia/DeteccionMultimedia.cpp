@@ -1,5 +1,7 @@
 #include "Multimedia/DeteccionMultimedia.h"
 
+#include <cstddef>
+#include <memory>
 #include <utility>
 
 #include <QFile>
@@ -11,6 +13,7 @@
 #include <QJsonParseError>
 #include <QJsonValue>
 #include <QRegularExpression>
+#include <QSet>
 
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
@@ -80,6 +83,147 @@ namespace Multimedia
         }
 
 #ifdef Q_OS_WIN
+
+        struct CerrarManejadorWindows
+        {
+            void operator()(void* manejador) const noexcept
+            {
+                if (manejador)
+                    ::CloseHandle(manejador);
+            }
+        };
+
+        using ManejadorWindows = std::unique_ptr<void, CerrarManejadorWindows>;
+
+        struct EntradaManejadorSistema
+        {
+            PVOID objeto;
+            ULONG_PTR idProceso;
+            HANDLE manejador;
+            ULONG accesoConcedido;
+            USHORT indiceTraza;
+            USHORT indiceTipo;
+            ULONG atributos;
+            ULONG reservado;
+        };
+
+        struct CabeceraTablaManejadores
+        {
+            ULONG_PTR cantidad;
+            ULONG_PTR reservado;
+        };
+
+        using ConsultarInformacionSistema = LONG (NTAPI*)(
+            ULONG clase, PVOID informacion, ULONG longitud, PULONG longitudDevuelta
+        );
+
+        // SystemExtendedHandleInformation: API nativa de Windows, resuelta dinámicamente.
+        constexpr ULONG ClaseInformacionManejadoresExtendida = 64;
+        constexpr LONG EstadoLongitudInsuficiente = static_cast<LONG>(0xC0000004U);
+        constexpr LONG EstadoBufferInsuficiente = static_cast<LONG>(0xC0000023U);
+        constexpr ULONG CapacidadInicialTabla = 1U << 20;
+        constexpr ULONG CapacidadMaximaTabla = 1U << 27;
+
+        QString TextoErrorWindows(const QString& operacion, const DWORD codigo)
+        {
+            return QStringLiteral("%1 (error de Windows %2).").arg(operacion).arg(codigo);
+        }
+
+        bool ConsultarTablaManejadores(
+            ConsultarInformacionSistema consulta,
+            std::vector<std::byte>& tabla,
+            QString& error)
+        {
+            ULONG capacidad = CapacidadInicialTabla;
+
+            while (capacidad <= CapacidadMaximaTabla)
+            {
+                tabla.resize(capacidad);
+                ULONG longitudDevuelta = 0;
+                const LONG estado = consulta(
+                    ClaseInformacionManejadoresExtendida,
+                    tabla.data(),
+                    capacidad,
+                    &longitudDevuelta
+                );
+
+                if (estado >= 0)
+                    return true;
+
+                if (estado != EstadoLongitudInsuficiente && estado != EstadoBufferInsuficiente)
+                {
+                    const QString codigo = QString::number(static_cast<quint32>(estado), 16)
+                        .rightJustified(8, QLatin1Char('0'));
+                    error = QStringLiteral("NtQuerySystemInformation falló (NTSTATUS 0x%1).")
+                        .arg(codigo);
+                    return false;
+                }
+
+                const ULONG siguiente = longitudDevuelta > capacidad
+                    ? longitudDevuelta
+                    : capacidad * 2;
+
+                if (siguiente <= capacidad || siguiente > CapacidadMaximaTabla)
+                    break;
+
+                capacidad = siguiente;
+            }
+
+            error = QStringLiteral(
+                "La tabla de manejadores de Windows supera el límite de memoria permitido."
+            );
+            return false;
+        }
+
+        QString ObtenerRutaFinalManejador(HANDLE manejador)
+        {
+            constexpr DWORD CapacidadMaximaRuta = 32768;
+            DWORD capacidad = 512;
+
+            while (capacidad <= CapacidadMaximaRuta)
+            {
+                std::vector<wchar_t> buffer(capacidad);
+                const DWORD longitud = ::GetFinalPathNameByHandleW(
+                    manejador,
+                    buffer.data(),
+                    capacidad,
+                    FILE_NAME_NORMALIZED | VOLUME_NAME_DOS
+                );
+
+                if (longitud == 0)
+                    return {};
+
+                if (longitud < capacidad)
+                {
+                    QString ruta = QString::fromWCharArray(buffer.data(), static_cast<qsizetype>(longitud));
+                    if (ruta.startsWith(QStringLiteral("\\\\?\\UNC\\"), Qt::CaseInsensitive))
+                        ruta = QStringLiteral("\\\\") + ruta.mid(8);
+                    else if (ruta.startsWith(QStringLiteral("\\\\?\\"), Qt::CaseInsensitive) &&
+                        ruta.size() > 6 && ruta.at(4).isLetter() && ruta.at(5) == u':' &&
+                        ruta.at(6) == u'\\')
+                        ruta = ruta.mid(4);
+
+                    return ruta;
+                }
+
+                if (longitud >= CapacidadMaximaRuta)
+                    return {};
+
+                capacidad = longitud + 1;
+            }
+
+            return {};
+        }
+
+        bool TieneAccesoDeLectura(const ULONG acceso)
+        {
+            constexpr ULONG DerechosLectura = FILE_READ_DATA | FILE_READ_ATTRIBUTES;
+            constexpr ULONG DerechosEscritura =
+                FILE_WRITE_DATA | FILE_APPEND_DATA | FILE_WRITE_EA | FILE_WRITE_ATTRIBUTES;
+
+            return (acceso & DerechosLectura) != 0 && (acceso & DerechosEscritura) == 0;
+        }
+
         struct ContextoEnumeracion
         {
             const QVector<PerfilMultimedia>& perfiles;
@@ -353,6 +497,118 @@ namespace Multimedia
 #else
         resultado.error = QStringLiteral(
             "La detección de procesos y ventanas solo está disponible en Windows."
+        );
+#endif
+        return resultado;
+    }
+
+    ResultadoArchivosAbiertos DeteccionMultimedia::EnumerarArchivosAbiertos(
+        const quint32 idProceso) const
+    {
+        ResultadoArchivosAbiertos resultado;
+#ifdef Q_OS_WIN
+        resultado.soportado = true;
+        if (idProceso == 0)
+        {
+            resultado.error = QStringLiteral("El identificador del proceso no es válido.");
+            return resultado;
+        }
+
+        const HMODULE ntdll = ::GetModuleHandleW(L"ntdll.dll");
+        const auto consultar = ntdll
+            ? reinterpret_cast<ConsultarInformacionSistema>(
+                ::GetProcAddress(ntdll, "NtQuerySystemInformation")
+            )
+            : nullptr;
+        if (!consultar)
+        {
+            resultado.error = QStringLiteral("No está disponible NtQuerySystemInformation.");
+            return resultado;
+        }
+
+        ManejadorWindows proceso(::OpenProcess(PROCESS_DUP_HANDLE, FALSE, idProceso));
+        if (!proceso)
+        {
+            resultado.error = TextoErrorWindows(
+                QStringLiteral("No se pudo abrir el proceso para consultar sus archivos"),
+                ::GetLastError()
+            );
+            return resultado;
+        }
+
+        std::vector<std::byte> tabla;
+        if (!ConsultarTablaManejadores(consultar, tabla, resultado.error))
+            return resultado;
+
+        if (tabla.size() < sizeof(CabeceraTablaManejadores))
+        {
+            resultado.error = QStringLiteral("La tabla de manejadores devuelta por Windows está incompleta.");
+            return resultado;
+        }
+
+        const auto* cabecera = reinterpret_cast<const CabeceraTablaManejadores*>(tabla.data());
+        const size_t desplazamiento = sizeof(CabeceraTablaManejadores);
+        const size_t cantidadMaxima = (tabla.size() - desplazamiento) / sizeof(EntradaManejadorSistema);
+        if (cabecera->cantidad > cantidadMaxima)
+        {
+            resultado.error = QStringLiteral("La tabla de manejadores de Windows contiene datos incoherentes.");
+            return resultado;
+        }
+
+        const auto* entradas = reinterpret_cast<const EntradaManejadorSistema*>(
+            tabla.data() + desplazamiento
+        );
+        QSet<QString> rutasVistas;
+
+        for (ULONG_PTR i = 0; i < cabecera->cantidad; ++i)
+        {
+            const EntradaManejadorSistema& entrada = entradas[i];
+            if (entrada.idProceso != static_cast<ULONG_PTR>(idProceso) ||
+                !TieneAccesoDeLectura(entrada.accesoConcedido))
+                continue;
+
+            ++resultado.manejadoresInspeccionados;
+
+            HANDLE manejadorDuplicado = nullptr;
+            if (!::DuplicateHandle(
+                proceso.get(),
+                entrada.manejador,
+                ::GetCurrentProcess(),
+                &manejadorDuplicado,
+                0,
+                FALSE,
+                DUPLICATE_SAME_ACCESS
+            ))
+                continue;
+
+            ManejadorWindows archivo(manejadorDuplicado);
+            if (::GetFileType(archivo.get()) != FILE_TYPE_DISK)
+                continue;
+
+            const QString ruta = ObtenerRutaFinalManejador(archivo.get());
+            if (ruta.isEmpty())
+                continue;
+
+            const DWORD atributos = ::GetFileAttributesW(
+                reinterpret_cast<LPCWSTR>(ruta.utf16())
+            );
+            if (atributos == INVALID_FILE_ATTRIBUTES ||
+                (atributos & FILE_ATTRIBUTE_DIRECTORY) != 0)
+                continue;
+
+            const QString clave = ruta.toCaseFolded();
+            if (rutasVistas.contains(clave))
+                continue;
+
+            rutasVistas.insert(clave);
+            resultado.rutas.push_back(ruta);
+        }
+
+        resultado.correcto = true;
+#else
+        Q_UNUSED(idProceso);
+        resultado.error = QStringLiteral(
+            "La consulta de archivos abiertos solo está disponible en Windows."
         );
 #endif
         return resultado;
