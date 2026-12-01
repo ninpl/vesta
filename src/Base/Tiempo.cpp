@@ -16,7 +16,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  *
- * Origen: Taiga/src/base/chrono.hpp
+ * Origen: Taiga/src/base/chrono.cpp
  * Commit: 6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf
  */
 
@@ -65,19 +65,19 @@ namespace Base
         return std::chrono::duration_cast<TipoMeses>(segundos_).count();
     }
 
-    Duracion::TipoAnnos::rep Duracion::Annos() const
+    Duracion::TipoAnios::rep Duracion::Anios() const
     {
-        return std::chrono::duration_cast<TipoAnnos>(segundos_).count();
+        return std::chrono::duration_cast<TipoAnios>(segundos_).count();
     }
 
-    FechaParcial::FechaParcial(const std::chrono::year anno, const std::chrono::month mes,
+    FechaParcial::FechaParcial(const std::chrono::year anio, const std::chrono::month mes,
                                const std::chrono::day dia)
-        : anno_{anno}, mes_{mes}, dia_{dia}
+        : anio_{anio}, mes_{mes}, dia_{dia}
     {
     }
 
     FechaParcial::FechaParcial(const Fecha& fecha)
-        : anno_{fecha.year()}, mes_{fecha.month()}, dia_{fecha.day()}
+        : anio_{fecha.year()}, mes_{fecha.month()}, dia_{fecha.day()}
     {
     }
 
@@ -93,7 +93,7 @@ namespace Base
         // Convierte el formato AAAA-MM-DD.
         if (fecha.size() >= 10)
         {
-            EstablecerAnno(ConvertirSinSigno(fecha.substr(0, 4)));
+            EstablecerAnio(ConvertirSinSigno(fecha.substr(0, 4)));
             EstablecerMes(ConvertirSinSigno(fecha.substr(5, 2)));
             EstablecerDia(ConvertirSinSigno(fecha.substr(8, 2)));
         }
@@ -101,12 +101,12 @@ namespace Base
 
     FechaParcial::operator bool() const
     {
-        return Anno() && Mes() && Dia();
+        return Anio() && Mes() && Dia();
     }
 
     FechaParcial::operator Fecha() const
     {
-        return Fecha{anno_, mes_, dia_};
+        return Fecha{anio_, mes_, dia_};
     }
 
     std::chrono::days FechaParcial::operator-(const FechaParcial& fecha) const
@@ -124,8 +124,8 @@ namespace Base
             return izquierda <=> derecha;
         };
 
-        if (Anno() != fecha.Anno())
-            return CompararParcial(Anno(), fecha.Anno());
+        if (Anio() != fecha.Anio())
+            return CompararParcial(Anio(), fecha.Anio());
 
         if (Mes() != fecha.Mes())
             return CompararParcial(Mes(), fecha.Mes());
@@ -143,17 +143,17 @@ namespace Base
 
     bool FechaParcial::EstaVacia() const
     {
-        return !Anno() && !Mes() && !Dia();
+        return !Anio() && !Mes() && !Dia();
     }
 
     std::string FechaParcial::ComoTexto() const
     {
-        return std::format("{:0>4}-{:0>2}-{:0>2}", Anno(), Mes(), Dia()); // AAAA-MM-DD
+        return std::format("{:0>4}-{:0>2}-{:0>2}", Anio(), Mes(), Dia()); // AAAA-MM-DD
     }
 
-    FechaParcial::TipoSinSigno FechaParcial::Anno() const
+    FechaParcial::TipoSinSigno FechaParcial::Anio() const
     {
-        return static_cast<TipoSinSigno>(static_cast<int>(anno_));
+        return static_cast<TipoSinSigno>(static_cast<int>(anio_));
     }
 
     FechaParcial::TipoSinSigno FechaParcial::Mes() const
@@ -166,9 +166,9 @@ namespace Base
         return static_cast<TipoSinSigno>(static_cast<unsigned int>(dia_));
     }
 
-    void FechaParcial::EstablecerAnno(const TipoSinSigno anno)
+    void FechaParcial::EstablecerAnio(const TipoSinSigno anio)
     {
-        anno_ = std::chrono::year{anno};
+        anio_ = std::chrono::year{anio};
     }
 
     void FechaParcial::EstablecerMes(const TipoSinSigno mes)
