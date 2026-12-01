@@ -5,12 +5,12 @@
 Vesta es un gestor multimedia de escritorio desarrollado en C++23 y Qt 6. Taiga 2.0 se utiliza como referencia funcional para conocer el comportamiento y el alcance que debe alcanzar Vesta.
 
 - Referencia funcional: https://github.com/erengy/taiga
-- Rama de referencia: \`develop\`
-- Commit de referencia: \`6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf\`
+- Rama de referencia: `develop`
+- Commit de referencia: `6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf`
 
 **Vesta no debe construirse copiando el código fuente de Taiga ni traduciendo sus archivos mecánicamente.** Las nuevas funcionalidades se diseñan e implementan dentro de Vesta, archivo por archivo, a partir de sus requisitos y del comportamiento que se pretende reproducir.
 
-Los archivos \`src/Base/Tiempo.h\` y \`src/Base/Tiempo.cpp\` ya existían en la base inicial y constan como adaptaciones de Taiga en \`docs/ORIGEN_TAIGA.md\`. Deben conservar sus avisos y procedencia mientras permanezcan en el proyecto; no establecen el método para desarrollar los módulos nuevos.
+Los archivos `src/Base/Tiempo.h` y `src/Base/Tiempo.cpp` ya existían en la base inicial y constan como adaptaciones de Taiga en `docs/ORIGEN_TAIGA.md`. Deben conservar sus avisos y procedencia mientras permanezcan en el proyecto; no establecen el método para desarrollar los módulos nuevos.
 
 ## Método de desarrollo
 
@@ -21,18 +21,18 @@ Los archivos \`src/Base/Tiempo.h\` y \`src/Base/Tiempo.cpp\` ya existían en la 
 - Mantener la compatibilidad con Qt, C++, servicios externos, protocolos y formatos de datos.
 - No alterar comportamientos ya implementados sin una razón documentada.
 - Compilar y comprobar cada sección antes de continuar.
-- Registrar en \`docs/ORIGEN_TAIGA.md\` cualquier código de terceros que se incorpore realmente. No atribuir a Taiga el código nuevo escrito para Vesta.
+- Registrar en `docs/ORIGEN_TAIGA.md` cualquier código de terceros que se incorpore realmente. No atribuir a Taiga el código nuevo escrito para Vesta.
 
 ## Módulos internos
 
-Las seis funcionalidades estudiadas forman parte del código de Vesta bajo \`src/\`; no deben organizarse como submódulos ni como carpetas de dependencias externas:
+Las seis funcionalidades estudiadas forman parte del código de Vesta bajo `src/`; no deben organizarse como submódulos ni como carpetas de dependencias externas:
 
-- \`RelacionesAnime\`
-- \`DeteccionMultimedia\`
-- \`AnalizadorNombres\`
-- \`Nstd\`
-- \`VersionadoSemantico\`
-- \`NormalizacionUnicode\`
+- `RelacionesAnime`
+- `DeteccionMultimedia`
+- `AnalizadorNombres`
+- `Nstd`
+- `VersionadoSemantico`
+- `NormalizacionUnicode`
 
 Los datos no ejecutables, como tablas de relaciones, deben almacenarse como recursos del proyecto, no mezclarse con los archivos de implementación.
 
@@ -58,7 +58,7 @@ Componentes Qt previstos: Concurrent, Core, Gui, Network, Sql, Svg y Widgets. Li
 - Variables y parámetros en camelCase.
 - Miembros privados con guion bajo final.
 - Conservar exactamente los identificadores exigidos por APIs, protocolos, formatos de datos y bibliotecas externas.
-- Seguir \`docs/CONVENCIONES_CODIGO.md\`.
+- Seguir `docs/CONVENCIONES_CODIGO.md`.
 
 ## Criterios de implementación
 
@@ -73,10 +73,10 @@ Componentes Qt previstos: Concurrent, Core, Gui, Network, Sql, Svg y Widgets. Li
 
 ## Organización del repositorio
 
-- Código C++: \`src/\`.
-- Recursos gráficos y datos de ejecución: \`res/\`.
-- Documentación de decisiones y procedencia: \`docs/\`.
-- Instrucciones para agentes: \`AGENTS.md\` y \`.agents/skills/\`.
+- Código C++: `src/`.
+- Recursos gráficos y datos de ejecución: `res/`.
+- Documentación de decisiones y procedencia: `docs/`.
+- Instrucciones para agentes: `AGENTS.md` y `.agents/skills/`.
 - Archivos locales de CLion y directorios de compilación no se versionan.
 
 Conservar los recursos gráficos existentes salvo petición expresa de modificarlos o eliminarlos.

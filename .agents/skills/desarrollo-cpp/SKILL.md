@@ -7,7 +7,7 @@ description: Convenciones para desarrollar Vesta en español, archivo por archiv
 
 ## Antes de modificar
 
-1. Leer \`AGENTS.md\`, \`docs/DECISIONES.md\`, \`docs/CONVENCIONES_CODIGO.md\` y la procedencia existente en \`docs/ORIGEN_TAIGA.md\`.
+1. Leer `AGENTS.md`, `docs/DECISIONES.md`, `docs/CONVENCIONES_CODIGO.md` y la procedencia existente en `docs/ORIGEN_TAIGA.md`.
 2. Revisar los archivos de Vesta relacionados con el cambio.
 3. Definir el comportamiento requerido y sus casos límite.
 4. Consultar Taiga únicamente como referencia funcional cuando sea necesario; no copiar ni traducir mecánicamente su código.
@@ -22,24 +22,24 @@ description: Convenciones para desarrollar Vesta en español, archivo por archiv
 - No traducir claves JSON, nombres de tablas, protocolos, endpoints ni valores que formen parte de contratos externos.
 - No alterar la semántica de funciones existentes sin documentar el motivo.
 - Los archivos heredados de terceros mantienen sus avisos y registro de procedencia.
-- Registrar en \`docs/ORIGEN_TAIGA.md\` cualquier archivo de terceros que se incorpore realmente; el código nuevo de Vesta no se etiqueta como código de Taiga.
+- Registrar en `docs/ORIGEN_TAIGA.md` cualquier archivo de terceros que se incorpore realmente; el código nuevo de Vesta no se etiqueta como código de Taiga.
 
 ## Implementación
 
 - Utilizar C++23 y Qt 6 directamente.
 - Mantener las declaraciones en encabezados y las implementaciones en archivos fuente cuando corresponda.
-- Usar \`#pragma once\` en encabezados.
+- Usar `#pragma once` en encabezados.
 - Evitar estado global mutable y propiedad de memoria ambigua.
-- Utilizar contenedores y algoritmos estándar antes de añadir utilidades propias a \`Nstd\`.
+- Utilizar contenedores y algoritmos estándar antes de añadir utilidades propias a `Nstd`.
 - No introducir una abstracción del framework gráfico mientras Qt sea la única implementación.
-- Seguir \`docs/CONVENCIONES_CODIGO.md\`.
+- Seguir `docs/CONVENCIONES_CODIGO.md`.
 
 ## Qt
 
 - Conectar señales y slots con conexiones tipadas.
 - Utilizar la propiedad parental de Qt para objetos visuales cuando sea adecuada.
 - No mezclar lógica de dominio con widgets sin necesidad.
-- No añadir \`Q_OBJECT\` si la clase no necesita el sistema de metaobjetos.
+- No añadir `Q_OBJECT` si la clase no necesita el sistema de metaobjetos.
 
 ## Comprobación
 
