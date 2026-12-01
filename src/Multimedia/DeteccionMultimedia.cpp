@@ -148,16 +148,16 @@ namespace Multimedia
             }
 
             if (titulo.isEmpty())
-                titulo = instancia.tituloMultimedia.trimmed();
-            if (titulo.isEmpty())
                 titulo = consulta.tituloVentana.trimmed();
+            if (titulo.isEmpty())
+                titulo = instancia.tituloMultimedia.trimmed();
 
             const QString dominio = url.host(QUrl::FullyEncoded).toLower();
-            const QString etiquetaDominio = dominio.split(QLatin1Char('.'), Qt::SkipEmptyParts)
-                .size() >= 2
-                ? dominio.split(QLatin1Char('.'), Qt::SkipEmptyParts).at(
-                    dominio.split(QLatin1Char('.'), Qt::SkipEmptyParts).size() - 2
-                )
+            const QStringList etiquetasDominio = dominio.split(
+                QLatin1Char('.'), Qt::SkipEmptyParts
+            );
+            const QString etiquetaDominio = etiquetasDominio.size() >= 2
+                ? etiquetasDominio.at(etiquetasDominio.size() - 2)
                 : QString();
 
             QStringList sufijos;
@@ -263,7 +263,7 @@ namespace Multimedia
                 titulo.replace(u'-', u' ');
                 titulo.replace(u'_', u' ');
                 titulo = titulo.simplified();
-                if (!titulo.isEmpty())
+                if (!titulo.isEmpty() && Texto::AnalizadorNombres::Analizar(titulo).EsValido())
                     return titulo;
             }
 

@@ -162,8 +162,10 @@ int main()
     consultaEpisodio.direccion = QStringLiteral(
         "https://anime.example/watch/sousou-no-frieren-episode-12"
     );
+    Multimedia::InstanciaMultimedia instanciaSoloRuta = instanciaNavegador;
+    instanciaSoloRuta.tituloMultimedia.clear();
     const auto episodioDesdeRuta = DeteccionMultimedia::AnalizarContenidoNavegador(
-        instanciaNavegador, consultaEpisodio
+        instanciaSoloRuta, consultaEpisodio
     );
     correcto &= Comprobar(
         episodioDesdeRuta.tipo == Multimedia::TipoContenidoNavegador::VideoEnLinea &&
