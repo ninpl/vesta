@@ -2,8 +2,10 @@
 
 #include <QApplication>
 #include <QCoreApplication>
+#include <QDebug>
 #include <QMessageBox>
 
+#include "Base/Registro.h"
 #include "Base/RutasAplicacion.h"
 #include "VentanaPrincipal.h"
 
@@ -22,6 +24,12 @@ namespace Aplicacion
             QMessageBox::critical(nullptr, QStringLiteral("Vesta"), error);
             return 1;
         }
+
+        Base::Registro registro(Base::RutasAplicacion::ArchivoRegistro());
+        if (registro.Iniciar(&error))
+            qInfo().noquote() << QStringLiteral("Vesta %1 iniciada").arg(QCoreApplication::applicationVersion());
+        else
+            QMessageBox::warning(nullptr, QStringLiteral("Vesta"), error);
 
         VentanaPrincipal ventana;
         ventana.show();

@@ -65,3 +65,11 @@ Cada grupo de archivos se revisa y compila antes de continuar con el siguiente.
 Vesta obtiene las ubicaciones de datos, configuración y caché mediante \`QStandardPaths\`. No construye rutas a partir del perfil de Windows ni presupone que los datos estén junto al ejecutable.
 
 Los directorios necesarios se crean durante el arranque. Los recursos distribuidos con la aplicación permanecen separados de los datos modificables del usuario.
+
+## 007 — Registro centralizado
+
+**Estado:** aceptada.
+
+El registro utiliza el mecanismo de mensajes de Qt para guardar información, advertencias y errores en un archivo dentro del directorio de datos de Vesta. El receptor anterior de Qt se conserva y se restaura al detener el registro.
+
+El registro no debe impedir el arranque de la aplicación si el archivo no puede abrirse; en ese caso se notifica al usuario y se mantiene la salida de depuración disponible.
