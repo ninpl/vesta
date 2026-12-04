@@ -114,6 +114,11 @@ int main()
     );
 #endif
 
+    const auto analisisInstanciaSinProceso = detector.AnalizarInstancia(instanciaReproductor);
+    correcto &= Comprobar(
+        !analisisInstanciaSinProceso.correcto,
+        "Rechazar el análisis integrado de un reproductor sin identificador de proceso"
+    );
 
     Multimedia::InstanciaMultimedia instanciaNavegador;
     instanciaNavegador.nombre = QStringLiteral("Google Chrome");
@@ -340,6 +345,92 @@ int main()
     correcto &= Comprobar(
         analisisVideoSinTitulo.correcto && !seleccionAudioSecundario,
         "No seleccionar audio secundario cuando hay un video sin titulo reconocible"
+    );
+
+    Multimedia::InstanciaMultimedia instanciaLocal;
+    instanciaLocal.tipo = Multimedia::TipoAplicacionMultimedia::Reproductor;
+    instanciaLocal.tituloMultimedia = QStringLiteral("Título del reproductor - 07");
+    const auto contenidoLocal = DeteccionMultimedia::AnalizarResultadosInstancia(
+        instanciaLocal, archivosPrueba, {}
+    );
+    correcto &= Comprobar(
+        contenidoLocal.correcto &&
+        contenidoLocal.origen == Multimedia::OrigenContenidoMultimedia::ArchivoLocal &&
+        contenidoLocal.tipoArchivo == Multimedia::TipoArchivoMultimedia::Video &&
+        contenidoLocal.ruta.endsWith(QStringLiteral("Sousou no Frieren - 28 (1080p) [A1B2C3D4].mkv")) &&
+        contenidoLocal.nombre.titulo == QStringLiteral("Sousou no Frieren") &&
+        contenidoLocal.nombre.episodioInicial == 28,
+        "Resolver un reproductor a partir del primer archivo de video reconocible"
+    );
+
+    const auto contenidoSoloAudio = DeteccionMultimedia::AnalizarResultadosInstancia(
+        instanciaLocal, soloAudio, {}
+    );
+    correcto &= Comprobar(
+        contenidoSoloAudio.correcto &&
+        contenidoSoloAudio.origen == Multimedia::OrigenContenidoMultimedia::ArchivoLocal &&
+        contenidoSoloAudio.tipoArchivo == Multimedia::TipoArchivoMultimedia::Audio &&
+        contenidoSoloAudio.nombre.titulo == QStringLiteral("Artista - Tema") &&
+        contenidoSoloAudio.nombre.episodioInicial == 1,
+        "Resolver audio local cuando el reproductor no tiene archivos de video"
+    );
+
+    Multimedia::ResultadoArchivosAbiertos sinArchivos;
+    sinArchivos.soportado = true;
+    sinArchivos.correcto = true;
+    const auto contenidoPorTitulo = DeteccionMultimedia::AnalizarResultadosInstancia(
+        instanciaLocal, sinArchivos, {}
+    );
+    correcto &= Comprobar(
+        contenidoPorTitulo.correcto &&
+        contenidoPorTitulo.origen == Multimedia::OrigenContenidoMultimedia::TituloVentana &&
+        contenidoPorTitulo.nombre.titulo == QStringLiteral("Título del reproductor") &&
+        contenidoPorTitulo.nombre.episodioInicial == 7,
+        "Usar el título de ventana solo cuando el reproductor no tiene archivos abiertos"
+    );
+
+    Multimedia::ResultadoArchivosAbiertos soloSecundarios;
+    soloSecundarios.soportado = true;
+    soloSecundarios.correcto = true;
+    soloSecundarios.rutas = {QStringLiteral("C:/Anime/subtitulos.srt")};
+    const auto contenidoSecundario = DeteccionMultimedia::AnalizarResultadosInstancia(
+        instanciaLocal, soloSecundarios, {}
+    );
+    correcto &= Comprobar(
+        contenidoSecundario.correcto &&
+        contenidoSecundario.origen == Multimedia::OrigenContenidoMultimedia::Ninguno,
+        "No recurrir al título si hay archivos abiertos pero ninguno es un medio reconocible"
+    );
+
+    const auto contenidoNavegador = DeteccionMultimedia::AnalizarResultadosInstancia(
+        instanciaNavegador, {}, consultaVideo
+    );
+    correcto &= Comprobar(
+        contenidoNavegador.correcto &&
+        contenidoNavegador.origen == Multimedia::OrigenContenidoMultimedia::Navegador &&
+        contenidoNavegador.tipoNavegador == Multimedia::TipoContenidoNavegador::VideoEnLinea &&
+        contenidoNavegador.nombre.titulo == QStringLiteral("Sousou no Frieren") &&
+        contenidoNavegador.nombre.episodioInicial == 12,
+        "Resolver un navegador a partir de la pestaña activa y su dirección"
+    );
+
+    const auto paginaNormalUnificada = DeteccionMultimedia::AnalizarResultadosInstancia(
+        instanciaNavegador, {}, consultaPagina
+    );
+    correcto &= Comprobar(
+        paginaNormalUnificada.correcto &&
+        paginaNormalUnificada.origen == Multimedia::OrigenContenidoMultimedia::Ninguno &&
+        paginaNormalUnificada.tipoNavegador == Multimedia::TipoContenidoNavegador::PaginaWeb,
+        "No tratar una página web normal como contenido multimedia"
+    );
+
+    const auto consultaNavegadorFallida = DeteccionMultimedia::AnalizarResultadosInstancia(
+        instanciaNavegador, {}, consultaFallida
+    );
+    correcto &= Comprobar(
+        !consultaNavegadorFallida.correcto &&
+        consultaNavegadorFallida.error == consultaFallida.error,
+        "Propagar errores al resolver el contenido de un navegador"
     );
 
     Multimedia::ResultadoArchivosAbiertos sinContenido;

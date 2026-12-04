@@ -127,6 +127,28 @@ namespace Multimedia
         QString error;
     };
 
+    enum class OrigenContenidoMultimedia : unsigned char
+    {
+        Ninguno,
+        TituloVentana,
+        ArchivoLocal,
+        Navegador
+    };
+
+    struct ResultadoAnalisisInstanciaMultimedia
+    {
+        bool correcto{};
+        OrigenContenidoMultimedia origen{OrigenContenidoMultimedia::Ninguno};
+        TipoArchivoMultimedia tipoArchivo{TipoArchivoMultimedia::Auxiliar};
+        TipoContenidoNavegador tipoNavegador{TipoContenidoNavegador::Desconocido};
+        QString ruta;
+        QString direccion;
+        QString dominio;
+        QString tituloContenido;
+        Texto::ResultadoAnalisisNombre nombre;
+        QString error;
+    };
+
     class DeteccionMultimedia final
     {
     public:
@@ -172,6 +194,20 @@ namespace Multimedia
         /// </summary>
         [[nodiscard]] static ResultadoAnalisisNavegador AnalizarContenidoNavegador(
             const InstanciaMultimedia& instancia,
+            const ResultadoConsultaNavegador& consulta);
+
+        /// <summary>
+        /// Reúne y analiza el contenido accesible de una instancia detectada.
+        /// </summary>
+        [[nodiscard]] ResultadoAnalisisInstanciaMultimedia AnalizarInstancia(
+            const InstanciaMultimedia& instancia) const;
+
+        /// <summary>
+        /// Resuelve los datos ya consultados sin acceder al sistema operativo.
+        /// </summary>
+        [[nodiscard]] static ResultadoAnalisisInstanciaMultimedia AnalizarResultadosInstancia(
+            const InstanciaMultimedia& instancia,
+            const ResultadoArchivosAbiertos& archivos,
             const ResultadoConsultaNavegador& consulta);
 
         /// <summary>

@@ -1203,6 +1203,97 @@ namespace Multimedia
         return resultado;
     }
 
+    ResultadoAnalisisInstanciaMultimedia DeteccionMultimedia::AnalizarInstancia(
+        const InstanciaMultimedia& instancia) const
+    {
+        if (instancia.tipo == TipoAplicacionMultimedia::Reproductor)
+        {
+            const ResultadoArchivosAbiertos archivos = EnumerarArchivosAbiertos(instancia.idProceso);
+            return AnalizarResultadosInstancia(instancia, archivos, {});
+        }
+
+        const ResultadoConsultaNavegador consulta = ConsultarInformacionNavegador(instancia);
+        return AnalizarResultadosInstancia(instancia, {}, consulta);
+    }
+
+    ResultadoAnalisisInstanciaMultimedia DeteccionMultimedia::AnalizarResultadosInstancia(
+        const InstanciaMultimedia& instancia,
+        const ResultadoArchivosAbiertos& archivos,
+        const ResultadoConsultaNavegador& consulta)
+    {
+        ResultadoAnalisisInstanciaMultimedia resultado;
+
+        if (instancia.tipo == TipoAplicacionMultimedia::Reproductor)
+        {
+            if (!archivos.soportado || !archivos.correcto)
+            {
+                resultado.error = archivos.error.isEmpty()
+                    ? QStringLiteral("No hay una enumeración válida de archivos abiertos.")
+                    : archivos.error;
+                return resultado;
+            }
+
+            if (archivos.rutas.isEmpty())
+            {
+                const QString titulo = instancia.tituloMultimedia.trimmed();
+                resultado.correcto = true;
+                if (titulo.isEmpty())
+                    return resultado;
+
+                resultado.nombre = Texto::AnalizadorNombres::Analizar(titulo);
+                if (!resultado.nombre.EsValido())
+                    return resultado;
+
+                resultado.origen = OrigenContenidoMultimedia::TituloVentana;
+                resultado.tituloContenido = titulo;
+                return resultado;
+            }
+
+            const ResultadoAnalisisArchivosAbiertos analisis = AnalizarArchivosAbiertos(archivos);
+            if (!analisis.correcto)
+            {
+                resultado.error = analisis.error;
+                return resultado;
+            }
+
+            resultado.correcto = true;
+            for (const ArchivoAbiertoAnalizado& archivo : analisis.archivos)
+            {
+                if (!archivo.seleccionado)
+                    continue;
+
+                resultado.origen = OrigenContenidoMultimedia::ArchivoLocal;
+                resultado.tipoArchivo = archivo.tipo;
+                resultado.ruta = archivo.ruta;
+                resultado.tituloContenido = archivo.nombre.titulo;
+                resultado.nombre = archivo.nombre;
+                break;
+            }
+
+            return resultado;
+        }
+
+        const ResultadoAnalisisNavegador analisis = AnalizarContenidoNavegador(instancia, consulta);
+        if (!analisis.correcto)
+        {
+            resultado.error = analisis.error;
+            return resultado;
+        }
+
+        resultado.correcto = true;
+        resultado.tipoNavegador = analisis.tipo;
+        resultado.direccion = analisis.direccion;
+        resultado.dominio = analisis.dominio;
+        resultado.tituloContenido = analisis.tituloContenido;
+        resultado.nombre = analisis.nombre;
+
+        if (analisis.tipo == TipoContenidoNavegador::VideoEnLinea ||
+            analisis.tipo == TipoContenidoNavegador::ArchivoMultimedia)
+            resultado.origen = OrigenContenidoMultimedia::Navegador;
+
+        return resultado;
+    }
+
     const QVector<PerfilMultimedia>& DeteccionMultimedia::Perfiles() const noexcept
     {
         return perfiles_;
