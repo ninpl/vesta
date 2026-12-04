@@ -32,6 +32,7 @@ int main(int argc, char* argv[])
     const QString archivoConfiguracion = temporal.filePath(QStringLiteral("configuracion.ini"));
     Base::Configuracion configuracion(archivoConfiguracion);
     bool correcto = true;
+    QString error;
 
     {
         Base::Configuracion configuracionUnicode(temporal.filePath(QStringLiteral("unicode.ini")));
@@ -51,7 +52,6 @@ int main(int argc, char* argv[])
 
         Anime::EntradaListaAnime invalida;
         invalida.titulo = QStringLiteral("   ");
-        QString error;
         correcto &= Comprobar(!lista.Agregar(invalida, &error) && !error.isEmpty(),
             "Rechazar títulos vacíos");
 

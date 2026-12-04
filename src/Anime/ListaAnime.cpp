@@ -259,7 +259,7 @@ namespace Anime
             configuracion_.Eliminar(clave);
 
         QString errorRestauracion;
-        configuracion_.Sincronizar(&errorRestauracion);
+        (void)configuracion_.Sincronizar(&errorRestauracion);
         if (error)
             *error = errorGuardado;
         return false;
