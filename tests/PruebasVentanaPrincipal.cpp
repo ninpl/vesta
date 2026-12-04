@@ -185,20 +185,19 @@ int main(int argc, char* argv[])
         auto* accionPerfil = ventana.findChild<QAction*>(QStringLiteral("AccionPerfilMenu"));
         auto* actualizarPerfil = ventana.findChild<QPushButton*>(QStringLiteral("ActualizarPerfilAniList"));
         auto* abrirPerfil = ventana.findChild<QPushButton*>(QStringLiteral("AbrirPerfilAniList"));
-        correcto &= Comprobar(
-            torrents && torrents->isDisabled() && perfil && perfil->isDisabled() && paginaPerfil && botonPerfil &&
-                !botonPerfil->isEnabled() && accionPerfil && !accionPerfil->isEnabled() && actualizarPerfil &&
-                !actualizarPerfil->isEnabled() && abrirPerfil && !abrirPerfil->isEnabled(),
-            "Crear la página Perfil y reservar sus accesos mientras AniList no está conectado");
+        correcto &= Comprobar(torrents && torrents->isDisabled() && perfil && perfil->isDisabled() && paginaPerfil &&
+                                  botonPerfil && !botonPerfil->isEnabled() && accionPerfil &&
+                                  !accionPerfil->isEnabled() && actualizarPerfil && !actualizarPerfil->isEnabled() &&
+                                  abrirPerfil && !abrirPerfil->isEnabled(),
+                              "Crear la página Perfil y reservar sus accesos mientras AniList no está conectado");
 
-        correcto &= Comprobar(
-            ventana.findChild<QLabel*>(QStringLiteral("UsuarioPerfilAniList")) &&
-                ventana.findChild<QLabel*>(QStringLiteral("BiografiaPerfilAniList")) &&
-                ventana.findChild<QLabel*>(QStringLiteral("AnimesPerfilAniList")) &&
-                ventana.findChild<QLabel*>(QStringLiteral("EpisodiosPerfilAniList")) &&
-                ventana.findChild<QLabel*>(QStringLiteral("TiempoPerfilAniList")) &&
-                ventana.findChild<QLabel*>(QStringLiteral("EstadoPerfilAniList")),
-            "Identificar el nombre, biografía, estadísticas y estado del perfil AniList");
+        correcto &= Comprobar(ventana.findChild<QLabel*>(QStringLiteral("UsuarioPerfilAniList")) &&
+                                  ventana.findChild<QLabel*>(QStringLiteral("BiografiaPerfilAniList")) &&
+                                  ventana.findChild<QLabel*>(QStringLiteral("AnimesPerfilAniList")) &&
+                                  ventana.findChild<QLabel*>(QStringLiteral("EpisodiosPerfilAniList")) &&
+                                  ventana.findChild<QLabel*>(QStringLiteral("TiempoPerfilAniList")) &&
+                                  ventana.findChild<QLabel*>(QStringLiteral("EstadoPerfilAniList")),
+                              "Identificar el nombre, biografía, estadísticas y estado del perfil AniList");
 
         if (navegacion && paginas)
         {
