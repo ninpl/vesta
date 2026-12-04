@@ -1,11 +1,12 @@
 #pragma once
 
 #include <QByteArray>
+#include <QJsonObject>
 #include <QNetworkAccessManager>
-#include <QVector>
 #include <QObject>
 #include <QString>
 #include <QUrl>
+#include <QVector>
 
 #include "Anime/ListaAnime.h"
 
@@ -45,6 +46,25 @@ namespace Anime
         /// </summary>
         void DescargarLista();
 
+        /// <summary>
+        /// <para>Envía a AniList los cambios de una entrada que ya está vinculada a un anime remoto.</para>
+        /// </summary>
+        void GuardarEntrada(const EntradaListaAnime& entrada);
+
+        /// <summary>
+        /// <para>Elimina de AniList una entrada previamente vinculada.</para>
+        /// </summary>
+        void EliminarEntrada(const EntradaListaAnime& entrada);
+
+        [[nodiscard]] static bool PrepararDatosEntrada(
+            const EntradaListaAnime& entrada, QJsonObject& variables, QString* error = nullptr);
+
+        [[nodiscard]] static bool AnalizarEntradaGuardada(
+            const QByteArray& respuesta, int& identificadorEntrada, QString* error = nullptr);
+
+        [[nodiscard]] static bool AnalizarEntradaEliminada(
+            const QByteArray& respuesta, QString* error = nullptr);
+
         [[nodiscard]] static bool AnalizarLista(
             const QByteArray& respuesta, QVector<EntradaListaAnime>& entradas,
             bool& haySiguiente, QString* error = nullptr);
@@ -61,6 +81,9 @@ namespace Anime
         void AutorizacionTerminada(bool correcta, const QString& error);
         void CuentaCambiada();
         void ListaDescargada(bool correcta, const QVector<EntradaListaAnime>& entradas, const QString& error);
+        void EntradaGuardada(const QString& identificadorLocal, bool correcta,
+            int identificadorEntradaAniList, const QString& error);
+        void EntradaEliminada(const QString& identificadorLocal, bool correcta, const QString& error);
 
     private:
         [[nodiscard]] QString Token() const;
@@ -71,5 +94,6 @@ namespace Anime
         Base::Configuracion& configuracion_;
         QNetworkAccessManager red_;
         QNetworkReply* solicitud_{};
+        bool _sincronizandoLista{};
     };
 }

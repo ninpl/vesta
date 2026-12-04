@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include <QCoreApplication>
+#include <QJsonObject>
 #include <QTemporaryDir>
 #include <QUrlQuery>
 
@@ -60,6 +61,63 @@ int main(int argc, char* argv[])
         "Guardar el identificador de la aplicación");
     correcto &= Comprobar(!cliente.EstaAutenticado() && cliente.Usuario().isEmpty(),
         "No declarar una sesión antes de validar el token");
+
+    Anime::EntradaListaAnime entradaEscritura;
+    entradaEscritura.identificador = QStringLiteral("local-1");
+    entradaEscritura.identificadorAniList = 1;
+    entradaEscritura.identificadorEntradaAniList = 101;
+    entradaEscritura.titulo = QStringLiteral("Cowboy Bebop");
+    entradaEscritura.estado = Anime::EstadoListaAnime::Viendo;
+    entradaEscritura.episodiosVistos = 8;
+    entradaEscritura.episodiosTotales = 26;
+    entradaEscritura.puntuacion = 9;
+    QJsonObject variablesEntrada;
+    correcto &= Comprobar(Anime::ClienteAniList::PrepararDatosEntrada(
+        entradaEscritura, variablesEntrada, &error) &&
+        variablesEntrada.value(QStringLiteral("id")).toInt() == 101 &&
+        variablesEntrada.value(QStringLiteral("mediaId")).toInt() == 1 &&
+        variablesEntrada.value(QStringLiteral("status")).toString() == QStringLiteral("CURRENT") &&
+        variablesEntrada.value(QStringLiteral("scoreRaw")).toInt() == 90 &&
+        variablesEntrada.value(QStringLiteral("progress")).toInt() == 8,
+        "Preparar una actualización remota con ID, estado, progreso y puntuación en escala 100");
+
+    entradaEscritura.estado = Anime::EstadoListaAnime::Completado;
+    entradaEscritura.puntuacion = -1;
+    entradaEscritura.identificadorEntradaAniList = 0;
+    correcto &= Comprobar(Anime::ClienteAniList::PrepararDatosEntrada(
+        entradaEscritura, variablesEntrada, &error) &&
+        !variablesEntrada.contains(QStringLiteral("id")) &&
+        variablesEntrada.value(QStringLiteral("status")).toString() == QStringLiteral("COMPLETED") &&
+        variablesEntrada.value(QStringLiteral("scoreRaw")).toInt() == 0,
+        "Preparar una alta remota sin ID previo y limpiar una puntuación no establecida");
+
+    entradaEscritura.identificadorAniList = 0;
+    correcto &= Comprobar(!Anime::ClienteAniList::PrepararDatosEntrada(
+        entradaEscritura, variablesEntrada, &error) && !error.isEmpty(),
+        "Impedir la escritura si la entrada aún no tiene un anime vinculado en AniList");
+
+    const QByteArray entradaGuardada = R"json({
+        "data": {"SaveMediaListEntry": {"id": 505}}
+    })json";
+    int identificadorGuardado = 0;
+    correcto &= Comprobar(Anime::ClienteAniList::AnalizarEntradaGuardada(
+        entradaGuardada, identificadorGuardado, &error) &&
+        identificadorGuardado == 505,
+        "Leer el identificador de entrada devuelto al guardar en AniList");
+
+    const QByteArray entradaEliminada = R"json({
+        "data": {"DeleteMediaListEntry": {"deleted": true}}
+    })json";
+    correcto &= Comprobar(Anime::ClienteAniList::AnalizarEntradaEliminada(
+        entradaEliminada, &error),
+        "Confirmar una eliminación remota");
+
+    const QByteArray eliminacionNoConfirmada = R"json({
+        "data": {"DeleteMediaListEntry": {"deleted": false}}
+    })json";
+    correcto &= Comprobar(!Anime::ClienteAniList::AnalizarEntradaEliminada(
+        eliminacionNoConfirmada, &error) && !error.isEmpty(),
+        "No declarar eliminada una entrada si AniList no lo confirma");
 
     bool recibioResultado = false;
     bool resultadoCorrecto = true;

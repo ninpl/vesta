@@ -82,6 +82,45 @@ namespace
         return true;
     }
 
+    bool AnalizarRespuestaGraphQL(
+        const QByteArray& respuesta, QJsonObject& datos, QString* error)
+    {
+        QJsonParseError errorJson;
+        const QJsonDocument documento = QJsonDocument::fromJson(respuesta, &errorJson);
+        if (errorJson.error != QJsonParseError::NoError || !documento.isObject())
+        {
+            if (error)
+                *error = QStringLiteral("AniList devolvió una respuesta JSON no válida.");
+            return false;
+        }
+
+        const QJsonObject objeto = documento.object();
+        const QJsonArray errores = objeto.value(QStringLiteral("errors")).toArray();
+        if (!errores.isEmpty())
+        {
+            const QString detalle = errores.first().toObject()
+                .value(QStringLiteral("message")).toString();
+            if (error)
+                *error = detalle.isEmpty()
+                    ? QStringLiteral("AniList rechazó la operación solicitada.")
+                    : QStringLiteral("AniList rechazó la operación: %1").arg(detalle);
+            return false;
+        }
+
+        const QJsonValue valorDatos = objeto.value(QStringLiteral("data"));
+        if (!valorDatos.isObject())
+        {
+            if (error)
+                *error = QStringLiteral("AniList no devolvió los datos de la operación.");
+            return false;
+        }
+
+        datos = valorDatos.toObject();
+        if (error)
+            error->clear();
+        return true;
+    }
+
     bool GuardarValor(
         Base::Configuracion& configuracion,
         const QString& clave,
@@ -260,6 +299,260 @@ namespace Anime
         });
     }
 
+    bool ClienteAniList::PrepararDatosEntrada(
+        const EntradaListaAnime& entrada, QJsonObject& variables, QString* error)
+    {
+        variables = {};
+        if (error)
+            error->clear();
+
+        if (entrada.identificador.trimmed().isEmpty() ||
+            entrada.identificadorAniList <= 0 ||
+            entrada.identificadorEntradaAniList < 0 ||
+            entrada.episodiosVistos < 0 || entrada.episodiosTotales < 0 ||
+            (entrada.episodiosTotales > 0 && entrada.episodiosVistos > entrada.episodiosTotales) ||
+            entrada.puntuacion < -1 || entrada.puntuacion > 10)
+        {
+            if (error)
+                *error = QStringLiteral("La entrada no contiene datos válidos para sincronizar con AniList.");
+            return false;
+        }
+
+        QString estado;
+        switch (entrada.estado)
+        {
+        case EstadoListaAnime::Viendo: estado = QStringLiteral("CURRENT"); break;
+        case EstadoListaAnime::Completado: estado = QStringLiteral("COMPLETED"); break;
+        case EstadoListaAnime::EnEspera: estado = QStringLiteral("PAUSED"); break;
+        case EstadoListaAnime::Abandonado: estado = QStringLiteral("DROPPED"); break;
+        case EstadoListaAnime::PorVer: estado = QStringLiteral("PLANNING"); break;
+        default:
+            if (error)
+                *error = QStringLiteral("El estado de la entrada no es compatible con AniList.");
+            return false;
+        }
+
+        variables.insert(QStringLiteral("mediaId"), entrada.identificadorAniList);
+        variables.insert(QStringLiteral("status"), estado);
+        variables.insert(QStringLiteral("scoreRaw"),
+            entrada.puntuacion < 0 ? 0 : entrada.puntuacion * 10);
+        variables.insert(QStringLiteral("progress"), entrada.episodiosVistos);
+        if (entrada.identificadorEntradaAniList > 0)
+            variables.insert(QStringLiteral("id"), entrada.identificadorEntradaAniList);
+        return true;
+    }
+
+    bool ClienteAniList::AnalizarEntradaGuardada(
+        const QByteArray& respuesta, int& identificadorEntrada, QString* error)
+    {
+        identificadorEntrada = 0;
+        QJsonObject datos;
+        if (!AnalizarRespuestaGraphQL(respuesta, datos, error))
+            return false;
+
+        const QJsonValue valorId = datos.value(QStringLiteral("SaveMediaListEntry"))
+            .toObject().value(QStringLiteral("id"));
+        if (!LeerEnteroJson(valorId, identificadorEntrada) || identificadorEntrada <= 0)
+        {
+            if (error)
+                *error = QStringLiteral("AniList no devolvió un identificador de entrada válido.");
+            return false;
+        }
+        return true;
+    }
+
+    bool ClienteAniList::AnalizarEntradaEliminada(
+        const QByteArray& respuesta, QString* error)
+    {
+        QJsonObject datos;
+        if (!AnalizarRespuestaGraphQL(respuesta, datos, error))
+            return false;
+
+        const QJsonValue valorEliminada = datos.value(QStringLiteral("DeleteMediaListEntry"))
+            .toObject().value(QStringLiteral("deleted"));
+        if (!valorEliminada.isBool() || !valorEliminada.toBool())
+        {
+            if (error)
+                *error = QStringLiteral("AniList no confirmó la eliminación de la entrada.");
+            return false;
+        }
+        return true;
+    }
+
+    void ClienteAniList::GuardarEntrada(const EntradaListaAnime& entrada)
+    {
+        const QString identificadorLocal = entrada.identificador;
+        if (!EstaAutenticado())
+        {
+            emit EntradaGuardada(identificadorLocal, false, 0,
+                QStringLiteral("Conecta una cuenta de AniList antes de guardar cambios."));
+            return;
+        }
+
+        QJsonObject variables;
+        QString error;
+        if (!PrepararDatosEntrada(entrada, variables, &error))
+        {
+            emit EntradaGuardada(identificadorLocal, false, 0, error);
+            return;
+        }
+        if (_sincronizandoLista || solicitud_)
+        {
+            emit EntradaGuardada(identificadorLocal, false, 0,
+                QStringLiteral("Ya hay una operación de AniList en curso."));
+            return;
+        }
+
+        static const QString consulta = QString::fromUtf8(R"graphql(
+            mutation ($id: Int, $mediaId: Int!, $status: MediaListStatus, $scoreRaw: Int, $progress: Int) {
+              SaveMediaListEntry(
+                id: $id,
+                mediaId: $mediaId,
+                status: $status,
+                scoreRaw: $scoreRaw,
+                progress: $progress
+              ) {
+                id
+              }
+            }
+        )graphql");
+
+        const QJsonObject datos{
+            {QStringLiteral("query"), consulta},
+            {QStringLiteral("variables"), variables}
+        };
+        QNetworkRequest peticion(QUrl(QStringLiteral("https://graphql.anilist.co")));
+        peticion.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+        peticion.setRawHeader("Accept", "application/json");
+        peticion.setRawHeader("Authorization", QByteArrayLiteral("Bearer ") + Token().toUtf8());
+        solicitud_ = red_.post(
+            peticion, QJsonDocument(datos).toJson(QJsonDocument::Compact));
+
+        connect(solicitud_, &QNetworkReply::finished, this, [this, identificadorLocal, idActual = entrada.identificadorEntradaAniList]()
+        {
+            QNetworkReply* respuesta = solicitud_;
+            solicitud_ = nullptr;
+            if (!respuesta)
+                return;
+
+            const int codigoHttp = respuesta->attribute(
+                QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            const auto errorRed = respuesta->error();
+            const QString detalleRed = respuesta->errorString();
+            const int segundosReintento = respuesta->rawHeader("Retry-After").toInt();
+            const QByteArray contenido = respuesta->readAll();
+            respuesta->deleteLater();
+
+            if (errorRed != QNetworkReply::NoError)
+            {
+                const QString mensaje = codigoHttp == 401
+                    ? QStringLiteral("AniList rechazó la sesión. Vuelve a autorizar Vesta.")
+                    : codigoHttp == 429
+                        ? QStringLiteral("AniList ha limitado las peticiones. Vuelve a intentarlo en %1 s.")
+                            .arg(segundosReintento > 0 ? segundosReintento : 60)
+                        : QStringLiteral("No se pudo guardar la entrada en AniList: %1").arg(detalleRed);
+                emit EntradaGuardada(identificadorLocal, false, 0, mensaje);
+                return;
+            }
+
+            int identificadorEntrada = 0;
+            QString error;
+            if (!AnalizarEntradaGuardada(contenido, identificadorEntrada, &error))
+            {
+                emit EntradaGuardada(identificadorLocal, false, 0, error);
+                return;
+            }
+            if (idActual > 0 && identificadorEntrada != idActual)
+            {
+                emit EntradaGuardada(identificadorLocal, false, 0,
+                    QStringLiteral("AniList devolvió una identidad distinta a la entrada actual."));
+                return;
+            }
+
+            emit EntradaGuardada(identificadorLocal, true, identificadorEntrada, {});
+        });
+    }
+
+    void ClienteAniList::EliminarEntrada(const EntradaListaAnime& entrada)
+    {
+        const QString identificadorLocal = entrada.identificador;
+        if (!EstaAutenticado())
+        {
+            emit EntradaEliminada(identificadorLocal, false,
+                QStringLiteral("Conecta una cuenta de AniList antes de eliminar entradas remotas."));
+            return;
+        }
+        if (entrada.identificadorEntradaAniList <= 0)
+        {
+            emit EntradaEliminada(identificadorLocal, false,
+                QStringLiteral("La entrada no está vinculada a un registro de AniList."));
+            return;
+        }
+        if (_sincronizandoLista || solicitud_)
+        {
+            emit EntradaEliminada(identificadorLocal, false,
+                QStringLiteral("Ya hay una operación de AniList en curso."));
+            return;
+        }
+
+        static const QString consulta = QString::fromUtf8(R"graphql(
+            mutation ($id: Int!) {
+              DeleteMediaListEntry(id: $id) {
+                deleted
+              }
+            }
+        )graphql");
+        const QJsonObject datos{
+            {QStringLiteral("query"), consulta},
+            {QStringLiteral("variables"), QJsonObject{
+                {QStringLiteral("id"), entrada.identificadorEntradaAniList}
+            }}
+        };
+
+        QNetworkRequest peticion(QUrl(QStringLiteral("https://graphql.anilist.co")));
+        peticion.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+        peticion.setRawHeader("Accept", "application/json");
+        peticion.setRawHeader("Authorization", QByteArrayLiteral("Bearer ") + Token().toUtf8());
+        solicitud_ = red_.post(
+            peticion, QJsonDocument(datos).toJson(QJsonDocument::Compact));
+
+        connect(solicitud_, &QNetworkReply::finished, this, [this, identificadorLocal]()
+        {
+            QNetworkReply* respuesta = solicitud_;
+            solicitud_ = nullptr;
+            if (!respuesta)
+                return;
+
+            const int codigoHttp = respuesta->attribute(
+                QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            const auto errorRed = respuesta->error();
+            const QString detalleRed = respuesta->errorString();
+            const int segundosReintento = respuesta->rawHeader("Retry-After").toInt();
+            const QByteArray contenido = respuesta->readAll();
+            respuesta->deleteLater();
+
+            if (errorRed != QNetworkReply::NoError)
+            {
+                const QString mensaje = codigoHttp == 401
+                    ? QStringLiteral("AniList rechazó la sesión. Vuelve a autorizar Vesta.")
+                    : codigoHttp == 429
+                        ? QStringLiteral("AniList ha limitado las peticiones. Vuelve a intentarlo en %1 s.")
+                            .arg(segundosReintento > 0 ? segundosReintento : 60)
+                        : QStringLiteral("No se pudo eliminar la entrada de AniList: %1").arg(detalleRed);
+                emit EntradaEliminada(identificadorLocal, false, mensaje);
+                return;
+            }
+
+            QString error;
+            if (!AnalizarEntradaEliminada(contenido, &error))
+            {
+                emit EntradaEliminada(identificadorLocal, false, error);
+                return;
+            }
+            emit EntradaEliminada(identificadorLocal, true, {});
+        });
+    }
+
     void ClienteAniList::DescargarLista()
     {
         if (!EstaAutenticado())
@@ -268,13 +561,14 @@ namespace Anime
                 false, {}, QStringLiteral("Conecta una cuenta de AniList antes de sincronizar."));
             return;
         }
-        if (solicitud_)
+        if (_sincronizandoLista || solicitud_)
         {
             emit ListaDescargada(
-                false, {}, QStringLiteral("Ya hay una solicitud de AniList en curso."));
+                false, {}, QStringLiteral("Ya hay una operación de AniList en curso."));
             return;
         }
 
+        _sincronizandoLista = true;
         SolicitarLista(1, {});
     }
 
@@ -283,6 +577,7 @@ namespace Anime
     {
         if (trozo > MaximoTrozosAniList)
         {
+            _sincronizandoLista = false;
             emit ListaDescargada(
                 false, {}, QStringLiteral("La lista de AniList supera el límite seguro de bloques."));
             return;
@@ -360,6 +655,7 @@ namespace Anime
                             ? QStringLiteral("AniList ha limitado las peticiones. Vuelve a intentarlo en %1 s.")
                                 .arg(segundosReintento > 0 ? segundosReintento : 60)
                             : QStringLiteral("No se pudo descargar la lista de AniList: %1").arg(detalleRed);
+                    _sincronizandoLista = false;
                     emit ListaDescargada(false, {}, mensaje);
                     return;
                 }
@@ -369,6 +665,7 @@ namespace Anime
                 QString error;
                 if (!AnalizarLista(contenido, recibidas, haySiguiente, &error))
                 {
+                    _sincronizandoLista = false;
                     emit ListaDescargada(false, {}, error);
                     return;
                 }
@@ -390,6 +687,7 @@ namespace Anime
                         const qsizetype indice = indicesEntradas.value(entrada.identificadorEntradaAniList);
                         if (!MismasDatosAniList(entradas.at(indice), entrada))
                         {
+                            _sincronizandoLista = false;
                             emit ListaDescargada(false, {},
                                 QStringLiteral("AniList devolvió datos contradictorios para una misma entrada."));
                             return;
@@ -398,6 +696,7 @@ namespace Anime
                     }
                     if (indicesAnime.contains(entrada.identificadorAniList))
                     {
+                        _sincronizandoLista = false;
                         emit ListaDescargada(false, {},
                             QStringLiteral("AniList devolvió más de una entrada para el mismo anime."));
                         return;
@@ -413,6 +712,7 @@ namespace Anime
                 {
                     if (trozo >= MaximoTrozosAniList)
                     {
+                        _sincronizandoLista = false;
                         emit ListaDescargada(false, {},
                             QStringLiteral("AniList indicó más bloques de los permitidos para una sincronización."));
                         return;
@@ -427,12 +727,14 @@ namespace Anime
 
                 if (entradas.size() >= MaximoEntradasAniList)
                 {
+                    _sincronizandoLista = false;
                     emit ListaDescargada(false, {},
                         QStringLiteral("AniList limita esta consulta a 11.000 entradas. "
                             "Vesta no aplicará una instantánea posiblemente incompleta para evitar retirar elementos."));
                     return;
                 }
 
+                _sincronizandoLista = false;
                 emit ListaDescargada(true, entradas, {});
             });
     }
