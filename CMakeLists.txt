@@ -40,6 +40,8 @@ add_executable(Vesta
     src/Multimedia/IndexadorBiblioteca.h
     src/Anime/RelacionesAnime.cpp
     src/Anime/RelacionesAnime.h
+    src/Anime/ListaAnime.cpp
+    src/Anime/ListaAnime.h
     res/Recursos.qrc
     src/Texto/NormalizacionUnicode.cpp
     src/Texto/NormalizacionUnicode.h
@@ -311,6 +313,8 @@ if(BUILD_TESTING)
         src/Aplicacion/DialogoConfiguracion.h
         src/Aplicacion/VentanaPrincipal.cpp
         src/Aplicacion/VentanaPrincipal.h
+        src/Anime/ListaAnime.cpp
+        src/Anime/ListaAnime.h
         src/Aplicacion/VistaBiblioteca.cpp
         src/Aplicacion/VistaBiblioteca.h
         src/Multimedia/IndexadorBiblioteca.cpp
@@ -513,4 +517,38 @@ if(BUILD_TESTING)
     set_tests_properties(PruebasConfiguracion PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(PruebasListaAnime
+        tests/PruebasListaAnime.cpp
+        src/Anime/ListaAnime.cpp
+        src/Anime/ListaAnime.h
+        src/Base/Configuracion.cpp
+        src/Base/Configuracion.h
+    )
+
+    target_include_directories(PruebasListaAnime PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasListaAnime PRIVATE Qt6::Core)
+    target_compile_features(PruebasListaAnime PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasListaAnime PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasListaAnime PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasListaAnime COMMAND PruebasListaAnime)
 endif()

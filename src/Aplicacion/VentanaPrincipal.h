@@ -3,6 +3,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include "Anime/ListaAnime.h"
 #include "Multimedia/HistorialMultimedia.h"
 #include "Multimedia/MonitorMultimedia.h"
 
@@ -50,6 +51,11 @@ namespace Aplicacion
         void ActualizarTablaHistorial();
         void ExportarHistorial();
         void LimpiarHistorial();
+        void AgregarAnimeLista();
+        void EditarAnimeLista();
+        void EliminarAnimeLista();
+        void ActualizarTablaListaAnime();
+        void ActualizarAccionesListaAnime();
         void ActualizarResumenBiblioteca(const QStringList& directorios);
         void ActualizarInstancia(const QString& aplicacion, const QString& contenido, const QString& errorContenido);
         void ActualizarSinInstancias();
@@ -58,6 +64,7 @@ namespace Aplicacion
         Base::Configuracion& configuracion_;
         Multimedia::MonitorMultimedia monitor_;
         Multimedia::HistorialMultimedia historial_;
+        Anime::ListaAnime listaAnime_;
         QTreeWidget* navegacion_{};
         QStackedWidget* paginas_{};
         VistaBiblioteca* vistaBiblioteca_{};
@@ -77,6 +84,11 @@ namespace Aplicacion
         QLabel* etiquetaEstadoReproduccion_{};
         QLabel* etiquetaContenidoReproduccion_{};
         QLabel* etiquetaEstadoLista_{};
+        QLabel* etiquetaResumenListaAnime_{};
+        QLineEdit* filtroListaAnime_{};
+        QTableWidget* tablaListaAnime_{};
+        QPushButton* botonEditarListaAnime_{};
+        QPushButton* botonEliminarListaAnime_{};
         QLabel* etiquetaEstadoHistorial_{};
         QTableWidget* tablaHistorial_{};
         QAction* accionExportarHistorial_{};

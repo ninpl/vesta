@@ -17,6 +17,7 @@
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 
+#include "Anime/ListaAnime.h"
 #include "Aplicacion/VentanaPrincipal.h"
 #include "Aplicacion/VistaBiblioteca.h"
 #include "Base/Configuracion.h"
@@ -94,6 +95,22 @@ int main(int argc, char* argv[])
     Multimedia::HistorialMultimedia historialPruebas(configuracion);
     correcto &= Comprobar(historialPruebas.Registrar(QStringLiteral("VLC"), QStringLiteral("Frieren - S01E01")),
         "Preparar una detección persistida para la interfaz");
+    Anime::ListaAnime listaPruebas(configuracion);
+    const QStringList titulosLista{
+        QStringLiteral("Anime de prueba 0"), QStringLiteral("Anime de prueba 1"),
+        QStringLiteral("Anime de prueba 2"), QStringLiteral("Anime de prueba 3"),
+        QStringLiteral("Anime de prueba 4")
+    };
+    for (int indice = 0; indice < titulosLista.size(); ++indice)
+    {
+        Anime::EntradaListaAnime entrada;
+        entrada.titulo = titulosLista.at(indice);
+        entrada.estado = static_cast<Anime::EstadoListaAnime>(indice);
+        entrada.episodiosVistos = indice;
+        entrada.episodiosTotales = 12;
+        correcto &= Comprobar(listaPruebas.Agregar(entrada),
+            "Preparar una entrada local para cada estado de la lista");
+    }
     {
         Aplicacion::VentanaPrincipal ventana(configuracion);
         auto* paginas = ventana.findChild<QStackedWidget*>(QStringLiteral("PaginasPrincipales"));
@@ -103,6 +120,11 @@ int main(int argc, char* argv[])
         auto* ordenarLista = ventana.findChild<QToolButton*>(QStringLiteral("OrdenarListaAnime"));
         auto* vistaLista = ventana.findChild<QToolButton*>(QStringLiteral("VistaListaAnime"));
         auto* masLista = ventana.findChild<QToolButton*>(QStringLiteral("MasListaAnime"));
+        auto* tablaListaAnime = ventana.findChild<QTableWidget*>(QStringLiteral("TablaListaAnime"));
+        auto* filtroListaAnime = ventana.findChild<QLineEdit*>(QStringLiteral("FiltroTextoListaAnime"));
+        auto* agregarAnime = ventana.findChild<QPushButton*>(QStringLiteral("AgregarAnimeLista"));
+        auto* editarAnime = ventana.findChild<QPushButton*>(QStringLiteral("EditarAnimeLista"));
+        auto* eliminarAnime = ventana.findChild<QPushButton*>(QStringLiteral("EliminarAnimeLista"));
         auto* abrirMonitorReproduccion = ventana.findChild<QPushButton*>(QStringLiteral("AbrirMonitorReproduccion"));
         auto* configuracionBoton = ventana.findChild<QPushButton*>(QStringLiteral("AbrirConfiguracion"));
         auto* sincronizar = ventana.findChild<QPushButton*>(QStringLiteral("SincronizarCuenta"));
@@ -120,8 +142,9 @@ int main(int argc, char* argv[])
             menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAgregarCarpeta")) &&
             menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAcercaDe")) &&
             ordenarLista && ordenarLista->menu() && vistaLista && vistaLista->menu() &&
-            masLista && masLista->menu() && abrirMonitorReproduccion,
-            "Crear menú global, menús desplegables de lista y pie de reproducción actual");
+            masLista && masLista->menu() && abrirMonitorReproduccion &&
+            tablaListaAnime && filtroListaAnime && agregarAnime && editarAnime && eliminarAnime,
+            "Crear menú global, menús desplegables, controles de lista personal y pie de reproducción actual");
         bool contieneDeteccionPreparada = false;
         if (tablaHistorial)
         {
@@ -196,8 +219,31 @@ int main(int argc, char* argv[])
             {
                 navegacion->setCurrentItem(BuscarItem(navegacion, ids[i]));
                 auto* etiqueta = ventana.findChild<QLabel*>(QStringLiteral("EstadoFiltroLista"));
-                correcto &= Comprobar(paginas->currentIndex() == 2 && etiqueta && etiqueta->text().contains(estados[i]),
+                correcto &= Comprobar(paginas->currentIndex() == 2 && etiqueta &&
+                    etiqueta->text().contains(estados[i]) && tablaListaAnime &&
+                    tablaListaAnime->rowCount() == 1 && tablaListaAnime->item(0, 0) &&
+                    tablaListaAnime->item(0, 0)->text() == titulosLista.at(i),
                     "Filtrar Lista de anime por sus cinco estados");
+            }
+            navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionListaAnime")));
+            correcto &= Comprobar(tablaListaAnime && tablaListaAnime->rowCount() == 5 &&
+                tablaListaAnime->columnCount() == 5 &&
+                ventana.findChild<QLabel*>(QStringLiteral("ResumenListaAnime")),
+                "Mostrar todas las entradas locales con progreso, puntuación y estado");
+            correcto &= Comprobar(editarAnime && !editarAnime->isEnabled() &&
+                eliminarAnime && !eliminarAnime->isEnabled() && agregarAnime && agregarAnime->isEnabled(),
+                "Habilitar la edición y eliminación solo cuando hay una selección");
+            if (filtroListaAnime && tablaListaAnime)
+            {
+                filtroListaAnime->setText(QStringLiteral("Anime de prueba 2"));
+                correcto &= Comprobar(tablaListaAnime->rowCount() == 1 &&
+                    tablaListaAnime->item(0, 0)->text() == QStringLiteral("Anime de prueba 2"),
+                    "Filtrar localmente la lista personal por título");
+                filtroListaAnime->clear();
+                tablaListaAnime->setCurrentCell(0, 0);
+                correcto &= Comprobar(editarAnime && editarAnime->isEnabled() &&
+                    eliminarAnime && eliminarAnime->isEnabled(),
+                    "Activar edición y eliminación al seleccionar un anime");
             }
 
             navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionHistorial")));

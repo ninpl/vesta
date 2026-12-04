@@ -8,6 +8,8 @@
 #include <QComboBox>
 #include <QDateTime>
 #include <QDebug>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QFrame>
@@ -26,11 +28,15 @@
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QTableWidget>
+#include <QTableWidgetItem>
 #include <QToolButton>
+#include <QSpinBox>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include <QVBoxLayout>
 #include <QWidget>
+
+#include <utility>
 
 #include "Base/Configuracion.h"
 
@@ -103,6 +109,90 @@ namespace
         return combo;
     }
 
+    bool EditarEntradaListaAnime(QWidget* padre, Anime::EntradaListaAnime& entrada, const bool nueva)
+    {
+        QDialog dialog(padre);
+        dialog.setObjectName(QStringLiteral("DialogoEntradaListaAnime"));
+        dialog.setWindowTitle(nueva ? QStringLiteral("Añadir anime") : QStringLiteral("Editar anime"));
+        dialog.setMinimumWidth(440);
+
+        auto* disposicion = new QVBoxLayout(&dialog);
+        auto* formulario = new QFormLayout;
+        auto* titulo = new QLineEdit(entrada.titulo, &dialog);
+        titulo->setObjectName(QStringLiteral("TituloAnimeLista"));
+        titulo->setPlaceholderText(QStringLiteral("Título del anime"));
+
+        auto* episodiosVistos = new QSpinBox(&dialog);
+        episodiosVistos->setObjectName(QStringLiteral("EpisodiosVistosAnimeLista"));
+        episodiosVistos->setRange(0, 100000);
+        episodiosVistos->setValue(entrada.episodiosVistos);
+
+        auto* episodiosTotales = new QSpinBox(&dialog);
+        episodiosTotales->setObjectName(QStringLiteral("EpisodiosTotalesAnimeLista"));
+        episodiosTotales->setRange(0, 100000);
+        episodiosTotales->setSpecialValueText(QStringLiteral("Desconocido"));
+        episodiosTotales->setValue(entrada.episodiosTotales);
+
+        auto* estado = new QComboBox(&dialog);
+        estado->setObjectName(QStringLiteral("EstadoAnimeLista"));
+        estado->addItem(QStringLiteral("Viendo"), static_cast<int>(Anime::EstadoListaAnime::Viendo));
+        estado->addItem(QStringLiteral("Completado"), static_cast<int>(Anime::EstadoListaAnime::Completado));
+        estado->addItem(QStringLiteral("En espera"), static_cast<int>(Anime::EstadoListaAnime::EnEspera));
+        estado->addItem(QStringLiteral("Abandonado"), static_cast<int>(Anime::EstadoListaAnime::Abandonado));
+        estado->addItem(QStringLiteral("Por ver"), static_cast<int>(Anime::EstadoListaAnime::PorVer));
+        const int indiceEstado = estado->findData(static_cast<int>(entrada.estado));
+        estado->setCurrentIndex(indiceEstado >= 0 ? indiceEstado : 4);
+
+        auto* puntuacion = new QComboBox(&dialog);
+        puntuacion->setObjectName(QStringLiteral("PuntuacionAnimeLista"));
+        puntuacion->addItem(QStringLiteral("Sin puntuación"), -1);
+        for (int valor = 0; valor <= 10; ++valor)
+            puntuacion->addItem(QString::number(valor), valor);
+        const int indicePuntuacion = puntuacion->findData(entrada.puntuacion);
+        puntuacion->setCurrentIndex(indicePuntuacion >= 0 ? indicePuntuacion : 0);
+
+        formulario->addRow(QStringLiteral("Título:"), titulo);
+        formulario->addRow(QStringLiteral("Episodios vistos:"), episodiosVistos);
+        formulario->addRow(QStringLiteral("Total de episodios:"), episodiosTotales);
+        formulario->addRow(QStringLiteral("Estado:"), estado);
+        formulario->addRow(QStringLiteral("Puntuación:"), puntuacion);
+        disposicion->addLayout(formulario);
+
+        auto* botones = new QDialogButtonBox(
+            QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog
+        );
+        botones->setObjectName(QStringLiteral("BotonesEntradaListaAnime"));
+        disposicion->addWidget(botones);
+
+        QObject::connect(botones, &QDialogButtonBox::accepted, &dialog, [&]()
+        {
+            if (titulo->text().trimmed().isEmpty())
+            {
+                QMessageBox::warning(&dialog, QStringLiteral("Título no válido"),
+                    QStringLiteral("Escribe el título del anime."));
+                titulo->setFocus();
+                return;
+            }
+            if (episodiosTotales->value() > 0 &&
+                episodiosVistos->value() > episodiosTotales->value())
+            {
+                QMessageBox::warning(&dialog, QStringLiteral("Progreso no válido"),
+                    QStringLiteral("Los episodios vistos no pueden superar el total conocido."));
+                episodiosVistos->setFocus();
+                return;
+            }
+
+            entrada.titulo = titulo->text().trimmed();
+            entrada.episodiosVistos = episodiosVistos->value();
+            entrada.episodiosTotales = episodiosTotales->value();
+            entrada.estado = static_cast<Anime::EstadoListaAnime>(estado->currentData().toInt());
+            entrada.puntuacion = puntuacion->currentData().toInt();
+            dialog.accept();
+        });
+        QObject::connect(botones, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+        return dialog.exec() == QDialog::Accepted;
+    }
+
     QToolButton* CrearBotonMenu(const QString& texto, const QString& nombre,
         const QStringList& opciones, QWidget* padre)
     {
@@ -166,7 +256,7 @@ namespace
 namespace Aplicacion
 {
     VentanaPrincipal::VentanaPrincipal(Base::Configuracion& configuracion, QWidget* padre)
-        : QMainWindow(padre), configuracion_(configuracion), monitor_(), historial_(configuracion)
+        : QMainWindow(padre), configuracion_(configuracion), monitor_(), historial_(configuracion), listaAnime_(configuracion)
     {
         setWindowTitle(QStringLiteral("Vesta"));
         setMinimumSize(1040, 660);
@@ -787,10 +877,12 @@ namespace Aplicacion
         layout->setContentsMargins(30, 25, 30, 28);
         layout->setSpacing(14);
         layout->addWidget(CrearEncabezado(QStringLiteral("Lista de anime"),
-            QStringLiteral("Gestiona tu progreso y organiza los títulos de tu lista personal."), pagina));
+            QStringLiteral("Gestiona tu colección personal y lleva el seguimiento local de cada título."), pagina));
+
         etiquetaEstadoLista_ = new QLabel(QStringLiteral("Filtro actual: Todos los estados"), pagina);
         etiquetaEstadoLista_->setObjectName(QStringLiteral("EstadoFiltroLista"));
         layout->addWidget(etiquetaEstadoLista_);
+
         auto* acciones = new QHBoxLayout;
         acciones->addWidget(CrearBotonMenu(QStringLiteral("Ordenar"), QStringLiteral("OrdenarListaAnime"),
             {QStringLiteral("Título"), QStringLiteral("Progreso"), QStringLiteral("Puntuación"),
@@ -799,17 +891,52 @@ namespace Aplicacion
             {QStringLiteral("Lista"), QStringLiteral("Tarjetas")}, pagina));
         acciones->addWidget(CrearBotonMenu(QStringLiteral("Más"), QStringLiteral("MasListaAnime"),
             {QStringLiteral("Exportar como Markdown..."), QStringLiteral("Exportar como XML...")}, pagina));
+
+        auto* agregar = new QPushButton(QStringLiteral("Añadir anime"), pagina);
+        agregar->setObjectName(QStringLiteral("AgregarAnimeLista"));
+        botonEditarListaAnime_ = new QPushButton(QStringLiteral("Editar"), pagina);
+        botonEditarListaAnime_->setObjectName(QStringLiteral("EditarAnimeLista"));
+        botonEliminarListaAnime_ = new QPushButton(QStringLiteral("Quitar"), pagina);
+        botonEliminarListaAnime_->setObjectName(QStringLiteral("EliminarAnimeLista"));
+        agregar->setCursor(Qt::PointingHandCursor);
+        botonEditarListaAnime_->setCursor(Qt::PointingHandCursor);
+        botonEliminarListaAnime_->setCursor(Qt::PointingHandCursor);
+        botonEditarListaAnime_->setEnabled(false);
+        botonEliminarListaAnime_->setEnabled(false);
         acciones->addStretch();
+        acciones->addWidget(agregar);
+        acciones->addWidget(botonEditarListaAnime_);
+        acciones->addWidget(botonEliminarListaAnime_);
         layout->addLayout(acciones);
-        auto* estado = new QLabel(QStringLiteral("La lista personal estará disponible al integrar un servicio de seguimiento."), pagina);
-        estado->setObjectName(QStringLiteral("EstadoListaAnime"));
-        layout->addWidget(estado);
-        layout->addWidget(CrearTabla(QStringLiteral("TablaListaAnime"),
+
+        filtroListaAnime_ = new QLineEdit(pagina);
+        filtroListaAnime_->setObjectName(QStringLiteral("FiltroTextoListaAnime"));
+        filtroListaAnime_->setPlaceholderText(QStringLiteral("Filtrar por título..."));
+        filtroListaAnime_->setClearButtonEnabled(true);
+        layout->addWidget(filtroListaAnime_);
+
+        etiquetaResumenListaAnime_ = new QLabel(pagina);
+        etiquetaResumenListaAnime_->setObjectName(QStringLiteral("ResumenListaAnime"));
+        etiquetaResumenListaAnime_->setWordWrap(true);
+        layout->addWidget(etiquetaResumenListaAnime_);
+
+        tablaListaAnime_ = CrearTabla(QStringLiteral("TablaListaAnime"),
             {QStringLiteral("Anime"), QStringLiteral("Progreso"), QStringLiteral("Puntuación"),
-             QStringLiteral("Estado"), QStringLiteral("Última actualización")}, pagina), 1);
+             QStringLiteral("Estado"), QStringLiteral("Última actualización")}, pagina);
+        layout->addWidget(tablaListaAnime_, 1);
+
+        connect(agregar, &QPushButton::clicked, this, &VentanaPrincipal::AgregarAnimeLista);
+        connect(botonEditarListaAnime_, &QPushButton::clicked, this, &VentanaPrincipal::EditarAnimeLista);
+        connect(botonEliminarListaAnime_, &QPushButton::clicked, this, &VentanaPrincipal::EliminarAnimeLista);
+        connect(filtroListaAnime_, &QLineEdit::textChanged, this, &VentanaPrincipal::ActualizarTablaListaAnime);
+        connect(tablaListaAnime_, &QTableWidget::currentCellChanged, this,
+            [this]() { ActualizarAccionesListaAnime(); });
+        connect(tablaListaAnime_, &QTableWidget::cellDoubleClicked, this,
+            [this](int, int) { EditarAnimeLista(); });
+
+        ActualizarTablaListaAnime();
         return pagina;
     }
-
     QWidget* VentanaPrincipal::CrearPaginaHistorial()
     {
         auto* pagina = new QWidget;
@@ -939,7 +1066,10 @@ namespace Aplicacion
         estadoListaActual_ = estado;
         paginas_->setCurrentIndex(pagina);
         if (pagina == Lista)
+        {
             etiquetaEstadoLista_->setText(QStringLiteral("Filtro actual: %1").arg(NombreEstado(estado)));
+            ActualizarTablaListaAnime();
+        }
         configuracion_.Establecer(QString::fromLatin1(ClavePagina), paginaActual_);
         configuracion_.Establecer(QString::fromLatin1(ClaveEstado), estadoListaActual_);
         ActualizarHistorial();
@@ -994,6 +1124,183 @@ namespace Aplicacion
             accionExportarHistorial_->setEnabled(cantidad > 0);
         if (accionLimpiarHistorial_)
             accionLimpiarHistorial_->setEnabled(cantidad > 0);
+    }
+
+    void VentanaPrincipal::AgregarAnimeLista()
+    {
+        Anime::EntradaListaAnime entrada;
+        if (estadoListaActual_ >= 0 && estadoListaActual_ <= 4)
+            entrada.estado = static_cast<Anime::EstadoListaAnime>(estadoListaActual_);
+
+        if (!EditarEntradaListaAnime(this, entrada, true))
+            return;
+
+        QString error;
+        if (!listaAnime_.Agregar(std::move(entrada), &error))
+        {
+            QMessageBox::warning(this, QStringLiteral("Añadir anime"), error);
+            return;
+        }
+
+        ActualizarTablaListaAnime();
+        if (tablaListaAnime_ && tablaListaAnime_->rowCount() > 0)
+            tablaListaAnime_->setCurrentCell(0, 0);
+        statusBar()->showMessage(QStringLiteral("Anime añadido a tu lista personal."), 4000);
+    }
+
+    void VentanaPrincipal::EditarAnimeLista()
+    {
+        if (!tablaListaAnime_ || tablaListaAnime_->currentRow() < 0)
+            return;
+
+        const auto* elemento = tablaListaAnime_->item(tablaListaAnime_->currentRow(), 0);
+        if (!elemento)
+            return;
+
+        auto entrada = listaAnime_.Buscar(elemento->data(Qt::UserRole).toString());
+        if (!entrada)
+            return;
+
+        if (!EditarEntradaListaAnime(this, *entrada, false))
+            return;
+
+        QString error;
+        if (!listaAnime_.Actualizar(std::move(*entrada), &error))
+        {
+            QMessageBox::warning(this, QStringLiteral("Editar anime"), error);
+            return;
+        }
+
+        ActualizarTablaListaAnime();
+        statusBar()->showMessage(QStringLiteral("Cambios guardados en tu lista personal."), 4000);
+    }
+
+    void VentanaPrincipal::EliminarAnimeLista()
+    {
+        if (!tablaListaAnime_ || tablaListaAnime_->currentRow() < 0)
+            return;
+
+        const auto* elemento = tablaListaAnime_->item(tablaListaAnime_->currentRow(), 0);
+        if (!elemento)
+            return;
+
+        const QString identificador = elemento->data(Qt::UserRole).toString();
+        const QString titulo = elemento->text();
+        const auto respuesta = QMessageBox::question(
+            this, QStringLiteral("Quitar anime"),
+            QStringLiteral("¿Quieres quitar «%1» de tu lista personal?").arg(titulo),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No
+        );
+        if (respuesta != QMessageBox::Yes)
+            return;
+
+        QString error;
+        if (!listaAnime_.Eliminar(identificador, &error))
+        {
+            QMessageBox::warning(this, QStringLiteral("Quitar anime"), error);
+            return;
+        }
+
+        ActualizarTablaListaAnime();
+        statusBar()->showMessage(QStringLiteral("Anime eliminado de tu lista personal."), 4000);
+    }
+
+    void VentanaPrincipal::ActualizarTablaListaAnime()
+    {
+        if (!tablaListaAnime_ || !etiquetaResumenListaAnime_)
+            return;
+
+        QString seleccion;
+        if (const int fila = tablaListaAnime_->currentRow(); fila >= 0)
+        {
+            if (const auto* elemento = tablaListaAnime_->item(fila, 0))
+                seleccion = elemento->data(Qt::UserRole).toString();
+        }
+
+        const QString filtro = filtroListaAnime_ ? filtroListaAnime_->text().trimmed() : QString{};
+        const int cantidadTotal = static_cast<int>(listaAnime_.Entradas().size());
+        int cantidadVisible = 0;
+        tablaListaAnime_->setUpdatesEnabled(false);
+        tablaListaAnime_->setRowCount(0);
+
+        for (const Anime::EntradaListaAnime& entrada : listaAnime_.Entradas())
+        {
+            if (estadoListaActual_ >= 0 &&
+                static_cast<int>(entrada.estado) != estadoListaActual_)
+                continue;
+            if (!filtro.isEmpty() && !entrada.titulo.contains(filtro, Qt::CaseInsensitive))
+                continue;
+
+            const int fila = tablaListaAnime_->rowCount();
+            tablaListaAnime_->insertRow(fila);
+
+            auto* titulo = new QTableWidgetItem(entrada.titulo);
+            titulo->setData(Qt::UserRole, entrada.identificador);
+            tablaListaAnime_->setItem(fila, 0, titulo);
+
+            const QString progreso = entrada.episodiosTotales > 0
+                ? QStringLiteral("%1 / %2").arg(entrada.episodiosVistos).arg(entrada.episodiosTotales)
+                : QStringLiteral("%1 / ?").arg(entrada.episodiosVistos);
+            auto* episodios = new QTableWidgetItem(progreso);
+            episodios->setTextAlignment(Qt::AlignCenter);
+            tablaListaAnime_->setItem(fila, 1, episodios);
+
+            auto* puntuacion = new QTableWidgetItem(entrada.puntuacion < 0
+                ? QStringLiteral("—") : QStringLiteral("%1 / 10").arg(entrada.puntuacion));
+            puntuacion->setTextAlignment(Qt::AlignCenter);
+            tablaListaAnime_->setItem(fila, 2, puntuacion);
+
+            auto* estado = new QTableWidgetItem(NombreEstado(static_cast<int>(entrada.estado)));
+            estado->setTextAlignment(Qt::AlignCenter);
+            tablaListaAnime_->setItem(fila, 3, estado);
+
+            auto* actualizacion = new QTableWidgetItem(
+                entrada.ultimaActualizacion.toLocalTime().toString(QStringLiteral("dd/MM/yyyy HH:mm"))
+            );
+            actualizacion->setToolTip(entrada.ultimaActualizacion.toString(Qt::ISODateWithMs));
+            actualizacion->setTextAlignment(Qt::AlignCenter);
+            tablaListaAnime_->setItem(fila, 4, actualizacion);
+            ++cantidadVisible;
+        }
+
+        tablaListaAnime_->setUpdatesEnabled(true);
+        if (!seleccion.isEmpty())
+        {
+            for (int fila = 0; fila < tablaListaAnime_->rowCount(); ++fila)
+            {
+                const auto* elemento = tablaListaAnime_->item(fila, 0);
+                if (elemento && elemento->data(Qt::UserRole).toString() == seleccion)
+                {
+                    tablaListaAnime_->setCurrentCell(fila, 0);
+                    break;
+                }
+            }
+        }
+
+        if (cantidadVisible == 0)
+        {
+            etiquetaResumenListaAnime_->setText(cantidadTotal == 0
+                ? QStringLiteral("Tu lista personal está vacía. Añade un anime para comenzar a registrar tu progreso.")
+                : QStringLiteral("No hay títulos que coincidan con el estado y el filtro seleccionados."));
+        }
+        else
+        {
+            etiquetaResumenListaAnime_->setText(
+                QStringLiteral("Mostrando %1 de %2 títulos de tu lista personal.")
+                    .arg(cantidadVisible).arg(cantidadTotal)
+            );
+        }
+
+        ActualizarAccionesListaAnime();
+    }
+
+    void VentanaPrincipal::ActualizarAccionesListaAnime()
+    {
+        const bool haySeleccion = tablaListaAnime_ && tablaListaAnime_->currentRow() >= 0;
+        if (botonEditarListaAnime_)
+            botonEditarListaAnime_->setEnabled(haySeleccion);
+        if (botonEliminarListaAnime_)
+            botonEliminarListaAnime_->setEnabled(haySeleccion);
     }
 
     void VentanaPrincipal::ExportarHistorial()

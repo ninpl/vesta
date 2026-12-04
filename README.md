@@ -10,7 +10,7 @@ Vesta es un gestor multimedia de escritorio desarrollado en C++23 y Qt 6. Taiga 
 
 Los archivos \`src/Base/Tiempo.h\` y \`src/Base/Tiempo.cpp\` ya estaban presentes como adaptaciones heredadas y mantienen su procedencia registrada. No son el punto de partida para desarrollar el resto del proyecto.
 
-> **Estado actual:** arranque de Qt, directorios de usuario, registro persistente, configuración INI, restauración de la ventana y pruebas automáticas de la capa base.
+> **Estado actual:** navegación de escritorio con Qt, detección en segundo plano de reproductores y contenido, historial local exportable a CSV, biblioteca de vídeos indexada y lista personal de anime con cinco estados, progreso, puntuación y persistencia INI. Las búsquedas remotas, la sincronización de cuentas y las secciones Torrents y Perfil siguen pendientes de sus integraciones.
 
 ## Referencia y licencia
 
@@ -52,34 +52,44 @@ Los datos no ejecutables se guardarán como recursos del proyecto.
 
 \`\`\`text
 Vesta/
-├── .agents/
-│   └── skills/
-│       └── desarrollo-cpp/
-│           └── SKILL.md
+├── .agents/skills/desarrollo-cpp/SKILL.md
 ├── docs/
 │   ├── DECISIONES.md
 │   ├── CONVENCIONES_CODIGO.md
-│   └── ORIGEN_TAIGA.md
+│   ├── ORIGEN_TAIGA.md
+│   └── PROCESO_ITERACION.md
 ├── res/
-│   └── recursos gráficos existentes
+│   ├── Datos/
+│   └── Licencias/
 ├── src/
+│   ├── Anime/
+│   │   ├── ListaAnime.cpp / .h
+│   │   └── RelacionesAnime.cpp / .h
 │   ├── Aplicacion/
-│   │   ├── Aplicacion.cpp
-│   │   ├── Aplicacion.h
-│   │   ├── VentanaPrincipal.cpp
-│   │   └── VentanaPrincipal.h
+│   │   ├── Aplicacion.cpp / .h
+│   │   ├── DialogoConfiguracion.cpp / .h
+│   │   ├── VentanaPrincipal.cpp / .h
+│   │   └── VistaBiblioteca.cpp / .h
 │   ├── Base/
-│   │   ├── Configuracion.cpp
-│   │   ├── Configuracion.h
-│   │   ├── Registro.cpp
-│   │   ├── Registro.h
-│   │   ├── RutasAplicacion.cpp
-│   │   ├── RutasAplicacion.h
-│   │   ├── Tiempo.cpp
-│   │   └── Tiempo.h
+│   │   ├── Configuracion.cpp / .h
+│   │   ├── Registro.cpp / .h
+│   │   ├── RutasAplicacion.cpp / .h
+│   │   └── Tiempo.cpp / .h
+│   ├── Multimedia/
+│   │   ├── DeteccionMultimedia.cpp / .h
+│   │   ├── HistorialMultimedia.cpp / .h
+│   │   ├── IndexadorBiblioteca.cpp / .h
+│   │   └── MonitorMultimedia.cpp / .h
+│   ├── Texto/
+│   │   ├── AnalizadorNombres.cpp / .h
+│   │   └── NormalizacionUnicode.cpp / .h
 │   └── main.cpp
 ├── tests/
-│   └── PruebasBase.cpp
+│   ├── PruebasBase.cpp
+│   ├── PruebasListaAnime.cpp
+│   ├── PruebasBiblioteca.cpp
+│   ├── PruebasHistorialMultimedia.cpp
+│   └── otras pruebas de módulo
 ├── AGENTS.md
 ├── CMakeLists.txt
 ├── CMakePresets.json
