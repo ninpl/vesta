@@ -1,7 +1,7 @@
 #include <cstdio>
 
+#include <QByteArray>
 #include <QCoreApplication>
-#include <QChar>
 #include <QDateTime>
 #include <QFile>
 #include <QTemporaryDir>
@@ -65,13 +65,16 @@ int main(int argc, char* argv[])
     correcto &= Comprobar(historial.ExportarCsv(archivoCsv, &error) && error.isEmpty(),
         "Exportar el historial en CSV UTF-8");
     QFile csv(archivoCsv);
-    QString textoCsv;
+    QByteArray bytesCsv;
     if (csv.open(QIODevice::ReadOnly))
-        textoCsv = QString::fromUtf8(csv.readAll());
+        bytesCsv = csv.readAll();
+    const QByteArray marcaUtf8 = QByteArray::fromHex("efbbbf");
+    const QByteArray encabezadoUtf8 = QStringLiteral("\"Contenido\",\"Aplicación\",\"Detectado\"").toUtf8();
+    const QString textoCsv = QString::fromUtf8(bytesCsv);
     correcto &= Comprobar(
-        textoCsv.startsWith(QChar(0xFEFF)) &&
-        textoCsv.contains(QStringLiteral("\"Contenido\",\"Aplicación\",\"Detectado\"")),
-        "Incluir encabezados en UTF-8 con marca BOM"
+        bytesCsv.startsWith(marcaUtf8) &&
+        bytesCsv.mid(marcaUtf8.size()).startsWith(encabezadoUtf8),
+        "Comprobar el BOM y el encabezado UTF-8 directamente sobre el archivo"
     );
     correcto &= Comprobar(
         textoCsv.contains(QStringLiteral("\"Anime, \"\"Especial\"\"\",\"VLC\"")) &&
