@@ -1,0 +1,89 @@
+name: Formato C++
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formato-cpp-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  comprobar-formato:
+    name: clang-format 19.1.1
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Obtener código del PR
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Instalar clang-format
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y clang-format-19
+
+          curl -fsSL https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.1/clang/tools/clang-format/git-clang-format \
+            -o /tmp/git-clang-format
+          sudo install -m 0755 /tmp/git-clang-format /usr/local/bin/git-clang-format
+
+          clang-format-19 --version
+          git clang-format --help > /dev/null
+
+      - name: Validar configuración
+        run: clang-format-19 --style=file --dump-config > /dev/null
+
+      - name: Comprobar formato de las líneas modificadas
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          git fetch --no-tags https://github.com/${GITHUB_REPOSITORY}.git "$BASE_SHA"
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+
+          MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
+          if [[ -z "$MERGE_BASE" ]]; then
+            echo "::error::No se ha podido calcular el punto común entre la rama base y el PR."
+            exit 1
+          fi
+
+          git clang-format --diff \
+            --binary clang-format-19 \
+            --extensions cpp,h,hpp,hh,cc,cxx \
+            "$MERGE_BASE" "$HEAD_SHA"
+
+      - name: Comprobar archivos C++ nuevos
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
+          mapfile -d '' -t archivosNuevos < <(
+            git diff --diff-filter=A --name-only -z "$MERGE_BASE" "$HEAD_SHA" -- \
+              '*.cpp' '*.h' '*.hpp' '*.hh' '*.cc' '*.cxx'
+          )
+
+          if (("${#archivosNuevos[@]}" == 0)); then
+            echo "El PR no incorpora archivos C++ nuevos."
+            exit 0
+          fi
+
+          for archivo in "${archivosNuevos[@]}"; do
+            echo "::group::Comprobar $archivo"
+            clang-format-19 --dry-run --Werror "$archivo"
+            echo "::endgroup::"
+          done
