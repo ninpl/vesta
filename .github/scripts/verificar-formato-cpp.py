@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import difflib
 import re
 import subprocess
 import sys
@@ -97,6 +98,22 @@ def comprobar_formato(archivo: str, rangos: list[tuple[int, int]]) -> bool:
     resultado = subprocess.run(comando, check=False)
 
     if resultado.returncode != 0:
+        comando_formato = ["clang-format", "--style=file"]
+        for inicio, fin in compactar_rangos(rangos):
+            comando_formato.extend(["--lines", f"{inicio}:{fin}"])
+        comando_formato.append(archivo)
+        formateado = subprocess.run(
+            comando_formato, capture_output=True, text=True, encoding="utf-8", errors="replace"
+        )
+
+        if formateado.returncode == 0:
+            original = Path(archivo).read_text(encoding="utf-8").splitlines(keepends=True)
+            corregido = formateado.stdout.splitlines(keepends=True)
+            for linea in difflib.unified_diff(
+                original, corregido, fromfile=archivo, tofile=f"{archivo} (clang-format)", n=2
+            ):
+                print(linea, end="")
+
         print(f"Formato incorrecto en {archivo}. Líneas comprobadas: {rangos}", file=sys.stderr)
         return False
 
