@@ -2,7 +2,7 @@
 
 Estas convenciones definen el estilo de código del proyecto. Se aplican obligatoriamente a los archivos nuevos y a las partes que se modifiquen. Los nombres exigidos por C++, Qt, bibliotecas externas, protocolos y formatos de datos se conservan exactamente.
 
-## Identidad de los archivos
+## Identidad y referencia de los archivos
 
 - Los archivos de código `.h` y `.cpp` nuevos comienzan con una cabecera identificativa.
 - Utilizar el nombre del archivo sin extensión, la fecha de creación, el autor y el proyecto.
@@ -86,6 +86,32 @@ Ejemplo de separador:
 - No sacrificar legibilidad, depuración o seguridad de flujo para reducir líneas.
 - El formateo automático debe seguir `.clang-format`; las decisiones que el formateador no pueda representar se rigen por este documento.
 
+## Formateo automatizado
+
+`.clang-format` es la configuración única del formateador. La comprobación de GitHub Actions utiliza clang-format 23.1.5 para que todos los PR a `main` se validen con la misma versión.
+
+Para formatear únicamente las líneas modificadas de los archivos existentes, ejecutar desde la raíz del repositorio:
+
+```bash
+git clang-format main -- '*.cpp' '*.h'
+```
+
+Este comando necesita que el script oficial `git-clang-format` de LLVM esté disponible en el `PATH`. Sustituir `main` por la rama base correspondiente cuando se trabaje sobre otra rama.
+
+Para previsualizar los cambios sin modificar los archivos:
+
+```bash
+git clang-format --diff main -- '*.cpp' '*.h'
+```
+
+En archivos nuevos o cuando se haya solicitado expresamente reformatear un archivo completo, se puede utilizar:
+
+```bash
+clang-format -i --style=file ruta/Archivo.cpp ruta/Archivo.h
+```
+
+No ejecutar el formateo completo sobre archivos heredados como parte de un cambio ordinario. La validación de CI revisa solo las líneas añadidas o modificadas en el PR y no reescribe commits automáticamente.
+
 ## Propiedades y acceso a datos
 
 C++ no dispone de propiedades nativas equivalentes a las de C#. Para mantener la misma organización conceptual:
@@ -148,4 +174,4 @@ Utilizar documentación XML con comentarios `///`, siguiendo el formato preferid
 - Conservar los avisos y la procedencia de código heredado o de terceros.
 - Cada archivo nuevo se incorpora a CMake y se comprueba en todos los objetivos que lo utilizan.
 - Se compila el objetivo afectado antes de dar por terminada una sección.
-- No se declara una prueba o compilación como realizada si no se ha ejecutado.
+- No se declara una prueba o compilación como realizada si no se ha ejecutado realmente.
