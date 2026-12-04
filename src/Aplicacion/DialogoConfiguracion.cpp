@@ -524,7 +524,7 @@ namespace Aplicacion
         });
         connect(botones, &QDialogButtonBox::rejected, this, &QDialog::reject);
         connect(botones->button(QDialogButtonBox::Apply), &QPushButton::clicked,
-            this, [this]() { GuardarConfiguracion(); });
+            this, [this]() { (void)GuardarConfiguracion(); });
 
         categorias_->expandAll();
         categorias_->setCurrentItem(cuentas);
