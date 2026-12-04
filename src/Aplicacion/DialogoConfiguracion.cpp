@@ -227,7 +227,7 @@ namespace
             auto* tabla=new QTableWidget(3,2,grupo);
             tabla->setObjectName(QStringLiteral("OpcionesAvanzadas"));
             tabla->setHorizontalHeaderLabels({QStringLiteral("Ajuste"),QStringLiteral("Valor")});
-            tabla->setVerticalHeaderHidden(true);
+            tabla->verticalHeader()->hide();
             tabla->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
             tabla->setEditTriggers(QAbstractItemView::NoEditTriggers);
             tabla->setSelectionMode(QAbstractItemView::NoSelection);

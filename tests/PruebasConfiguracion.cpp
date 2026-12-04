@@ -1,5 +1,6 @@
 #include <cstdio>
 #include <QApplication>
+#include <QHeaderView>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QLineEdit>
@@ -28,6 +29,7 @@ int main(int argc, char* argv[])
     Aplicacion::DialogoConfiguracion dialogo;
     auto* categorias = dialogo.findChild<QTreeWidget*>(QStringLiteral("CategoriasConfiguracion"));
     auto* paginas = dialogo.findChild<QStackedWidget*>(QStringLiteral("PaginasConfiguracion"));
+    auto* opciones = dialogo.findChild<QTableWidget*>(QStringLiteral("OpcionesAvanzadas"));
     bool correcto = true;
     correcto &= Comprobar(categorias && paginas, "Crear navegación y páginas de configuración");
     correcto &= Comprobar(paginas && paginas->count() == 9, "Crear las nueve páginas de configuración");
@@ -42,16 +44,18 @@ int main(int argc, char* argv[])
         dialogo.findChild<QListWidget*>(QStringLiteral("ListaReproductoresConfiguracion")) &&
         dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionStreaming")) &&
         dialogo.findChild<QCheckBox*>(QStringLiteral("CompartirActividad")) &&
-        dialogo.findChild<QTableWidget*>(QStringLiteral("OpcionesAvanzadas")) &&
+        opciones &&
         dialogo.findChild<QLineEdit*>(QStringLiteral("RutaCache")) &&
         dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteCache")),
         "Crear formularios de cuentas, aplicación, biblioteca, detección, compartir y caché");
     auto* autorizar = dialogo.findChild<QPushButton*>(QStringLiteral("AutorizarCuenta"));
     auto* deteccion = dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionActivada"));
     auto* limpiar = dialogo.findChild<QPushButton*>(QStringLiteral("LimpiarCache"));
-    correcto &= Comprobar(autorizar && autorizar->isDisabled() && deteccion && deteccion->isDisabled() &&
-        limpiar && limpiar->isDisabled(),
+    correcto &= Comprobar(autorizar && !autorizar->isEnabled() && deteccion && !deteccion->isEnabled() &&
+        limpiar && !limpiar->isEnabled(),
         "Mantener desactivados los controles sin integración funcional");
+    correcto &= Comprobar(opciones && opciones->verticalHeader()->isHidden(),
+        "Ocultar los encabezados verticales de la tabla de opciones avanzadas");
     if (categorias)
     {
         const auto buscar = [](QTreeWidget* arbol, const QString& nombre)
