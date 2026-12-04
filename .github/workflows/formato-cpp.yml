@@ -13,8 +13,8 @@ concurrency:
 
 jobs:
   comprobar-formato:
-    name: clang-format 22.1.2
-    runs-on: ubuntu-26.04
+    name: clang-format 23.1.5
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Obtener código del PR
@@ -28,18 +28,19 @@ jobs:
       - name: Instalar clang-format
         shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y clang-format-22
+          python3 -m venv "$RUNNER_TEMP/clang-format"
+          "$RUNNER_TEMP/clang-format/bin/python" -m pip install --disable-pip-version-check clang-format==23.1.5
+          echo "$RUNNER_TEMP/clang-format/bin" >> "$GITHUB_PATH"
 
-          curl -fsSL https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-22.1.2/clang/tools/clang-format/git-clang-format \
+          curl -fsSL https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-23.1.5/clang/tools/clang-format/git-clang-format \
             -o /tmp/git-clang-format
           sudo install -m 0755 /tmp/git-clang-format /usr/local/bin/git-clang-format
 
-          clang-format-22 --version
+          clang-format --version
           git-clang-format --help > /dev/null
 
       - name: Validar configuración
-        run: clang-format-22 --style=file --dump-config > /dev/null
+        run: clang-format --style=file --dump-config > /dev/null
 
       - name: Comprobar formato de las líneas modificadas
         shell: bash
@@ -59,7 +60,7 @@ jobs:
           fi
 
           git clang-format --diff \
-            --binary clang-format-22 \
+            --binary clang-format \
             --extensions cpp,h,hpp,hh,cc,cxx \
             "$MERGE_BASE" "$HEAD_SHA" -- src/ tests/
 
@@ -83,7 +84,7 @@ jobs:
             esac
 
             echo "::group::Comprobar $archivo"
-            clang-format-22 --dry-run --Werror "$archivo"
+            clang-format --dry-run --Werror "$archivo"
             echo "::endgroup::"
           done
 
