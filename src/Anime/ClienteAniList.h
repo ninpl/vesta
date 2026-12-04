@@ -19,6 +19,18 @@ class QNetworkReply;
 
 namespace Anime
 {
+    struct ResultadoBusquedaAniList
+    {
+        int identificador{};
+        QString titulo;
+        QString formato;
+        QString temporada;
+        QString estado;
+        int anio{};
+        int episodios{};
+        int puntuacionMedia{-1};
+    };
+
     class ClienteAniList final : public QObject
     {
         Q_OBJECT
@@ -40,6 +52,15 @@ namespace Anime
         /// Valida un token consultando el usuario autenticado mediante la API GraphQL.
         /// </summary>
         void Autorizar(const QString& tokenOUrl);
+
+        /// <summary>
+        /// <para>Busca títulos de anime en el catálogo público de AniList.</para>
+        /// </summary>
+        void BuscarAnime(const QString& consulta);
+
+        [[nodiscard]] static bool AnalizarBusqueda(
+            const QByteArray& respuesta, QVector<ResultadoBusquedaAniList>& resultados,
+            QString* error = nullptr);
 
         /// <summary>
         /// Descarga todos los bloques de la lista de anime, incluidas las listas personalizadas.
@@ -80,6 +101,8 @@ namespace Anime
     signals:
         void AutorizacionTerminada(bool correcta, const QString& error);
         void CuentaCambiada();
+        void BusquedaTerminada(bool correcta, const QString& consulta,
+            const QVector<ResultadoBusquedaAniList>& resultados, const QString& error);
         void ListaDescargada(bool correcta, const QVector<EntradaListaAnime>& entradas, const QString& error);
         void EntradaGuardada(const QString& identificadorLocal, bool correcta,
             int identificadorEntradaAniList, const QString& error);

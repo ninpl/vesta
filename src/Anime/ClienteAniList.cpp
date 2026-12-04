@@ -1,20 +1,19 @@
 #include "Anime/ClienteAniList.h"
 
+#include <QByteArray>
 #include <QDateTime>
 #include <QHash>
 #include <QJsonArray>
-#include <QJsonValue>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
-#include <QByteArray>
+#include <QJsonValue>
 #include <QList>
 #include <QNetworkReply>
-#include <QTimer>
 #include <QNetworkRequest>
 #include <QStringList>
+#include <QTimer>
 #include <QUrlQuery>
-#include <QStringList>
 #include <QVariant>
 
 #include <limits>
@@ -28,6 +27,7 @@ namespace
     constexpr auto ClaveToken = "Cuentas/AniList/Token";
     constexpr auto ClaveIdUsuario = "Cuentas/AniList/IdUsuario";
     constexpr auto ClaveUsuario = "Cuentas/AniList/Usuario";
+    constexpr int ResultadosPorPaginaAniList = 20;
     constexpr int EntradasPorTrozoAniList = 500;
     constexpr int EsperaEntreTrozosAniListMs = 2100;
     constexpr int MaximoTrozosAniList = 32;
@@ -551,6 +551,191 @@ namespace Anime
             }
             emit EntradaEliminada(identificadorLocal, true, {});
         });
+    }
+
+    void ClienteAniList::BuscarAnime(const QString& consulta)
+    {
+        const QString texto = consulta.trimmed();
+        if (texto.isEmpty())
+        {
+            emit BusquedaTerminada(
+                false, texto, {}, QStringLiteral("Escribe un título para buscar en AniList."));
+            return;
+        }
+        if (_sincronizandoLista || solicitud_)
+        {
+            emit BusquedaTerminada(
+                false, texto, {}, QStringLiteral("Ya hay otra operación de AniList en curso."));
+            return;
+        }
+
+        static const QString consultaGraphQl = QString::fromUtf8(R"graphql(
+            query ($search: String!, $page: Int!, $perPage: Int!) {
+              Page(page: $page, perPage: $perPage) {
+                media(search: $search, type: ANIME, sort: [SEARCH_MATCH]) {
+                  id
+                  title {
+                    english
+                    userPreferred
+                    romaji
+                    native
+                  }
+                  format
+                  status
+                  season
+                  seasonYear
+                  episodes
+                  weightedScore
+                }
+              }
+            }
+        )graphql");
+
+        const QJsonObject datos{
+            {QStringLiteral("query"), consultaGraphQl},
+            {QStringLiteral("variables"), QJsonObject{
+                {QStringLiteral("search"), texto},
+                {QStringLiteral("page"), 1},
+                {QStringLiteral("perPage"), ResultadosPorPaginaAniList}
+            }}
+        };
+        QNetworkRequest peticion(QUrl(QStringLiteral("https://graphql.anilist.co")));
+        peticion.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+        peticion.setRawHeader("Accept", "application/json");
+
+        solicitud_ = red_.post(
+            peticion, QJsonDocument(datos).toJson(QJsonDocument::Compact));
+        connect(solicitud_, &QNetworkReply::finished, this, [this, texto]()
+        {
+            QNetworkReply* respuesta = solicitud_;
+            solicitud_ = nullptr;
+            if (!respuesta)
+                return;
+
+            const int codigoHttp = respuesta->attribute(
+                QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            const auto errorRed = respuesta->error();
+            const QString detalleRed = respuesta->errorString();
+            const int segundosReintento = respuesta->rawHeader("Retry-After").toInt();
+            const QByteArray contenido = respuesta->readAll();
+            respuesta->deleteLater();
+
+            if (errorRed != QNetworkReply::NoError)
+            {
+                const QString mensaje = codigoHttp == 429
+                    ? QStringLiteral("AniList ha limitado las búsquedas. Vuelve a intentarlo en %1 s.")
+                        .arg(segundosReintento > 0 ? segundosReintento : 60)
+                    : QStringLiteral("No se pudo buscar en AniList: %1").arg(detalleRed);
+                emit BusquedaTerminada(false, texto, {}, mensaje);
+                return;
+            }
+
+            QVector<ResultadoBusquedaAniList> resultados;
+            QString error;
+            if (!AnalizarBusqueda(contenido, resultados, &error))
+            {
+                emit BusquedaTerminada(false, texto, {}, error);
+                return;
+            }
+            emit BusquedaTerminada(true, texto, resultados, {});
+        });
+    }
+
+    bool ClienteAniList::AnalizarBusqueda(
+        const QByteArray& respuesta, QVector<ResultadoBusquedaAniList>& resultados, QString* error)
+    {
+        resultados.clear();
+        if (error)
+            error->clear();
+
+        QJsonObject datos;
+        if (!AnalizarRespuestaGraphQL(respuesta, datos, error))
+            return false;
+
+        const QJsonValue valorPagina = datos.value(QStringLiteral("Page"));
+        const QJsonValue valorMedia = valorPagina.toObject().value(QStringLiteral("media"));
+        if (!valorPagina.isObject() || !valorMedia.isArray())
+        {
+            if (error)
+                *error = QStringLiteral("AniList no devolvió una página de resultados válida.");
+            return false;
+        }
+
+        QHash<int, bool> identificadores;
+        const QJsonArray medios = valorMedia.toArray();
+        resultados.reserve(medios.size());
+        for (const QJsonValue& valor : medios)
+        {
+            if (!valor.isObject())
+            {
+                resultados.clear();
+                if (error)
+                    *error = QStringLiteral("AniList devolvió un resultado de búsqueda incompleto.");
+                return false;
+            }
+
+            const QJsonObject medio = valor.toObject();
+            int identificador = 0;
+            int episodios = 0;
+            int anio = 0;
+            if (!LeerEnteroJson(medio.value(QStringLiteral("id")), identificador) ||
+                identificador <= 0 ||
+                !LeerEnteroJson(medio.value(QStringLiteral("episodes")), episodios, true) ||
+                episodios < 0 ||
+                !LeerEnteroJson(medio.value(QStringLiteral("seasonYear")), anio, true) ||
+                anio < 0 ||
+                identificadores.contains(identificador))
+            {
+                resultados.clear();
+                if (error)
+                    *error = QStringLiteral("AniList devolvió identificadores o metadatos no válidos.");
+                return false;
+            }
+
+            const QJsonObject tituloObjeto = medio.value(QStringLiteral("title")).toObject();
+            QString titulo = tituloObjeto.value(QStringLiteral("english")).toString().trimmed();
+            if (titulo.isEmpty())
+                titulo = tituloObjeto.value(QStringLiteral("userPreferred")).toString().trimmed();
+            if (titulo.isEmpty())
+                titulo = tituloObjeto.value(QStringLiteral("romaji")).toString().trimmed();
+            if (titulo.isEmpty())
+                titulo = tituloObjeto.value(QStringLiteral("native")).toString().trimmed();
+            if (titulo.isEmpty())
+            {
+                resultados.clear();
+                if (error)
+                    *error = QStringLiteral("AniList devolvió un anime sin título utilizable.");
+                return false;
+            }
+
+            int puntuacionMedia = -1;
+            QJsonValue valorPuntuacion = medio.value(QStringLiteral("weightedScore"));
+            if (valorPuntuacion.isUndefined())
+                valorPuntuacion = medio.value(QStringLiteral("averageScore"));
+            if (!valorPuntuacion.isNull() && !valorPuntuacion.isUndefined() &&
+                (!LeerEnteroJson(valorPuntuacion, puntuacionMedia) ||
+                    puntuacionMedia < 0 || puntuacionMedia > 100))
+            {
+                resultados.clear();
+                if (error)
+                    *error = QStringLiteral("AniList devolvió una puntuación media no válida.");
+                return false;
+            }
+
+            ResultadoBusquedaAniList resultado;
+            resultado.identificador = identificador;
+            resultado.titulo = std::move(titulo);
+            resultado.formato = medio.value(QStringLiteral("format")).toString();
+            resultado.temporada = medio.value(QStringLiteral("season")).toString();
+            resultado.estado = medio.value(QStringLiteral("status")).toString();
+            resultado.anio = anio;
+            resultado.episodios = episodios;
+            resultado.puntuacionMedia = puntuacionMedia;
+            resultados.append(std::move(resultado));
+            identificadores.insert(identificador, true);
+        }
+
+        return true;
     }
 
     void ClienteAniList::DescargarLista()

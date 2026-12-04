@@ -30,6 +30,19 @@ int main(int argc, char* argv[])
     Anime::ClienteAniList cliente(configuracion);
     bool correcto = true;
 
+    bool recibioBusquedaVacia = false;
+    bool resultadoBusquedaVacia = true;
+    QObject::connect(&cliente, &Anime::ClienteAniList::BusquedaTerminada,
+        [&recibioBusquedaVacia, &resultadoBusquedaVacia](
+            const bool correcta, const QString&, const QVector<Anime::ResultadoBusquedaAniList>&, const QString&)
+        {
+            recibioBusquedaVacia = true;
+            resultadoBusquedaVacia = correcta;
+        });
+    cliente.BuscarAnime(QStringLiteral("   "));
+    correcto &= Comprobar(recibioBusquedaVacia && !resultadoBusquedaVacia,
+        "Rechazar una búsqueda vacía sin iniciar una petición de red");
+
     const QUrl url = Anime::ClienteAniList::UrlAutorizacion(QStringLiteral("16123"));
     const QUrlQuery consulta(url);
     correcto &= Comprobar(url.isValid() && url.host() == QStringLiteral("anilist.co") &&
@@ -95,6 +108,104 @@ int main(int argc, char* argv[])
     correcto &= Comprobar(!Anime::ClienteAniList::PrepararDatosEntrada(
         entradaEscritura, variablesEntrada, &error) && !error.isEmpty(),
         "Impedir la escritura si la entrada aún no tiene un anime vinculado en AniList");
+
+    const QByteArray respuestaBusqueda = R"json({
+        "data": {
+            "Page": {
+                "media": [
+                    {
+                        "id": 21,
+                        "title": {
+                            "english": "Frieren: Beyond Journey's End",
+                            "userPreferred": "Sousou no Frieren",
+                            "romaji": "Sousou no Frieren",
+                            "native": "葬送のフリーレン"
+                        },
+                        "format": "TV",
+                        "status": "FINISHED",
+                        "season": "FALL",
+                        "seasonYear": 2023,
+                        "episodes": 28,
+                        "weightedScore": 90
+                    },
+                    {
+                        "id": 22,
+                        "title": {
+                            "english": "",
+                            "userPreferred": "",
+                            "romaji": "K-On!",
+                            "native": "けいおん!"
+                        },
+                        "format": "TV",
+                        "status": "FINISHED",
+                        "season": "SPRING",
+                        "seasonYear": 2009,
+                        "episodes": 13,
+                        "weightedScore": null
+                    }
+                ]
+            }
+        }
+    })json";
+    QVector<Anime::ResultadoBusquedaAniList> resultadosBusqueda;
+    correcto &= Comprobar(Anime::ClienteAniList::AnalizarBusqueda(
+        respuestaBusqueda, resultadosBusqueda, &error) &&
+        resultadosBusqueda.size() == 2,
+        "Leer resultados de catálogo de AniList");
+    if (resultadosBusqueda.size() == 2)
+    {
+        correcto &= Comprobar(
+            resultadosBusqueda[0].identificador == 21 &&
+            resultadosBusqueda[0].titulo == QStringLiteral("Frieren: Beyond Journey's End") &&
+            resultadosBusqueda[0].formato == QStringLiteral("TV") &&
+            resultadosBusqueda[0].temporada == QStringLiteral("FALL") &&
+            resultadosBusqueda[0].anio == 2023 &&
+            resultadosBusqueda[0].episodios == 28 &&
+            resultadosBusqueda[0].puntuacionMedia == 90,
+            "Conservar identidad, título, formato, temporada, episodios y puntuación del catálogo");
+        correcto &= Comprobar(
+            resultadosBusqueda[1].titulo == QStringLiteral("K-On!") &&
+            resultadosBusqueda[1].puntuacionMedia == -1,
+            "Usar el título romaji alternativo y representar puntuaciones ausentes");
+    }
+
+    const QByteArray busquedaSinResultados = R"json({
+        "data": {"Page": {"media": []}}
+    })json";
+    correcto &= Comprobar(Anime::ClienteAniList::AnalizarBusqueda(
+        busquedaSinResultados, resultadosBusqueda, &error) &&
+        resultadosBusqueda.isEmpty(),
+        "Aceptar una búsqueda sin coincidencias");
+
+    const QByteArray errorBusqueda = R"json({
+        "data": null,
+        "errors": [{"message": "Search unavailable"}]
+    })json";
+    correcto &= Comprobar(!Anime::ClienteAniList::AnalizarBusqueda(
+        errorBusqueda, resultadosBusqueda, &error) &&
+        resultadosBusqueda.isEmpty() && !error.isEmpty(),
+        "Rechazar errores GraphQL de catálogo sin conservar resultados parciales");
+
+    const QByteArray resultadoDuplicado = R"json({
+        "data": {"Page": {"media": [
+            {"id": 1, "title": {"romaji": "Anime"}},
+            {"id": 1, "title": {"romaji": "Anime duplicado"}}
+        ]}}
+    })json";
+    correcto &= Comprobar(!Anime::ClienteAniList::AnalizarBusqueda(
+        resultadoDuplicado, resultadosBusqueda, &error) &&
+        resultadosBusqueda.isEmpty() && !error.isEmpty(),
+        "Rechazar resultados de catálogo con IDs duplicados");
+
+    const QByteArray puntuacionInvalida = R"json({
+        "data": {"Page": {"media": [
+            {"id": 1, "title": {"romaji": "Anime"}, "weightedScore": 150}
+        ]}}
+    })json";
+    correcto &= Comprobar(!Anime::ClienteAniList::AnalizarBusqueda(
+        puntuacionInvalida, resultadosBusqueda, &error) &&
+        resultadosBusqueda.isEmpty() && !error.isEmpty(),
+        "Rechazar puntuaciones de catálogo fuera de 0-100");
 
     const QByteArray entradaGuardada = R"json({
         "data": {"SaveMediaListEntry": {"id": 505}}
