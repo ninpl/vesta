@@ -1176,24 +1176,27 @@ namespace Multimedia
 
         resultado.archivosAnalizados = resultado.archivos.size();
 
-        bool hayVideoReconocible = false;
+        bool hayVideo = false;
         for (const ArchivoAbiertoAnalizado& archivo : resultado.archivos)
         {
-            if (archivo.tipo == TipoArchivoMultimedia::Video && archivo.nombre.EsValido())
+            if (archivo.tipo == TipoArchivoMultimedia::Video)
             {
-                hayVideoReconocible = true;
+                hayVideo = true;
                 break;
             }
         }
 
-        const TipoArchivoMultimedia tipoPrincipal = hayVideoReconocible
+        const TipoArchivoMultimedia tipoPrincipal = hayVideo
             ? TipoArchivoMultimedia::Video
             : TipoArchivoMultimedia::Audio;
 
         for (ArchivoAbiertoAnalizado& archivo : resultado.archivos)
         {
-            archivo.seleccionado =
-                archivo.tipo == tipoPrincipal && archivo.nombre.EsValido();
+            if (archivo.tipo != tipoPrincipal || !archivo.nombre.EsValido())
+                continue;
+
+            archivo.seleccionado = true;
+            break;
         }
 
         resultado.correcto = true;

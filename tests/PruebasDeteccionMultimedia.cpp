@@ -286,9 +286,14 @@ int main()
         videos == 2 && audios == 1 && subtitulos == 1 && auxiliares == 1,
         "Clasificar video, audio, subtitulos y archivos auxiliares"
     );
+    bool primerVideoSeleccionado = false;
+    for (const auto& archivo : analisisArchivos.archivos)
+        if (archivo.seleccionado)
+            primerVideoSeleccionado = archivo.ruta.contains(QStringLiteral("Frieren - 28"));
+
     correcto &= Comprobar(
-        seleccionados == 2 && tituloReconocido,
-        "Seleccionar videos y extraer su titulo reconocible"
+        seleccionados == 1 && tituloReconocido && primerVideoSeleccionado,
+        "Seleccionar un unico video principal y extraer su titulo reconocible"
     );
 
     Multimedia::ResultadoArchivosAbiertos soloAudio;
@@ -301,13 +306,40 @@ int main()
     };
     const auto analisisAudio = DeteccionMultimedia::AnalizarArchivosAbiertos(soloAudio);
     qsizetype audiosSeleccionados = 0;
+    QString rutaAudioPrincipal;
     for (const auto& archivo : analisisAudio.archivos)
-        if (archivo.seleccionado && archivo.tipo == Multimedia::TipoArchivoMultimedia::Audio)
-            ++audiosSeleccionados;
+    {
+        if (!archivo.seleccionado || archivo.tipo != Multimedia::TipoArchivoMultimedia::Audio)
+            continue;
+
+        ++audiosSeleccionados;
+        rutaAudioPrincipal = archivo.ruta;
+    }
 
     correcto &= Comprobar(
-        analisisAudio.correcto && audiosSeleccionados == 2,
-        "Seleccionar audio cuando no hay archivos de video"
+        analisisAudio.correcto && audiosSeleccionados == 1 &&
+        rutaAudioPrincipal.endsWith(QStringLiteral("Artista - Tema 01.flac")),
+        "Seleccionar un unico audio principal cuando no hay videos"
+    );
+
+    Multimedia::ResultadoArchivosAbiertos videoSinTitulo;
+    videoSinTitulo.soportado = true;
+    videoSinTitulo.correcto = true;
+    videoSinTitulo.rutas = {
+        QStringLiteral("C:/Anime/1080p.mkv"),
+        QStringLiteral("C:/Musica/Artista - Tema.flac")
+    };
+    const auto analisisVideoSinTitulo = DeteccionMultimedia::AnalizarArchivosAbiertos(
+        videoSinTitulo
+    );
+    bool seleccionAudioSecundario = false;
+    for (const auto& archivo : analisisVideoSinTitulo.archivos)
+        seleccionAudioSecundario |= archivo.seleccionado &&
+            archivo.tipo == Multimedia::TipoArchivoMultimedia::Audio;
+
+    correcto &= Comprobar(
+        analisisVideoSinTitulo.correcto && !seleccionAudioSecundario,
+        "No seleccionar audio secundario cuando hay un video sin titulo reconocible"
     );
 
     Multimedia::ResultadoArchivosAbiertos sinContenido;
