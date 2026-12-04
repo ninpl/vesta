@@ -88,12 +88,12 @@ Ejemplo de separador:
 
 ### Uso del formateador
 
-La versión de referencia es **clang-format 22.1.2**, la misma que utiliza la comprobación de CI.
+La versión de referencia es **clang-format 23.1.5**, la misma que utiliza la comprobación de CI.
 
 - Formatear archivos completos nuevos o que se estén adaptando expresamente:
 
 ```bash
-clang-format-22 -i archivo.cpp archivo.h
+clang-format -i archivo.cpp archivo.h
 ```
 
 - Formatear únicamente las líneas modificadas respecto a `main`:
