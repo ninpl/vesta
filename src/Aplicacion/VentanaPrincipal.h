@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QMainWindow>
+#include <QString>
 
 #include "Multimedia/MonitorMultimedia.h"
 
@@ -9,8 +10,12 @@ namespace Base
     class Configuracion;
 }
 
-class QLabel;
+class QButtonGroup;
 class QCloseEvent;
+class QLabel;
+class QPushButton;
+class QStackedWidget;
+class QWidget;
 
 namespace Aplicacion
 {
@@ -23,11 +28,33 @@ namespace Aplicacion
         void closeEvent(QCloseEvent* evento) override;
 
     private:
+        [[nodiscard]] QPushButton* CrearBotonNavegacion(
+            const QString& texto,
+            const QString& nombre,
+            int indice
+        );
+        [[nodiscard]] QWidget* CrearPaginaInicio();
+        [[nodiscard]] QWidget* CrearPaginaBiblioteca();
+        [[nodiscard]] QWidget* CrearPaginaActividad();
+        void CambiarPagina(int indice);
+        void ActualizarInstancia(
+            const QString& aplicacion,
+            const QString& contenido,
+            const QString& errorContenido
+        );
+        void ActualizarSinInstancias();
+        void ActualizarError(const QString& error);
+
         Base::Configuracion& configuracion_;
         Multimedia::MonitorMultimedia monitor_;
+        QButtonGroup* grupoNavegacion_{};
+        QStackedWidget* paginas_{};
+        QLabel* etiquetaResumenActividad_{};
+        QLabel* etiquetaEstadoResumen_{};
         QLabel* etiquetaAplicacion_{};
         QLabel* etiquetaContenido_{};
         QLabel* etiquetaEstado_{};
         QLabel* etiquetaError_{};
+        int paginaActual_{};
     };
 }

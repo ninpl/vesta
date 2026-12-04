@@ -296,4 +296,55 @@ if(BUILD_TESTING)
     endif()
 
     add_test(NAME PruebasMonitorMultimedia COMMAND PruebasMonitorMultimedia)
+
+    add_executable(PruebasVentanaPrincipal
+        tests/PruebasVentanaPrincipal.cpp
+        src/Aplicacion/VentanaPrincipal.cpp
+        src/Aplicacion/VentanaPrincipal.h
+        src/Base/Configuracion.cpp
+        src/Base/Configuracion.h
+        src/Multimedia/MonitorMultimedia.cpp
+        src/Multimedia/MonitorMultimedia.h
+        src/Multimedia/DeteccionMultimedia.cpp
+        src/Multimedia/DeteccionMultimedia.h
+        src/Texto/AnalizadorNombres.cpp
+        src/Texto/AnalizadorNombres.h
+        res/Recursos.qrc
+    )
+
+    target_include_directories(PruebasVentanaPrincipal PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasVentanaPrincipal PRIVATE
+        Qt6::Concurrent
+        Qt6::Core
+        Qt6::Widgets
+    )
+
+    if(WIN32)
+        target_link_libraries(PruebasVentanaPrincipal PRIVATE user32 uiautomationcore ole32 oleaut32)
+    endif()
+
+    target_compile_features(PruebasVentanaPrincipal PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasVentanaPrincipal PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasVentanaPrincipal PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasVentanaPrincipal COMMAND PruebasVentanaPrincipal)
+    set_tests_properties(PruebasVentanaPrincipal PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
 endif()
