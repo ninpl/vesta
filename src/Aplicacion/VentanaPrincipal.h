@@ -54,9 +54,10 @@ namespace Aplicacion
         void LimpiarHistorial();
         void AgregarAnimeLista();
         void BuscarAnimeAniList();
-        void CompletarBusquedaAniList(
-            bool correcta, const QString& consulta,
-            const QVector<Anime::ResultadoBusquedaAniList>& resultados, const QString& error);
+        void CompletarBusquedaAniList(bool correcta,
+                                      const QString& consulta,
+                                      const QVector<Anime::ResultadoBusquedaAniList>& resultados,
+                                      const QString& error);
         void AgregarResultadoBusqueda();
         void ActualizarAccionesBusqueda();
         void EditarAnimeLista();

@@ -84,9 +84,7 @@ namespace
         else if (temporada == QStringLiteral("FALL")) nombre = QStringLiteral("Otoño");
         else nombre = temporada;
 
-        if (anio > 0)
-            return nombre.isEmpty() ? QString::number(anio)
-                : QStringLiteral("%1 %2").arg(nombre).arg(anio);
+        if (anio > 0) return nombre.isEmpty() ? QString::number(anio) : QStringLiteral("%1 %2").arg(nombre).arg(anio);
         return nombre.isEmpty() ? QStringLiteral("—") : nombre;
     }
 
@@ -101,16 +99,14 @@ namespace
     }
 
     bool YaEstaEnLista(const QVector<Anime::EntradaListaAnime>& entradas,
-        const int identificadorAniList, const QString& titulo)
+                       const int identificadorAniList,
+                       const QString& titulo)
     {
-        const QString claveTitulo = titulo.trimmed()
-            .normalized(QString::NormalizationForm_C).toCaseFolded();
+        const QString claveTitulo = titulo.trimmed().normalized(QString::NormalizationForm_C).toCaseFolded();
         for (const Anime::EntradaListaAnime& entrada : entradas)
         {
-            if (identificadorAniList > 0 && entrada.identificadorAniList == identificadorAniList)
-                return true;
-            if (entrada.titulo.trimmed().normalized(QString::NormalizationForm_C).toCaseFolded() ==
-                claveTitulo)
+            if (identificadorAniList > 0 && entrada.identificadorAniList == identificadorAniList) return true;
+            if (entrada.titulo.trimmed().normalized(QString::NormalizationForm_C).toCaseFolded() == claveTitulo)
                 return true;
         }
         return false;
@@ -649,8 +645,7 @@ namespace Aplicacion
             });
         connect(botonAtras_, &QPushButton::clicked, this, &VentanaPrincipal::IrAtras);
         connect(botonAdelante_, &QPushButton::clicked, this, &VentanaPrincipal::IrAdelante);
-        connect(busquedaGlobal_, &QLineEdit::returnPressed,
-            this, &VentanaPrincipal::BuscarAnimeAniList);
+        connect(busquedaGlobal_, &QLineEdit::returnPressed, this, &VentanaPrincipal::BuscarAnimeAniList);
         connect(ajustes, &QPushButton::clicked, this, [this]()
         {
             DialogoConfiguracion dialogo(configuracion_, this);
@@ -696,8 +691,10 @@ namespace Aplicacion
             this, &VentanaPrincipal::CompletarGuardadoAniList);
         connect(&clienteAniList_, &Anime::ClienteAniList::EntradaEliminada,
             this, &VentanaPrincipal::CompletarEliminacionAniList);
-        connect(&clienteAniList_, &Anime::ClienteAniList::BusquedaTerminada,
-            this, &VentanaPrincipal::CompletarBusquedaAniList);
+        connect(&clienteAniList_,
+                &Anime::ClienteAniList::BusquedaTerminada,
+                this,
+                &VentanaPrincipal::CompletarBusquedaAniList);
         connect(accionInicio, &QAction::triggered, this, [this]() { CambiarPagina(Inicio); });
         connect(accionBusqueda, &QAction::triggered, this, [this]()
         {
@@ -959,8 +956,8 @@ namespace Aplicacion
             {QStringLiteral("Ocultar contenido adulto"), QStringLiteral("Restablecer filtros")}, pagina));
         layout->addLayout(filtros);
         auto* accionesBusqueda = new QHBoxLayout;
-        _etiquetaEstadoBusqueda = new QLabel(
-            QStringLiteral("Escribe un título en la barra superior para iniciar una búsqueda."), pagina);
+        _etiquetaEstadoBusqueda =
+            new QLabel(QStringLiteral("Escribe un título en la barra superior para iniciar una búsqueda."), pagina);
         _etiquetaEstadoBusqueda->setObjectName(QStringLiteral("EstadoBusqueda"));
         accionesBusqueda->addWidget(_etiquetaEstadoBusqueda, 1);
         _botonAgregarResultadoBusqueda = new QPushButton(QStringLiteral("Añadir a mi lista"), pagina);
@@ -970,15 +967,24 @@ namespace Aplicacion
         layout->addLayout(accionesBusqueda);
 
         _tablaResultadosBusqueda = CrearTabla(QStringLiteral("ResultadosBusqueda"),
-            {QStringLiteral("Título"), QStringLiteral("Tipo"), QStringLiteral("Temporada"),
-             QStringLiteral("Episodios"), QStringLiteral("Puntuación"), QStringLiteral("Estado")}, pagina);
+                                              {QStringLiteral("Título"),
+                                               QStringLiteral("Tipo"),
+                                               QStringLiteral("Temporada"),
+                                               QStringLiteral("Episodios"),
+                                               QStringLiteral("Puntuación"),
+                                               QStringLiteral("Estado")},
+                                              pagina);
         layout->addWidget(_tablaResultadosBusqueda, 1);
-        connect(_botonAgregarResultadoBusqueda, &QPushButton::clicked,
-            this, &VentanaPrincipal::AgregarResultadoBusqueda);
-        connect(_tablaResultadosBusqueda, &QTableWidget::currentCellChanged, this,
-            [this]() { ActualizarAccionesBusqueda(); });
-        connect(_tablaResultadosBusqueda, &QTableWidget::cellDoubleClicked, this,
-            [this](int, int) { AgregarResultadoBusqueda(); });
+        connect(
+            _botonAgregarResultadoBusqueda, &QPushButton::clicked, this, &VentanaPrincipal::AgregarResultadoBusqueda);
+        connect(_tablaResultadosBusqueda,
+                &QTableWidget::currentCellChanged,
+                this,
+                [this]() { ActualizarAccionesBusqueda(); });
+        connect(_tablaResultadosBusqueda,
+                &QTableWidget::cellDoubleClicked,
+                this,
+                [this](int, int) { AgregarResultadoBusqueda(); });
         return pagina;
     }
 
@@ -1284,8 +1290,7 @@ namespace Aplicacion
         const int identificadorEntradaAniList, const QString& error)
     {
         const OperacionListaAniList operacion = _operacionListaAniList;
-        if ((operacion != OperacionListaAniList::Guardar &&
-            operacion != OperacionListaAniList::Alta) ||
+        if ((operacion != OperacionListaAniList::Guardar && operacion != OperacionListaAniList::Alta) ||
             _entradaPendienteAniList.identificador != identificadorLocal)
             return;
 
@@ -1298,8 +1303,8 @@ namespace Aplicacion
         if (!correcta)
         {
             statusBar()->showMessage(operacion == OperacionListaAniList::Alta
-                ? QStringLiteral("No se pudo añadir el anime a AniList.")
-                : QStringLiteral("No se pudieron guardar los cambios en AniList."));
+                                         ? QStringLiteral("No se pudo añadir el anime a AniList.")
+                                         : QStringLiteral("No se pudieron guardar los cambios en AniList."));
             QMessageBox::warning(this, QStringLiteral("AniList"), error);
             return;
         }
@@ -1307,11 +1312,13 @@ namespace Aplicacion
         entrada.identificadorEntradaAniList = identificadorEntradaAniList;
         QString errorLocal;
         const bool guardada = operacion == OperacionListaAniList::Alta
-            ? listaAnime_.Agregar(std::move(entrada), &errorLocal)
-            : listaAnime_.Actualizar(std::move(entrada), &errorLocal);
+                                  ? listaAnime_.Agregar(std::move(entrada), &errorLocal)
+                                  : listaAnime_.Actualizar(std::move(entrada), &errorLocal);
         if (!guardada)
         {
-            QMessageBox::warning(this, QStringLiteral("AniList"),
+            QMessageBox::warning(
+                this,
+                QStringLiteral("AniList"),
                 QStringLiteral("AniList guardó la entrada, pero Vesta no pudo actualizar la lista local: %1")
                     .arg(errorLocal));
             return;
@@ -1320,8 +1327,9 @@ namespace Aplicacion
         ActualizarTablaListaAnime();
         ActualizarAccionesBusqueda();
         statusBar()->showMessage(operacion == OperacionListaAniList::Alta
-            ? QStringLiteral("Anime añadido a Vesta y AniList.")
-            : QStringLiteral("Cambios guardados en Vesta y AniList."), 5000);
+                                     ? QStringLiteral("Anime añadido a Vesta y AniList.")
+                                     : QStringLiteral("Cambios guardados en Vesta y AniList."),
+                                 5000);
     }
 
     void VentanaPrincipal::CompletarEliminacionAniList(
@@ -1358,8 +1366,7 @@ namespace Aplicacion
 
     void VentanaPrincipal::BuscarAnimeAniList()
     {
-        if (!busquedaGlobal_ || _buscandoAniList)
-            return;
+        if (!busquedaGlobal_ || _buscandoAniList) return;
 
         const QString consulta = busquedaGlobal_->text().trimmed();
         CambiarPagina(Busqueda);
@@ -1377,16 +1384,15 @@ namespace Aplicacion
         clienteAniList_.BuscarAnime(consulta);
     }
 
-    void VentanaPrincipal::CompletarBusquedaAniList(
-        const bool correcta, const QString& consulta,
-        const QVector<Anime::ResultadoBusquedaAniList>& resultados, const QString& error)
+    void VentanaPrincipal::CompletarBusquedaAniList(const bool correcta,
+                                                    const QString& consulta,
+                                                    const QVector<Anime::ResultadoBusquedaAniList>& resultados,
+                                                    const QString& error)
     {
         _buscandoAniList = false;
-        if (busquedaGlobal_)
-            busquedaGlobal_->setEnabled(true);
+        if (busquedaGlobal_) busquedaGlobal_->setEnabled(true);
 
-        if (!_tablaResultadosBusqueda || !_etiquetaEstadoBusqueda)
-            return;
+        if (!_tablaResultadosBusqueda || !_etiquetaEstadoBusqueda) return;
 
         _tablaResultadosBusqueda->setUpdatesEnabled(false);
         _tablaResultadosBusqueda->setRowCount(0);
@@ -1412,18 +1418,18 @@ namespace Aplicacion
             formato->setTextAlignment(Qt::AlignCenter);
             _tablaResultadosBusqueda->setItem(fila, 1, formato);
 
-            auto* temporada = new QTableWidgetItem(
-                NombreTemporadaAniList(resultado.temporada, resultado.anio));
+            auto* temporada = new QTableWidgetItem(NombreTemporadaAniList(resultado.temporada, resultado.anio));
             temporada->setTextAlignment(Qt::AlignCenter);
             _tablaResultadosBusqueda->setItem(fila, 2, temporada);
 
-            auto* episodios = new QTableWidgetItem(resultado.episodios > 0
-                ? QString::number(resultado.episodios) : QStringLiteral("—"));
+            auto* episodios = new QTableWidgetItem(resultado.episodios > 0 ? QString::number(resultado.episodios)
+                                                                           : QStringLiteral("—"));
             episodios->setTextAlignment(Qt::AlignCenter);
             _tablaResultadosBusqueda->setItem(fila, 3, episodios);
 
             auto* puntuacion = new QTableWidgetItem(resultado.puntuacionMedia >= 0
-                ? QStringLiteral("%1/100").arg(resultado.puntuacionMedia) : QStringLiteral("—"));
+                                                        ? QStringLiteral("%1/100").arg(resultado.puntuacionMedia)
+                                                        : QStringLiteral("—"));
             puntuacion->setTextAlignment(Qt::AlignCenter);
             _tablaResultadosBusqueda->setItem(fila, 4, puntuacion);
 
@@ -1433,9 +1439,9 @@ namespace Aplicacion
         }
         _tablaResultadosBusqueda->setUpdatesEnabled(true);
 
-        _etiquetaEstadoBusqueda->setText(resultados.isEmpty()
-            ? QStringLiteral("No se encontraron animes para «%1».").arg(consulta)
-            : QStringLiteral("%1 resultados para «%2».").arg(resultados.size()).arg(consulta));
+        _etiquetaEstadoBusqueda->setText(
+            resultados.isEmpty() ? QStringLiteral("No se encontraron animes para «%1».").arg(consulta)
+                                 : QStringLiteral("%1 resultados para «%2».").arg(resultados.size()).arg(consulta));
         ActualizarAccionesBusqueda();
     }
 
@@ -1445,15 +1451,12 @@ namespace Aplicacion
             _tablaResultadosBusqueda->currentRow() < 0)
             return;
 
-        const QTableWidgetItem* titulo = _tablaResultadosBusqueda->item(
-            _tablaResultadosBusqueda->currentRow(), 0);
-        if (!titulo)
-            return;
+        const QTableWidgetItem* titulo = _tablaResultadosBusqueda->item(_tablaResultadosBusqueda->currentRow(), 0);
+        if (!titulo) return;
 
         bool identificadorValido = false;
         const int identificadorAniList = titulo->data(Qt::UserRole).toInt(&identificadorValido);
-        if (!identificadorValido || identificadorAniList <= 0)
-            return;
+        if (!identificadorValido || identificadorAniList <= 0) return;
 
         Anime::EntradaListaAnime entrada;
         entrada.titulo = titulo->text();
@@ -1465,13 +1468,12 @@ namespace Aplicacion
             return;
         }
 
-        if (!EditarEntradaListaAnime(this, entrada, true))
-            return;
+        if (!EditarEntradaListaAnime(this, entrada, true)) return;
 
         if (YaEstaEnLista(listaAnime_.Entradas(), identificadorAniList, entrada.titulo))
         {
-            QMessageBox::information(this, QStringLiteral("Añadir anime"),
-                QStringLiteral("Ese anime ya forma parte de tu lista."));
+            QMessageBox::information(
+                this, QStringLiteral("Añadir anime"), QStringLiteral("Ese anime ya forma parte de tu lista."));
             ActualizarAccionesBusqueda();
             return;
         }
@@ -1503,21 +1505,19 @@ namespace Aplicacion
 
     void VentanaPrincipal::ActualizarAccionesBusqueda()
     {
-        if (!_botonAgregarResultadoBusqueda)
-            return;
+        if (!_botonAgregarResultadoBusqueda) return;
 
         const int fila = _tablaResultadosBusqueda ? _tablaResultadosBusqueda->currentRow() : -1;
         const QTableWidgetItem* titulo = fila >= 0 ? _tablaResultadosBusqueda->item(fila, 0) : nullptr;
         bool idValido = false;
-        const int identificadorAniList = titulo
-            ? titulo->data(Qt::UserRole).toInt(&idValido) : 0;
-        const bool duplicado = titulo && idValido &&
-            YaEstaEnLista(listaAnime_.Entradas(), identificadorAniList, titulo->text());
-        const bool disponible = titulo && idValido && identificadorAniList > 0 &&
-            !_buscandoAniList && !sincronizandoAniList_ && !duplicado;
+        const int identificadorAniList = titulo ? titulo->data(Qt::UserRole).toInt(&idValido) : 0;
+        const bool duplicado =
+            titulo && idValido && YaEstaEnLista(listaAnime_.Entradas(), identificadorAniList, titulo->text());
+        const bool disponible =
+            titulo && idValido && identificadorAniList > 0 && !_buscandoAniList && !sincronizandoAniList_ && !duplicado;
         _botonAgregarResultadoBusqueda->setEnabled(disponible);
-        _botonAgregarResultadoBusqueda->setText(duplicado
-            ? QStringLiteral("Ya está en tu lista") : QStringLiteral("Añadir a mi lista"));
+        _botonAgregarResultadoBusqueda->setText(duplicado ? QStringLiteral("Ya está en tu lista")
+                                                          : QStringLiteral("Añadir a mi lista"));
     }
 
     void VentanaPrincipal::AgregarAnimeLista()
