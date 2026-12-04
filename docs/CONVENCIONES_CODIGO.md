@@ -2,7 +2,7 @@
 
 Estas convenciones definen el estilo de código del proyecto. Se aplican obligatoriamente a los archivos nuevos y a las partes que se modifiquen. Los nombres exigidos por C++, Qt, bibliotecas externas, protocolos y formatos de datos se conservan exactamente.
 
-## Identidad y referencia de los archivos
+## Identidad de los archivos
 
 - Los archivos de código `.h` y `.cpp` nuevos comienzan con una cabecera identificativa.
 - Utilizar el nombre del archivo sin extensión, la fecha de creación, el autor y el proyecto.
@@ -174,4 +174,4 @@ Utilizar documentación XML con comentarios `///`, siguiendo el formato preferid
 - Conservar los avisos y la procedencia de código heredado o de terceros.
 - Cada archivo nuevo se incorpora a CMake y se comprueba en todos los objetivos que lo utilizan.
 - Se compila el objetivo afectado antes de dar por terminada una sección.
-- No se declara una prueba o compilación como realizada si no se ha ejecutado realmente.
+- No se declara una prueba o compilación como realizada si no se ha ejecutado.
