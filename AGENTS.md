@@ -54,12 +54,16 @@ Componentes Qt previstos: Concurrent, Core, Gui, Network, Sql, Svg y Widgets. Li
 ## Idioma y nomenclatura
 
 - El código nuevo se escribe en español: identificadores propios, comentarios y documentación.
-- Tipos y clases en PascalCase.
-- Métodos y funciones en PascalCase.
-- Variables y parámetros en camelCase.
-- Miembros privados con guion bajo final.
+- Tipos y clases: `PascalCase`.
+- Métodos y funciones: `PascalCase`.
+- Variables locales y parámetros: `camelCase`.
+- Miembros privados y protegidos: prefijo `_` seguido de `camelCase`, por ejemplo, `_segundos`.
+- Variables públicas: `camelCase`; evitar estado público mutable salvo necesidad justificada.
+- Constantes: `MAYUSCULAS_CON_GUION_BAJO`.
+- Valores de enums: `PascalCase`.
 - Conservar exactamente los identificadores exigidos por APIs, protocolos, formatos de datos y bibliotecas externas.
-- Seguir `docs/CONVENCIONES_CODIGO.md`.
+- Seguir `docs/CONVENCIONES_CODIGO.md` como fuente única del estilo de código.
+- Aplicar `.clang-format` al formatear C++. No reformatear archivos completos ni modificar código ajeno al cambio únicamente para imponer el estilo nuevo.
 
 ## Criterios de implementación
 

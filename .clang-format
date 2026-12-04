@@ -1,0 +1,50 @@
+BasedOnStyle: LLVM
+Standard: c++23
+
+# Disposición general
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 120
+NamespaceIndentation: All
+AccessModifierOffset: -4
+IndentAccessModifiers: false
+
+# Llaves Allman y bloques compactos
+BreakBeforeBraces: Allman
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+AllowShortLoopsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortLambdasOnASingleLine: Inline
+AllowShortEnumsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: true
+IndentCaseLabels: false
+
+# Declaraciones y expresiones
+PointerAlignment: Left
+ReferenceAlignment: Left
+DerivePointerAlignment: false
+AlignAfterOpenBracket: Align
+BinPackArguments: false
+BinPackParameters: false
+BreakConstructorInitializers: BeforeComma
+BreakInheritanceList: BeforeComma
+SpaceBeforeParens: ControlStatements
+Cpp11BracedListStyle: true
+
+# Inclusiones: biblioteca estándar, Qt y código propio
+IncludeBlocks: Preserve
+SortIncludes: CaseSensitive
+IncludeCategories:
+  - Regex: '^<Q[^>]*>$'
+    Priority: 2
+  - Regex: '^<[^>]+>$'
+    Priority: 1
+  - Regex: '^".*"$'
+    Priority: 3
+
+# Conservación de documentación y comentarios
+ReflowComments: false
+FixNamespaceComments: true
+SortUsingDeclarations: Lexicographic

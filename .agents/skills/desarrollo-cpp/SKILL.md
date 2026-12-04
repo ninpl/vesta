@@ -24,16 +24,23 @@ description: Convenciones para desarrollar Vesta en español, archivo por archiv
 - No alterar la semántica de funciones existentes sin documentar el motivo.
 - Los archivos heredados de terceros mantienen sus avisos y registro de procedencia.
 - Registrar en `docs/ORIGEN_TAIGA.md` cualquier archivo de terceros que se incorpore realmente; el código nuevo de Vesta no se etiqueta como código de Taiga.
+- Aplicar obligatoriamente `docs/CONVENCIONES_CODIGO.md` a todo código nuevo y a las partes modificadas.
+- Aplicar `.clang-format` al formato C++; no reformatear archivos completos ajenos al cambio.
+- Los miembros privados y protegidos utilizan prefijo `_` seguido de `camelCase`; no utilizar el sufijo `_`.
 
 ## Implementación
 
 - Utilizar C++23 y Qt 6 directamente.
 - Mantener las declaraciones en encabezados y las implementaciones en archivos fuente cuando corresponda.
 - Usar `#pragma once` en encabezados.
+- Aplicar llaves Allman y cuatro espacios de indentación.
+- Utilizar documentación XML `/// <summary>` y `/// <para>` en los elementos declarados, con descripciones reales y sin bloques vacíos.
+- Organizar los miembros mediante separadores de comentario; no utilizar `#pragma region` ni extensiones de regiones dependientes del compilador.
+- Priorizar instrucciones sencillas inline, retornos anticipados y bucles de una sola operación en una línea.
 - Evitar estado global mutable y propiedad de memoria ambigua.
 - Utilizar contenedores y algoritmos estándar antes de añadir utilidades propias a `Nstd`.
 - No introducir una abstracción del framework gráfico mientras Qt sea la única implementación.
-- Seguir `docs/CONVENCIONES_CODIGO.md`.
+- Seguir `docs/CONVENCIONES_CODIGO.md` como fuente única del estilo.
 
 ## Qt
 
