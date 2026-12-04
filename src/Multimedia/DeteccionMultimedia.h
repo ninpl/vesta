@@ -181,7 +181,8 @@ namespace Multimedia
         /// </summary>
         [[nodiscard]] static ResultadoSeleccionInstanciaMultimedia SeleccionarInstancia(
             const ResultadoDeteccionMultimedia& deteccion,
-            quintptr identificadorVentanaAnterior = 0);
+            quintptr identificadorVentanaAnterior = 0,
+            quint32 idProcesoAnterior = 0);
 
         /// <summary>
         /// Comprueba la pareja de ejecutable y clase de ventana de un perfil.
@@ -242,4 +243,45 @@ namespace Multimedia
     private:
         QVector<PerfilMultimedia> perfiles_;
     };
+
+    enum class CambioSeguimientoMultimedia : unsigned char
+    {
+        Ninguno,
+        Iniciado,
+        Sustituido,
+        Finalizado
+    };
+
+    struct ResultadoSeguimientoMultimedia
+    {
+        bool correcto{};
+        bool tieneInstancia{};
+        CambioSeguimientoMultimedia cambio{CambioSeguimientoMultimedia::Ninguno};
+        QString error;
+    };
+
+    class SeguimientoMultimedia final
+    {
+    public:
+        /// <summary>
+        /// Actualiza la instancia seguida y conserva el estado si falla la detección.
+        /// </summary>
+        [[nodiscard]] ResultadoSeguimientoMultimedia Actualizar(
+            const ResultadoDeteccionMultimedia& deteccion);
+
+        /// <summary>
+        /// Olvida la instancia seguida y reinicia el estado.
+        /// </summary>
+        void Reiniciar();
+
+        /// <summary>
+        /// Devuelve la última instancia seleccionada, o nullptr si no hay ninguna.
+        /// </summary>
+        [[nodiscard]] const InstanciaMultimedia* InstanciaActual() const noexcept;
+
+    private:
+        InstanciaMultimedia instancia_;
+        bool tieneInstancia_{};
+    };
+
 }

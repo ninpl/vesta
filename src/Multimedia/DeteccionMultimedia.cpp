@@ -868,7 +868,8 @@ namespace Multimedia
 
     ResultadoSeleccionInstanciaMultimedia DeteccionMultimedia::SeleccionarInstancia(
         const ResultadoDeteccionMultimedia& deteccion,
-        const quintptr identificadorVentanaAnterior)
+        const quintptr identificadorVentanaAnterior,
+        const quint32 idProcesoAnterior)
     {
         ResultadoSeleccionInstanciaMultimedia resultado;
         if (!deteccion.soportado || !deteccion.correcto)
@@ -887,7 +888,8 @@ namespace Multimedia
         {
             for (const InstanciaMultimedia& instancia : deteccion.instancias)
             {
-                if (instancia.identificadorVentana != identificadorVentanaAnterior)
+                if (instancia.identificadorVentana != identificadorVentanaAnterior ||
+                    (idProcesoAnterior != 0 && instancia.idProceso != idProcesoAnterior))
                     continue;
 
                 resultado.instancia = instancia;
@@ -900,6 +902,57 @@ namespace Multimedia
         resultado.instancia = deteccion.instancias.front();
         resultado.seleccionada = true;
         return resultado;
+    }
+
+    ResultadoSeguimientoMultimedia SeguimientoMultimedia::Actualizar(
+        const ResultadoDeteccionMultimedia& deteccion)
+    {
+        ResultadoSeguimientoMultimedia resultado;
+        const ResultadoSeleccionInstanciaMultimedia seleccion =
+            DeteccionMultimedia::SeleccionarInstancia(
+                deteccion,
+                tieneInstancia_ ? instancia_.identificadorVentana : 0,
+                tieneInstancia_ ? instancia_.idProceso : 0
+            );
+
+        if (!seleccion.correcto)
+        {
+            resultado.error = seleccion.error;
+            resultado.tieneInstancia = tieneInstancia_;
+            return resultado;
+        }
+
+        resultado.correcto = true;
+        if (!seleccion.seleccionada)
+        {
+            if (tieneInstancia_)
+            {
+                resultado.cambio = CambioSeguimientoMultimedia::Finalizado;
+                Reiniciar();
+            }
+            return resultado;
+        }
+
+        if (!tieneInstancia_)
+            resultado.cambio = CambioSeguimientoMultimedia::Iniciado;
+        else if (!seleccion.conservada)
+            resultado.cambio = CambioSeguimientoMultimedia::Sustituido;
+
+        instancia_ = seleccion.instancia;
+        tieneInstancia_ = true;
+        resultado.tieneInstancia = true;
+        return resultado;
+    }
+
+    void SeguimientoMultimedia::Reiniciar()
+    {
+        instancia_ = {};
+        tieneInstancia_ = false;
+    }
+
+    const InstanciaMultimedia* SeguimientoMultimedia::InstanciaActual() const noexcept
+    {
+        return tieneInstancia_ ? &instancia_ : nullptr;
     }
 
     ResultadoArchivosAbiertos DeteccionMultimedia::EnumerarArchivosAbiertos(

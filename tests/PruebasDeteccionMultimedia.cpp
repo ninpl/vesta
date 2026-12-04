@@ -46,9 +46,11 @@ int main()
     candidatos.correcto = true;
     Multimedia::InstanciaMultimedia primeraInstancia;
     primeraInstancia.nombre = QStringLiteral("VLC media player");
+    primeraInstancia.idProceso = 1001;
     primeraInstancia.identificadorVentana = 101;
     Multimedia::InstanciaMultimedia segundaInstancia;
     segundaInstancia.nombre = QStringLiteral("MPC-HC");
+    segundaInstancia.idProceso = 2002;
     segundaInstancia.identificadorVentana = 202;
     candidatos.instancias = {primeraInstancia, segundaInstancia};
 
@@ -60,12 +62,21 @@ int main()
         "Seleccionar la primera instancia detectada al iniciar el seguimiento"
     );
 
-    const auto seleccionConservada = DeteccionMultimedia::SeleccionarInstancia(candidatos, 202);
+    const auto seleccionConservada = DeteccionMultimedia::SeleccionarInstancia(candidatos, 202, 2002);
     correcto &= Comprobar(
         seleccionConservada.correcto && seleccionConservada.seleccionada &&
         seleccionConservada.conservada &&
         seleccionConservada.instancia.nombre == QStringLiteral("MPC-HC"),
-        "Conservar la instancia seguida mientras siga detectada"
+        "Conservar la instancia seguida por ventana y proceso"
+    );
+
+    const auto seleccionVentanaReutilizada =
+        DeteccionMultimedia::SeleccionarInstancia(candidatos, 202, 9999);
+    correcto &= Comprobar(
+        seleccionVentanaReutilizada.correcto && seleccionVentanaReutilizada.seleccionada &&
+        !seleccionVentanaReutilizada.conservada &&
+        seleccionVentanaReutilizada.instancia.identificadorVentana == 101,
+        "No confundir una ventana reutilizada por otro proceso con la instancia anterior"
     );
 
     const auto seleccionAlternativa = DeteccionMultimedia::SeleccionarInstancia(candidatos, 303);
@@ -93,6 +104,89 @@ int main()
         !seleccionFallida.correcto && !seleccionFallida.seleccionada &&
         seleccionFallida.error == deteccionFallida.error,
         "Propagar errores de detección sin seleccionar una instancia"
+    );
+
+    Multimedia::SeguimientoMultimedia seguimiento;
+    const auto falloInicial = seguimiento.Actualizar(deteccionFallida);
+    correcto &= Comprobar(
+        !falloInicial.correcto && !falloInicial.tieneInstancia &&
+        seguimiento.InstanciaActual() == nullptr,
+        "No iniciar el seguimiento con una detección fallida"
+    );
+
+    const auto seguimientoIniciado = seguimiento.Actualizar(candidatos);
+    correcto &= Comprobar(
+        seguimientoIniciado.correcto && seguimientoIniciado.tieneInstancia &&
+        seguimientoIniciado.cambio == Multimedia::CambioSeguimientoMultimedia::Iniciado &&
+        seguimiento.InstanciaActual() &&
+        seguimiento.InstanciaActual()->identificadorVentana == 101,
+        "Iniciar el seguimiento con la primera instancia válida"
+    );
+
+    Multimedia::ResultadoDeteccionMultimedia ordenInvertido = candidatos;
+    ordenInvertido.instancias = {segundaInstancia, primeraInstancia};
+    const auto seguimientoEstable = seguimiento.Actualizar(ordenInvertido);
+    correcto &= Comprobar(
+        seguimientoEstable.correcto &&
+        seguimientoEstable.cambio == Multimedia::CambioSeguimientoMultimedia::Ninguno &&
+        seguimiento.InstanciaActual() &&
+        seguimiento.InstanciaActual()->idProceso == 1001,
+        "Conservar la misma instancia aunque cambie el orden de enumeración"
+    );
+
+    Multimedia::InstanciaMultimedia procesoNuevo = primeraInstancia;
+    procesoNuevo.idProceso = 3003;
+    Multimedia::ResultadoDeteccionMultimedia ventanaReutilizada = candidatos;
+    ventanaReutilizada.instancias = {procesoNuevo, segundaInstancia};
+    const auto seguimientoSustituido = seguimiento.Actualizar(ventanaReutilizada);
+    correcto &= Comprobar(
+        seguimientoSustituido.correcto &&
+        seguimientoSustituido.cambio == Multimedia::CambioSeguimientoMultimedia::Sustituido &&
+        seguimiento.InstanciaActual() &&
+        seguimiento.InstanciaActual()->idProceso == 3003,
+        "Detectar un proceso nuevo aunque reutilice el mismo identificador de ventana"
+    );
+
+    Multimedia::ResultadoDeteccionMultimedia soloSegunda = candidatos;
+    soloSegunda.instancias = {segundaInstancia};
+    const auto seguimientoAlternativo = seguimiento.Actualizar(soloSegunda);
+    correcto &= Comprobar(
+        seguimientoAlternativo.correcto &&
+        seguimientoAlternativo.cambio == Multimedia::CambioSeguimientoMultimedia::Sustituido &&
+        seguimiento.InstanciaActual() &&
+        seguimiento.InstanciaActual()->identificadorVentana == 202,
+        "Cambiar a la siguiente instancia cuando desaparece la seguida"
+    );
+
+    const auto seguimientoTrasError = seguimiento.Actualizar(deteccionFallida);
+    correcto &= Comprobar(
+        !seguimientoTrasError.correcto && seguimientoTrasError.tieneInstancia &&
+        seguimientoTrasError.error == deteccionFallida.error &&
+        seguimiento.InstanciaActual() &&
+        seguimiento.InstanciaActual()->identificadorVentana == 202,
+        "Mantener la última instancia válida cuando falla un sondeo"
+    );
+
+    const auto seguimientoFinalizado = seguimiento.Actualizar(sinCandidatos);
+    correcto &= Comprobar(
+        seguimientoFinalizado.correcto && !seguimientoFinalizado.tieneInstancia &&
+        seguimientoFinalizado.cambio == Multimedia::CambioSeguimientoMultimedia::Finalizado &&
+        seguimiento.InstanciaActual() == nullptr,
+        "Finalizar el seguimiento cuando la detección válida queda vacía"
+    );
+
+    const auto seguimientoVacio = seguimiento.Actualizar(sinCandidatos);
+    correcto &= Comprobar(
+        seguimientoVacio.correcto && !seguimientoVacio.tieneInstancia &&
+        seguimientoVacio.cambio == Multimedia::CambioSeguimientoMultimedia::Ninguno,
+        "No emitir otra finalización si el seguimiento ya estaba vacío"
+    );
+
+    static_cast<void>(seguimiento.Actualizar(candidatos));
+    seguimiento.Reiniciar();
+    correcto &= Comprobar(
+        seguimiento.InstanciaActual() == nullptr,
+        "Reiniciar explícitamente la instancia seguida"
     );
 
 #ifdef Q_OS_WIN
