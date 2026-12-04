@@ -225,9 +225,9 @@ int main(int argc, char* argv[])
                 ultimoProcesoRecibido = procesoAnterior;
 
                 auto resultado = CrearConsultaValida();
-                if (llamada == 3)
+                if (llamada >= 3)
                     resultado.contenido.tituloContenido = QStringLiteral("Sousou no Frieren - Parte 2");
-                else if (llamada >= 6)
+                if (llamada >= 6)
                     resultado.contenido.error = QStringLiteral("Metadatos parciales");
 
                 if (llamada >= 4)
