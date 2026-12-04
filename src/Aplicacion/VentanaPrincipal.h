@@ -2,6 +2,7 @@
 
 #include <QMainWindow>
 #include <QString>
+#include <QStringList>
 
 #include "Multimedia/MonitorMultimedia.h"
 
@@ -19,6 +20,8 @@ class QWidget;
 
 namespace Aplicacion
 {
+    class VistaBiblioteca;
+
     class VentanaPrincipal final : public QMainWindow
     {
     public:
@@ -37,6 +40,7 @@ namespace Aplicacion
         [[nodiscard]] QWidget* CrearPaginaBiblioteca();
         [[nodiscard]] QWidget* CrearPaginaActividad();
         void CambiarPagina(int indice);
+        void ActualizarResumenBiblioteca(const QStringList& directorios);
         void ActualizarInstancia(
             const QString& aplicacion,
             const QString& contenido,
@@ -49,6 +53,8 @@ namespace Aplicacion
         Multimedia::MonitorMultimedia monitor_;
         QButtonGroup* grupoNavegacion_{};
         QStackedWidget* paginas_{};
+        VistaBiblioteca* vistaBiblioteca_{};
+        QLabel* etiquetaResumenBiblioteca_{};
         QLabel* etiquetaResumenActividad_{};
         QLabel* etiquetaEstadoResumen_{};
         QLabel* etiquetaAplicacion_{};

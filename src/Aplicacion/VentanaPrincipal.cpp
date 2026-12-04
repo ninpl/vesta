@@ -1,5 +1,7 @@
 #include "VentanaPrincipal.h"
 
+#include "VistaBiblioteca.h"
+
 #include <QButtonGroup>
 #include <QCloseEvent>
 #include <QDebug>
@@ -128,6 +130,12 @@ namespace Aplicacion
         ).toInt());
 
         connect(
+            vistaBiblioteca_, &VistaBiblioteca::DirectoriosActualizados, this,
+            &VentanaPrincipal::ActualizarResumenBiblioteca
+        );
+        ActualizarResumenBiblioteca(vistaBiblioteca_->Directorios());
+
+        connect(
             &monitor_, &Multimedia::MonitorMultimedia::InstanciaActualizada, this,
             &VentanaPrincipal::ActualizarInstancia
         );
@@ -207,12 +215,23 @@ namespace Aplicacion
 
         auto* panelBiblioteca = CrearPanel(QStringLiteral("Biblioteca"), pagina);
         auto* disposicionBiblioteca = new QVBoxLayout(panelBiblioteca);
-        auto* descripcionBiblioteca = new QLabel(
-            QStringLiteral("La biblioteca todavía no contiene carpetas multimedia."),
+        etiquetaResumenBiblioteca_ = new QLabel(
+            QStringLiteral("Tu biblioteca está vacía."),
             panelBiblioteca
         );
-        descripcionBiblioteca->setWordWrap(true);
-        disposicionBiblioteca->addWidget(descripcionBiblioteca);
+        etiquetaResumenBiblioteca_->setObjectName(QStringLiteral("ResumenBiblioteca"));
+        etiquetaResumenBiblioteca_->setWordWrap(true);
+
+        auto* abrirBiblioteca = new QPushButton(QStringLiteral("Abrir biblioteca"), panelBiblioteca);
+        abrirBiblioteca->setObjectName(QStringLiteral("AbrirBiblioteca"));
+        abrirBiblioteca->setCursor(Qt::PointingHandCursor);
+        connect(abrirBiblioteca, &QPushButton::clicked, this, [this]()
+        {
+            CambiarPagina(1);
+        });
+
+        disposicionBiblioteca->addWidget(etiquetaResumenBiblioteca_);
+        disposicionBiblioteca->addWidget(abrirBiblioteca, 0, Qt::AlignLeft);
         disposicion->addWidget(panelBiblioteca);
         disposicion->addStretch();
 
@@ -221,36 +240,9 @@ namespace Aplicacion
 
     QWidget* VentanaPrincipal::CrearPaginaBiblioteca()
     {
-        auto* pagina = new QWidget;
-        pagina->setObjectName(QStringLiteral("PaginaBiblioteca"));
-        auto* disposicion = new QVBoxLayout(pagina);
-        disposicion->setContentsMargins(36, 30, 36, 30);
-        disposicion->setSpacing(20);
-
-        disposicion->addWidget(CrearEncabezadoPagina(
-            QStringLiteral("Biblioteca"),
-            QStringLiteral("Administra las carpetas que contienen tu colección."),
-            pagina
-        ));
-
-        auto* panelVacio = CrearPanel(QStringLiteral("Tu colección"), pagina);
-        auto* disposicionPanel = new QVBoxLayout(panelVacio);
-
-        auto* estado = new QLabel(QStringLiteral("Tu biblioteca está vacía"), panelVacio);
-        estado->setObjectName(QStringLiteral("EstadoBiblioteca"));
-        estado->setStyleSheet(QStringLiteral("font-size: 18px; font-weight: 600;"));
-
-        auto* descripcion = new QLabel(
-            QStringLiteral("Todavía no hay carpetas multimedia incorporadas. La gestión e indexación de carpetas se añadirá en esta sección."),
-            panelVacio
-        );
-        descripcion->setWordWrap(true);
-
-        disposicionPanel->addWidget(estado);
-        disposicionPanel->addWidget(descripcion);
-        disposicion->addWidget(panelVacio);
-        disposicion->addStretch();
-        return pagina;
+        vistaBiblioteca_ = new VistaBiblioteca(configuracion_);
+        vistaBiblioteca_->setObjectName(QStringLiteral("PaginaBiblioteca"));
+        return vistaBiblioteca_;
     }
 
     QWidget* VentanaPrincipal::CrearPaginaActividad()
@@ -322,6 +314,18 @@ namespace Aplicacion
             QString::fromLatin1(ClavePaginaPrincipal),
             paginaActual_
         );
+    }
+
+    void VentanaPrincipal::ActualizarResumenBiblioteca(const QStringList& directorios)
+    {
+        if (directorios.isEmpty())
+            etiquetaResumenBiblioteca_->setText(QStringLiteral("Tu biblioteca está vacía."));
+        else if (directorios.size() == 1)
+            etiquetaResumenBiblioteca_->setText(QStringLiteral("1 carpeta configurada en tu biblioteca."));
+        else
+            etiquetaResumenBiblioteca_->setText(
+                QStringLiteral("%1 carpetas configuradas en tu biblioteca.").arg(directorios.size())
+            );
     }
 
     void VentanaPrincipal::ActualizarInstancia(

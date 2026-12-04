@@ -45,6 +45,8 @@ add_executable(Vesta
     src/Aplicacion/Aplicacion.h
     src/Aplicacion/VentanaPrincipal.cpp
     src/Aplicacion/VentanaPrincipal.h
+    src/Aplicacion/VistaBiblioteca.cpp
+    src/Aplicacion/VistaBiblioteca.h
     src/Base/Configuracion.cpp
     src/Base/Configuracion.h
     src/Base/Registro.cpp
@@ -301,6 +303,8 @@ if(BUILD_TESTING)
         tests/PruebasVentanaPrincipal.cpp
         src/Aplicacion/VentanaPrincipal.cpp
         src/Aplicacion/VentanaPrincipal.h
+        src/Aplicacion/VistaBiblioteca.cpp
+        src/Aplicacion/VistaBiblioteca.h
         src/Base/Configuracion.cpp
         src/Base/Configuracion.h
         src/Multimedia/MonitorMultimedia.cpp
@@ -345,6 +349,45 @@ if(BUILD_TESTING)
 
     add_test(NAME PruebasVentanaPrincipal COMMAND PruebasVentanaPrincipal)
     set_tests_properties(PruebasVentanaPrincipal PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+
+    add_executable(PruebasBiblioteca
+        tests/PruebasBiblioteca.cpp
+        src/Aplicacion/VistaBiblioteca.cpp
+        src/Aplicacion/VistaBiblioteca.h
+        src/Base/Configuracion.cpp
+        src/Base/Configuracion.h
+    )
+
+    target_include_directories(PruebasBiblioteca PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasBiblioteca PRIVATE
+        Qt6::Core
+        Qt6::Widgets
+    )
+
+    target_compile_features(PruebasBiblioteca PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasBiblioteca PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasBiblioteca PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasBiblioteca COMMAND PruebasBiblioteca)
+    set_tests_properties(PruebasBiblioteca PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
 endif()

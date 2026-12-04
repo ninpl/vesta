@@ -42,13 +42,15 @@ int main(int argc, char* argv[])
         auto* biblioteca = ventana.findChild<QPushButton*>(QStringLiteral("NavegacionBiblioteca"));
         auto* actividad = ventana.findChild<QPushButton*>(QStringLiteral("NavegacionActividad"));
         auto* estadoBiblioteca = ventana.findChild<QLabel*>(QStringLiteral("EstadoBiblioteca"));
+        auto* resumenBiblioteca = ventana.findChild<QLabel*>(QStringLiteral("ResumenBiblioteca"));
+        auto* abrirBiblioteca = ventana.findChild<QPushButton*>(QStringLiteral("AbrirBiblioteca"));
 
         correcto &= Comprobar(
             paginas && paginas->count() == 3,
             "Crear las páginas de inicio, biblioteca y actividad"
         );
         correcto &= Comprobar(
-            inicio && biblioteca && actividad && estadoBiblioteca,
+            inicio && biblioteca && actividad && estadoBiblioteca && resumenBiblioteca && abrirBiblioteca,
             "Crear los controles de navegación y el estado vacío de biblioteca"
         );
 
@@ -65,8 +67,15 @@ int main(int argc, char* argv[])
                 "Navegar a Biblioteca y actualizar la selección"
             );
             correcto &= Comprobar(
-                estadoBiblioteca->text() == QStringLiteral("Tu biblioteca está vacía"),
-                "Mostrar el estado vacío real de la biblioteca"
+                estadoBiblioteca->text() == QStringLiteral("Tu biblioteca está vacía") &&
+                resumenBiblioteca->text() == QStringLiteral("Tu biblioteca está vacía."),
+                "Mostrar el estado vacío real de la biblioteca y su resumen"
+            );
+
+            abrirBiblioteca->click();
+            correcto &= Comprobar(
+                paginas->currentIndex() == 1 && biblioteca->isChecked(),
+                "Abrir la biblioteca desde el acceso rápido de Inicio"
             );
 
             actividad->click();
