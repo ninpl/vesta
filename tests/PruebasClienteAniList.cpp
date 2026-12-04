@@ -362,7 +362,6 @@ int main(int argc, char* argv[])
     correcto &= Comprobar(recibioResultado && !resultadoCorrecto,
         "No iniciar la descarga de la lista cuando no hay una cuenta validada");
 
-
     const QByteArray respuestaPerfil = R"json({
         "data": {
             "Viewer": {
@@ -383,15 +382,13 @@ int main(int argc, char* argv[])
     })json";
     Anime::PerfilAniList perfil;
     correcto &= Comprobar(Anime::ClienteAniList::AnalizarPerfil(respuestaPerfil, perfil, &error) &&
-        perfil.identificador == 7427480 &&
-        perfil.usuario == QStringLiteral("Nineplus") &&
-        perfil.avatar == QStringLiteral("https://s4.anilist.co/file/avatar.png") &&
-        perfil.biografia == QStringLiteral("Perfil de prueba") &&
-        perfil.url == QStringLiteral("https://anilist.co/user/Nineplus") &&
-        perfil.animesRegistrados == 142 &&
-        perfil.episodiosVistos == 2350 &&
-        perfil.minutosVistos == 42300,
-        "Leer la identidad, información pública y estadísticas de anime del perfil AniList");
+                              perfil.identificador == 7427480 && perfil.usuario == QStringLiteral("Nineplus") &&
+                              perfil.avatar == QStringLiteral("https://s4.anilist.co/file/avatar.png") &&
+                              perfil.biografia == QStringLiteral("Perfil de prueba") &&
+                              perfil.url == QStringLiteral("https://anilist.co/user/Nineplus") &&
+                              perfil.animesRegistrados == 142 && perfil.episodiosVistos == 2350 &&
+                              perfil.minutosVistos == 42300,
+                          "Leer la identidad, información pública y estadísticas de anime del perfil AniList");
 
     const QByteArray perfilSinDatosOpcionales = R"json({
         "data": {
@@ -406,9 +403,9 @@ int main(int argc, char* argv[])
         }
     })json";
     correcto &= Comprobar(Anime::ClienteAniList::AnalizarPerfil(perfilSinDatosOpcionales, perfil, &error) &&
-        perfil.usuario == QStringLiteral("Usuario") && perfil.avatar.isEmpty() &&
-        perfil.biografia.isEmpty() && perfil.animesRegistrados == 0,
-        "Aceptar perfiles sin avatar ni biografía y cuentas sin actividad de anime");
+                              perfil.usuario == QStringLiteral("Usuario") && perfil.avatar.isEmpty() &&
+                              perfil.biografia.isEmpty() && perfil.animesRegistrados == 0,
+                          "Aceptar perfiles sin avatar ni biografía y cuentas sin actividad de anime");
 
     const QByteArray perfilEstadisticasInvalidas = R"json({
         "data": {
@@ -420,27 +417,28 @@ int main(int argc, char* argv[])
         }
     })json";
     correcto &= Comprobar(!Anime::ClienteAniList::AnalizarPerfil(perfilEstadisticasInvalidas, perfil, &error) &&
-        perfil.usuario.isEmpty() && !error.isEmpty(),
-        "Rechazar estadísticas negativas o incompletas sin conservar datos parciales");
+                              perfil.usuario.isEmpty() && !error.isEmpty(),
+                          "Rechazar estadísticas negativas o incompletas sin conservar datos parciales");
 
     const QByteArray perfilErrorGraphQl = R"json({
         "data": null, "errors": [{"message": "Unauthorized"}]
     })json";
     correcto &= Comprobar(!Anime::ClienteAniList::AnalizarPerfil(perfilErrorGraphQl, perfil, &error) &&
-        perfil.usuario.isEmpty() && !error.isEmpty(),
-        "Propagar los errores GraphQL al analizar el perfil");
+                              perfil.usuario.isEmpty() && !error.isEmpty(),
+                          "Propagar los errores GraphQL al analizar el perfil");
 
     bool recibioPerfil = false;
     bool perfilCorrecto = true;
-    QObject::connect(&cliente, &Anime::ClienteAniList::PerfilDescargado,
-        [&recibioPerfil, &perfilCorrecto](const bool correcta, const Anime::PerfilAniList&, const QString&)
-        {
-            recibioPerfil = true;
-            perfilCorrecto = correcta;
-        });
+    QObject::connect(&cliente,
+                     &Anime::ClienteAniList::PerfilDescargado,
+                     [&recibioPerfil, &perfilCorrecto](const bool correcta, const Anime::PerfilAniList&, const QString&)
+                     {
+                         recibioPerfil = true;
+                         perfilCorrecto = correcta;
+                     });
     cliente.DescargarPerfil();
     correcto &= Comprobar(recibioPerfil && !perfilCorrecto,
-        "No descargar un perfil si no hay una cuenta de AniList autenticada");
+                          "No descargar un perfil si no hay una cuenta de AniList autenticada");
 
     return correcto ? 0 : 1;
 }

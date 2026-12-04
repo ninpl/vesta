@@ -79,8 +79,8 @@ namespace Anime
         /// </summary>
         void DescargarPerfil();
 
-        [[nodiscard]] static bool AnalizarPerfil(
-            const QByteArray& respuesta, PerfilAniList& perfil, QString* error = nullptr);
+        [[nodiscard]] static bool
+        AnalizarPerfil(const QByteArray& respuesta, PerfilAniList& perfil, QString* error = nullptr);
 
         /// <summary>
         /// Descarga todos los bloques de la lista de anime, incluidas las listas personalizadas.

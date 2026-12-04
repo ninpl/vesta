@@ -738,50 +738,41 @@ namespace Anime
         return true;
     }
 
-    bool ClienteAniList::AnalizarPerfil(
-        const QByteArray& respuesta, PerfilAniList& perfil, QString* error)
+    bool ClienteAniList::AnalizarPerfil(const QByteArray& respuesta, PerfilAniList& perfil, QString* error)
     {
         perfil = {};
-        if (error)
-            error->clear();
+        if (error) error->clear();
 
         QJsonObject datos;
-        if (!AnalizarRespuestaGraphQL(respuesta, datos, error))
-            return false;
+        if (!AnalizarRespuestaGraphQL(respuesta, datos, error)) return false;
 
         const QJsonValue valorVisor = datos.value(QStringLiteral("Viewer"));
         if (!valorVisor.isObject())
         {
-            if (error)
-                *error = QStringLiteral("AniList no devolvió un perfil de usuario válido.");
+            if (error) *error = QStringLiteral("AniList no devolvió un perfil de usuario válido.");
             return false;
         }
 
         const QJsonObject visor = valorVisor.toObject();
         PerfilAniList resultado;
         if (!LeerEnteroJson(visor.value(QStringLiteral("id")), resultado.identificador) ||
-            resultado.identificador <= 0 ||
-            !visor.value(QStringLiteral("name")).isString())
+            resultado.identificador <= 0 || !visor.value(QStringLiteral("name")).isString())
         {
-            if (error)
-                *error = QStringLiteral("El perfil de AniList no contiene una identidad válida.");
+            if (error) *error = QStringLiteral("El perfil de AniList no contiene una identidad válida.");
             return false;
         }
 
         resultado.usuario = visor.value(QStringLiteral("name")).toString().trimmed();
         if (resultado.usuario.isEmpty())
         {
-            if (error)
-                *error = QStringLiteral("El perfil de AniList no contiene un nombre de usuario.");
+            if (error) *error = QStringLiteral("El perfil de AniList no contiene un nombre de usuario.");
             return false;
         }
 
         const auto leerTextoOpcional = [](const QJsonValue& valor, QString& destino)
         {
-            if (valor.isUndefined() || valor.isNull())
-                return true;
-            if (!valor.isString())
-                return false;
+            if (valor.isUndefined() || valor.isNull()) return true;
+            if (!valor.isString()) return false;
             destino = valor.toString();
             return true;
         };
@@ -792,8 +783,7 @@ namespace Anime
             if (!valorAvatar.isObject() ||
                 !leerTextoOpcional(valorAvatar.toObject().value(QStringLiteral("large")), resultado.avatar))
             {
-                if (error)
-                    *error = QStringLiteral("AniList devolvió un avatar con formato no válido.");
+                if (error) *error = QStringLiteral("AniList devolvió un avatar con formato no válido.");
                 return false;
             }
         }
@@ -801,8 +791,7 @@ namespace Anime
         if (!leerTextoOpcional(visor.value(QStringLiteral("about")), resultado.biografia) ||
             !leerTextoOpcional(visor.value(QStringLiteral("siteUrl")), resultado.url))
         {
-            if (error)
-                *error = QStringLiteral("AniList devolvió datos de texto no válidos en el perfil.");
+            if (error) *error = QStringLiteral("AniList devolvió datos de texto no válidos en el perfil.");
             return false;
         }
 
@@ -810,8 +799,7 @@ namespace Anime
         const QJsonValue valorAnime = valorEstadisticas.toObject().value(QStringLiteral("anime"));
         if (!valorEstadisticas.isObject() || !valorAnime.isObject())
         {
-            if (error)
-                *error = QStringLiteral("AniList no devolvió las estadísticas de anime del perfil.");
+            if (error) *error = QStringLiteral("AniList no devolvió las estadísticas de anime del perfil.");
             return false;
         }
 
@@ -821,8 +809,7 @@ namespace Anime
             !LeerEnteroJson(estadisticas.value(QStringLiteral("minutesWatched")), resultado.minutosVistos, true) ||
             resultado.animesRegistrados < 0 || resultado.episodiosVistos < 0 || resultado.minutosVistos < 0)
         {
-            if (error)
-                *error = QStringLiteral("AniList devolvió estadísticas de anime no válidas.");
+            if (error) *error = QStringLiteral("AniList devolvió estadísticas de anime no válidas.");
             return false;
         }
 
@@ -871,42 +858,43 @@ namespace Anime
         peticion.setRawHeader("Authorization", QByteArrayLiteral("Bearer ") + Token().toUtf8());
         solicitud_ = red_.post(peticion, QJsonDocument(datos).toJson(QJsonDocument::Compact));
 
-        connect(solicitud_, &QNetworkReply::finished, this, [this]()
-        {
-            QNetworkReply* respuesta = solicitud_;
-            solicitud_ = nullptr;
-            if (!respuesta)
-                return;
+        connect(solicitud_,
+                &QNetworkReply::finished,
+                this,
+                [this]()
+                {
+                    QNetworkReply* respuesta = solicitud_;
+                    solicitud_ = nullptr;
+                    if (!respuesta) return;
 
-            const int codigoHttp = respuesta->attribute(
-                QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            const auto errorRed = respuesta->error();
-            const QString detalleRed = respuesta->errorString();
-            const int segundosReintento = respuesta->rawHeader("Retry-After").toInt();
-            const QByteArray contenido = respuesta->readAll();
-            respuesta->deleteLater();
+                    const int codigoHttp = respuesta->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+                    const auto errorRed = respuesta->error();
+                    const QString detalleRed = respuesta->errorString();
+                    const int segundosReintento = respuesta->rawHeader("Retry-After").toInt();
+                    const QByteArray contenido = respuesta->readAll();
+                    respuesta->deleteLater();
 
-            if (errorRed != QNetworkReply::NoError)
-            {
-                const QString mensaje = codigoHttp == 401
-                    ? QStringLiteral("AniList rechazó la sesión. Vuelve a autorizar Vesta.")
-                    : codigoHttp == 429
-                        ? QStringLiteral("AniList ha limitado las peticiones. Vuelve a intentarlo en %1 s.")
-                            .arg(segundosReintento > 0 ? segundosReintento : 60)
-                        : QStringLiteral("No se pudo descargar el perfil de AniList: %1").arg(detalleRed);
-                emit PerfilDescargado(false, {}, mensaje);
-                return;
-            }
+                    if (errorRed != QNetworkReply::NoError)
+                    {
+                        const QString mensaje =
+                            codigoHttp == 401 ? QStringLiteral("AniList rechazó la sesión. Vuelve a autorizar Vesta.")
+                            : codigoHttp == 429
+                                ? QStringLiteral("AniList ha limitado las peticiones. Vuelve a intentarlo en %1 s.")
+                                      .arg(segundosReintento > 0 ? segundosReintento : 60)
+                                : QStringLiteral("No se pudo descargar el perfil de AniList: %1").arg(detalleRed);
+                        emit PerfilDescargado(false, {}, mensaje);
+                        return;
+                    }
 
-            PerfilAniList perfil;
-            QString error;
-            if (!AnalizarPerfil(contenido, perfil, &error))
-            {
-                emit PerfilDescargado(false, {}, error);
-                return;
-            }
-            emit PerfilDescargado(true, perfil, {});
-        });
+                    PerfilAniList perfil;
+                    QString error;
+                    if (!AnalizarPerfil(contenido, perfil, &error))
+                    {
+                        emit PerfilDescargado(false, {}, error);
+                        return;
+                    }
+                    emit PerfilDescargado(true, perfil, {});
+                });
     }
 
     void ClienteAniList::DescargarLista()
