@@ -9,6 +9,7 @@ namespace Base
     class Configuracion;
 }
 
+class QLabel;
 class QCloseEvent;
 
 namespace Aplicacion
@@ -24,5 +25,9 @@ namespace Aplicacion
     private:
         Base::Configuracion& configuracion_;
         Multimedia::MonitorMultimedia monitor_;
+        QLabel* etiquetaAplicacion_{};
+        QLabel* etiquetaContenido_{};
+        QLabel* etiquetaEstado_{};
+        QLabel* etiquetaError_{};
     };
 }
