@@ -61,6 +61,10 @@ namespace Multimedia
         [[nodiscard]] int IntervaloMs() const noexcept;
 
     signals:
+        /// <summary>
+        /// Publica cambios en reproductor, contenido, error o identidad de la instancia.
+        /// Los sondeos idénticos no vuelven a emitir esta señal.
+        /// </summary>
         void InstanciaActualizada(
             const QString& aplicacion,
             const QString& contenido,
@@ -79,6 +83,7 @@ namespace Multimedia
         void Consultar();
         void ProcesarConsulta();
         void NotificarError(const QString& error);
+        void RestablecerEstadoPublicado();
 
         [[nodiscard]] static ResultadoConsultaMonitorMultimedia EjecutarConsulta(
             const DeteccionMultimedia& detector,
@@ -97,5 +102,10 @@ namespace Multimedia
         bool consultaPendiente_{};
         bool sinInstanciasNotificado_{};
         QString ultimoError_;
+        QString ultimaAplicacion_;
+        QString ultimoContenido_;
+        QString ultimoErrorContenido_;
+        quintptr ultimoIdentificadorVentana_{};
+        quint32 ultimoIdProceso_{};
     };
 }

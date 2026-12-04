@@ -210,6 +210,93 @@ int main(int argc, char* argv[])
         );
     }
 
+
+    {
+        std::atomic_int llamadas{};
+        std::atomic<quintptr> ultimaVentanaRecibida{};
+        std::atomic<quint32> ultimoProcesoRecibido{};
+        Multimedia::MonitorMultimedia monitor(
+            [&llamadas, &ultimaVentanaRecibida, &ultimoProcesoRecibido](
+                const quintptr ventanaAnterior,
+                const quint32 procesoAnterior)
+            {
+                const int llamada = ++llamadas;
+                ultimaVentanaRecibida = ventanaAnterior;
+                ultimoProcesoRecibido = procesoAnterior;
+
+                auto resultado = CrearConsultaValida();
+                if (llamada == 3)
+                    resultado.contenido.tituloContenido = QStringLiteral("Sousou no Frieren - Parte 2");
+                else if (llamada == 6)
+                    resultado.contenido.error = QStringLiteral("Metadatos parciales");
+
+                if (llamada >= 4)
+                    resultado.deteccion.instancias.front().idProceso = 9876;
+                return resultado;
+            }
+        );
+
+        int actualizaciones = 0;
+        QString ultimoContenido;
+        QString ultimoErrorContenido;
+        QObject::connect(
+            &monitor, &Multimedia::MonitorMultimedia::InstanciaActualizada,
+            [&actualizaciones, &ultimoContenido, &ultimoErrorContenido](
+                const QString&,
+                const QString& contenido,
+                const QString& errorContenido)
+            {
+                ++actualizaciones;
+                ultimoContenido = contenido;
+                ultimoErrorContenido = errorContenido;
+            }
+        );
+
+        correcto &= Comprobar(monitor.Iniciar(1000), "Iniciar la prueba de deduplicación de cambios");
+        correcto &= Comprobar(
+            Esperar(
+                [&llamadas, &monitor]()
+                {
+                    return llamadas.load() >= 7 && !monitor.ConsultaPendiente();
+                },
+                8500
+            ),
+            "Completar siete sondeos consecutivos"
+        );
+        correcto &= Comprobar(
+            actualizaciones == 4 &&
+            ultimoContenido == QStringLiteral("Sousou no Frieren - Parte 2") &&
+            ultimoErrorContenido == QStringLiteral("Metadatos parciales"),
+            "Emitir ante cambios de contenido, identidad y error, pero no ante sondeos idénticos"
+        );
+        correcto &= Comprobar(
+            ultimaVentanaRecibida.load() == 1234 &&
+            ultimoProcesoRecibido.load() == 9876,
+            "Actualizar la identidad persistente cuando cambia el proceso seguido"
+        );
+
+        monitor.Detener();
+        correcto &= Comprobar(
+            monitor.Iniciar(1000),
+            "Reiniciar el monitor tras limpiar el estado publicado"
+        );
+        correcto &= Comprobar(
+            Esperar(
+                [&llamadas, &monitor]()
+                {
+                    return llamadas.load() >= 8 && !monitor.ConsultaPendiente();
+                },
+                2500
+            ),
+            "Completar el primer sondeo del monitor reiniciado"
+        );
+        correcto &= Comprobar(
+            actualizaciones == 5,
+            "Volver a publicar el mismo estado después de detener e iniciar"
+        );
+        monitor.Detener();
+    }
+
     {
         std::atomic_int llamadas{};
         std::atomic_int consultasActivas{};
@@ -374,7 +461,7 @@ int main(int argc, char* argv[])
             [llamadas = 0](const quintptr, const quint32) mutable
             {
                 if (++llamadas == 1)
-                    throw std::runtime_error("Excepción simulada");
+                    throw std::runtime_error("Excepcion simulada");
                 return CrearConsultaValida();
             }
         );
@@ -385,7 +472,7 @@ int main(int argc, char* argv[])
             &monitor, &Multimedia::MonitorMultimedia::ErrorDeteccion,
             [&errores](const QString& mensaje)
             {
-                if (mensaje.contains(QStringLiteral("Excepción simulada")))
+                if (mensaje.contains(QStringLiteral("Excepcion simulada")))
                     ++errores;
             }
         );
@@ -417,7 +504,9 @@ int main(int argc, char* argv[])
             [&llamadas](const quintptr, const quint32)
             {
                 const int llamada = ++llamadas;
-                return llamada == 2 ? CrearConsultaValida() : CrearConsultaVacia();
+                return llamada == 2 || llamada == 4
+                    ? CrearConsultaValida()
+                    : CrearConsultaVacia();
             }
         );
 
@@ -437,15 +526,15 @@ int main(int argc, char* argv[])
             Esperar(
                 [&llamadas, &monitor]()
                 {
-                    return llamadas.load() >= 3 && !monitor.ConsultaPendiente();
+                    return llamadas.load() >= 4 && !monitor.ConsultaPendiente();
                 },
                 3500
             ),
-            "Procesar la secuencia sin instancia, instancia activa y ausencia"
+            "Procesar ausencia, aparición, desaparición y reaparición de una instancia"
         );
         correcto &= Comprobar(
-            avisosSinInstancias == 2 && actualizaciones == 1,
-            "Notificar cada transición a vacío, sin repetir avisos entre sondeos"
+            avisosSinInstancias == 2 && actualizaciones == 2,
+            "Restablecer el estado publicado en cada desaparición y notificar la reaparición"
         );
 
         monitor.Detener();

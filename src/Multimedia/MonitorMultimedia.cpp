@@ -108,6 +108,7 @@ namespace Multimedia
         activo_ = true;
         sinInstanciasNotificado_ = false;
         ultimoError_.clear();
+        RestablecerEstadoPublicado();
         ++generacion_;
 
         temporizador_.start(intervaloMs_);
@@ -127,6 +128,7 @@ namespace Multimedia
         seguimiento_.Reiniciar();
         sinInstanciasNotificado_ = false;
         ultimoError_.clear();
+        RestablecerEstadoPublicado();
         ++generacion_;
     }
 
@@ -276,6 +278,7 @@ namespace Multimedia
             activo_ = false;
             temporizador_.stop();
             seguimiento_.Reiniciar();
+            RestablecerEstadoPublicado();
             ++generacion_;
             NotificarError(ErrorGenerico(
                 resultado.deteccion.error,
@@ -305,6 +308,7 @@ namespace Multimedia
         ultimoError_.clear();
         if (!seguimiento.tieneInstancia)
         {
+            RestablecerEstadoPublicado();
             if (!sinInstanciasNotificado_)
             {
                 emit SinInstanciasDetectadas();
@@ -328,11 +332,34 @@ namespace Multimedia
         if (contenido.isEmpty())
             contenido = QStringLiteral("Contenido no identificado");
 
+        const QString errorContenido = resultado.contenido.error;
+        if (instancia->nombre == ultimaAplicacion_ &&
+            contenido == ultimoContenido_ &&
+            errorContenido == ultimoErrorContenido_ &&
+            instancia->identificadorVentana == ultimoIdentificadorVentana_ &&
+            instancia->idProceso == ultimoIdProceso_)
+            return;
+
+        ultimaAplicacion_ = instancia->nombre;
+        ultimoContenido_ = contenido;
+        ultimoErrorContenido_ = errorContenido;
+        ultimoIdentificadorVentana_ = instancia->identificadorVentana;
+        ultimoIdProceso_ = instancia->idProceso;
+
         emit InstanciaActualizada(
-            instancia->nombre,
-            contenido,
-            resultado.contenido.error
+            ultimaAplicacion_,
+            ultimoContenido_,
+            ultimoErrorContenido_
         );
+    }
+
+    void MonitorMultimedia::RestablecerEstadoPublicado()
+    {
+        ultimaAplicacion_.clear();
+        ultimoContenido_.clear();
+        ultimoErrorContenido_.clear();
+        ultimoIdentificadorVentana_ = 0;
+        ultimoIdProceso_ = 0;
     }
 
     void MonitorMultimedia::NotificarError(const QString& error)
