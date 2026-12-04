@@ -62,5 +62,6 @@ namespace Aplicacion
         QLabel* etiquetaEstado_{};
         QLabel* etiquetaError_{};
         int paginaActual_{};
+        int cantidadVideosBiblioteca_{-1};
     };
 }

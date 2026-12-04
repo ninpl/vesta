@@ -1,11 +1,13 @@
 #include <cstdio>
 
 #include <QApplication>
+#include <QClipboard>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QLabel>
+#include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
 #include <QTemporaryDir>
@@ -68,6 +70,7 @@ int main(int argc, char* argv[])
     const QString directorioC = QDir(temporal.path()).filePath(QStringLiteral("Desconectable"));
     const QString archivo = QDir(temporal.path()).filePath(QStringLiteral("no-es-carpeta.txt"));
     const QString archivoVideo = QDir(directorioB).filePath(QStringLiteral("Frieren - S01E02.mkv"));
+    const QString archivoAlternativo = QDir(directorioB).filePath(QStringLiteral("Cowboy Bebop - S01E01.mp4"));
 
     QDir().mkpath(directorioA);
     QDir().mkpath(directorioB);
@@ -81,6 +84,15 @@ int main(int argc, char* argv[])
     }
     videoPrueba.write("video", 5);
     videoPrueba.close();
+
+    QFile videoAlternativo(archivoAlternativo);
+    if (!videoAlternativo.open(QIODevice::WriteOnly))
+    {
+        std::fprintf(stderr, "[ERROR] No se pudo crear el segundo vídeo de prueba.\n");
+        return 1;
+    }
+    videoAlternativo.write("video", 5);
+    videoAlternativo.close();
 
     QFile archivoPrueba(archivo);
     if (!archivoPrueba.open(QIODevice::WriteOnly | QIODevice::Text))
@@ -165,8 +177,9 @@ int main(int argc, char* argv[])
             "Persistir la lista de carpetas en la configuración"
         );
         correcto &= Comprobar(
-            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 1),
-            "Completar el escaneo automático tras modificar las carpetas"
+            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 2) &&
+            biblioteca.CantidadArchivos() == 2 && !biblioteca.EstaIndexando(),
+            "Completar el escaneo automático y publicar el recuento indexado"
         );
     }
 
@@ -179,18 +192,101 @@ int main(int argc, char* argv[])
         auto* listaArchivos = biblioteca.findChild<QListWidget*>(QStringLiteral("ListaArchivosBiblioteca"));
         auto* estadoContenido = biblioteca.findChild<QLabel*>(QStringLiteral("EstadoContenidoBiblioteca"));
         auto* actualizar = biblioteca.findChild<QPushButton*>(QStringLiteral("ActualizarBiblioteca"));
+        auto* filtro = biblioteca.findChild<QLineEdit*>(QStringLiteral("FiltroBiblioteca"));
+        auto* abrirVideo = biblioteca.findChild<QPushButton*>(QStringLiteral("AbrirVideoBiblioteca"));
+        auto* abrirUbicacion = biblioteca.findChild<QPushButton*>(QStringLiteral("AbrirUbicacionBiblioteca"));
+        auto* copiarRuta = biblioteca.findChild<QPushButton*>(QStringLiteral("CopiarRutaBiblioteca"));
         correcto &= Comprobar(
             biblioteca.Directorios().size() == 2 && lista && lista->count() == 2,
             "Restaurar las carpetas después de recrear la vista"
         );
         correcto &= Comprobar(
-            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 1) &&
-            listaArchivos->item(0) &&
-            listaArchivos->item(0)->data(Qt::UserRole).toString() ==
-                QDir::cleanPath(QDir::fromNativeSeparators(QFileInfo(archivoVideo).canonicalFilePath())) &&
-            listaArchivos->item(0)->text().contains(QStringLiteral("Frieren")) &&
-            estadoContenido && estadoContenido->text().contains(QStringLiteral("1 carpeta no disponible")),
-            "Indexar vídeos, mostrar el título y advertir de carpetas desconectadas"
+            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 2) &&
+            estadoContenido && estadoContenido->text().contains(QStringLiteral("2 vídeos encontrados")) &&
+            estadoContenido->text().contains(QStringLiteral("1 carpeta no disponible")),
+            "Indexar vídeos y advertir de carpetas desconectadas"
+        );
+        correcto &= Comprobar(
+            abrirVideo && !abrirVideo->isEnabled() &&
+            abrirUbicacion && !abrirUbicacion->isEnabled() &&
+            copiarRuta && !copiarRuta->isEnabled(),
+            "Mantener deshabilitadas las acciones sin selección"
+        );
+
+        if (filtro && listaArchivos)
+        {
+            filtro->setText(QStringLiteral("frieren"));
+            int visibles = 0;
+            for (int indice = 0; indice < listaArchivos->count(); ++indice)
+                if (!listaArchivos->item(indice)->isHidden())
+                    ++visibles;
+
+            correcto &= Comprobar(
+                listaArchivos->count() == 2 && visibles == 1 &&
+                estadoContenido && estadoContenido->text().contains(QStringLiteral("Mostrando 1 de 2 vídeos")),
+                "Filtrar por título sin eliminar elementos del índice"
+            );
+
+            filtro->setText(QStringLiteral("peliculas"));
+            visibles = 0;
+            for (int indice = 0; indice < listaArchivos->count(); ++indice)
+                if (!listaArchivos->item(indice)->isHidden())
+                    ++visibles;
+
+            correcto &= Comprobar(
+                visibles == 2,
+                "Buscar también por la ruta de la carpeta"
+            );
+
+            filtro->setText(QStringLiteral("no-existe"));
+            correcto &= Comprobar(
+                estadoContenido && estadoContenido->text().contains(QStringLiteral("No hay vídeos que coincidan")),
+                "Informar cuando una búsqueda no devuelve resultados"
+            );
+            filtro->clear();
+        }
+
+        int filaFrieren = -1;
+        if (listaArchivos)
+        {
+            for (int indice = 0; indice < listaArchivos->count(); ++indice)
+            {
+                if (listaArchivos->item(indice)->text().contains(QStringLiteral("Frieren")))
+                {
+                    filaFrieren = indice;
+                    break;
+                }
+            }
+        }
+        if (listaArchivos && filaFrieren >= 0)
+            listaArchivos->setCurrentRow(filaFrieren);
+
+        if (filtro)
+            filtro->setText(QStringLiteral("cowboy"));
+        correcto &= Comprobar(
+            abrirVideo && !abrirVideo->isEnabled() &&
+            abrirUbicacion && !abrirUbicacion->isEnabled() &&
+            copiarRuta && !copiarRuta->isEnabled(),
+            "Deshabilitar las acciones cuando el filtro oculta el vídeo seleccionado"
+        );
+        if (filtro)
+            filtro->clear();
+        if (listaArchivos && filaFrieren >= 0)
+            listaArchivos->setCurrentRow(filaFrieren);
+
+        correcto &= Comprobar(
+            abrirVideo && abrirVideo->isEnabled() &&
+            abrirUbicacion && abrirUbicacion->isEnabled() &&
+            copiarRuta && copiarRuta->isEnabled(),
+            "Habilitar las acciones cuando hay un vídeo seleccionado"
+        );
+        if (copiarRuta)
+            copiarRuta->click();
+        QClipboard* portapapeles = QApplication::clipboard();
+        correcto &= Comprobar(
+            portapapeles && portapapeles->text() ==
+                QDir::cleanPath(QDir::fromNativeSeparators(QFileInfo(archivoVideo).canonicalFilePath())),
+            "Copiar la ruta absoluta del vídeo seleccionado"
         );
 
         if (listaArchivos)
@@ -198,7 +294,7 @@ int main(int argc, char* argv[])
         if (actualizar)
             actualizar->click();
         correcto &= Comprobar(
-            actualizar && EsperarIndexacion(biblioteca, listaArchivos, 1),
+            actualizar && EsperarIndexacion(biblioteca, listaArchivos, 2),
             "Permitir una actualización manual del índice"
         );
         correcto &= Comprobar(
@@ -217,7 +313,7 @@ int main(int argc, char* argv[])
                 quitar->click();
         }
         correcto &= Comprobar(
-            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 1),
+            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 2),
             "Reindexar automáticamente después de quitar una carpeta"
         );
 
@@ -234,7 +330,7 @@ int main(int argc, char* argv[])
         Aplicacion::VistaBiblioteca biblioteca(configuracion);
         auto* listaArchivos = biblioteca.findChild<QListWidget*>(QStringLiteral("ListaArchivosBiblioteca"));
         correcto &= Comprobar(
-            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 1),
+            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 2),
             "Reconstruir el índice al restaurar la biblioteca"
         );
         correcto &= Comprobar(

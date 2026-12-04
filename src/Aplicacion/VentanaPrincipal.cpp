@@ -131,8 +131,22 @@ namespace Aplicacion
 
         connect(
             vistaBiblioteca_, &VistaBiblioteca::DirectoriosActualizados, this,
-            &VentanaPrincipal::ActualizarResumenBiblioteca
+            [this](const QStringList& directorios)
+            {
+                cantidadVideosBiblioteca_ = -1;
+                ActualizarResumenBiblioteca(directorios);
+            }
         );
+        connect(
+            vistaBiblioteca_, &VistaBiblioteca::IndexacionTerminada, this,
+            [this](const int cantidad)
+            {
+                cantidadVideosBiblioteca_ = cantidad;
+                ActualizarResumenBiblioteca(vistaBiblioteca_->Directorios());
+            }
+        );
+        if (!vistaBiblioteca_->EstaIndexando())
+            cantidadVideosBiblioteca_ = vistaBiblioteca_->CantidadArchivos();
         ActualizarResumenBiblioteca(vistaBiblioteca_->Directorios());
 
         connect(
@@ -318,14 +332,24 @@ namespace Aplicacion
 
     void VentanaPrincipal::ActualizarResumenBiblioteca(const QStringList& directorios)
     {
+        QString resumen;
         if (directorios.isEmpty())
-            etiquetaResumenBiblioteca_->setText(QStringLiteral("Tu biblioteca está vacía."));
+            resumen = QStringLiteral("Tu biblioteca está vacía.");
         else if (directorios.size() == 1)
-            etiquetaResumenBiblioteca_->setText(QStringLiteral("1 carpeta configurada en tu biblioteca."));
+            resumen = QStringLiteral("1 carpeta configurada en tu biblioteca.");
         else
-            etiquetaResumenBiblioteca_->setText(
-                QStringLiteral("%1 carpetas configuradas en tu biblioteca.").arg(directorios.size())
-            );
+            resumen = QStringLiteral("%1 carpetas configuradas en tu biblioteca.").arg(directorios.size());
+
+        if (cantidadVideosBiblioteca_ >= 0 && !directorios.isEmpty())
+        {
+            resumen.chop(1);
+            if (cantidadVideosBiblioteca_ == 1)
+                resumen += QStringLiteral(" · 1 vídeo indexado.");
+            else
+                resumen += QStringLiteral(" · %1 vídeos indexados.").arg(cantidadVideosBiblioteca_);
+        }
+
+        etiquetaResumenBiblioteca_->setText(resumen);
     }
 
     void VentanaPrincipal::ActualizarInstancia(

@@ -5,6 +5,9 @@
 #include <utility>
 
 #include <QAbstractItemView>
+#include <QApplication>
+#include <QClipboard>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -13,7 +16,9 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QListWidgetItem>
+#include <QLineEdit>
 #include <QPushButton>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <QtConcurrentRun>
 
@@ -121,8 +126,34 @@ namespace Aplicacion
         listaArchivos_ = new QListWidget(panelContenido);
         listaArchivos_->setObjectName(QStringLiteral("ListaArchivosBiblioteca"));
         listaArchivos_->setAlternatingRowColors(true);
+        listaArchivos_->setSelectionMode(QAbstractItemView::SingleSelection);
         listaArchivos_->setMinimumHeight(160);
+
+        filtroArchivos_ = new QLineEdit(panelContenido);
+        filtroArchivos_->setObjectName(QStringLiteral("FiltroBiblioteca"));
+        filtroArchivos_->setPlaceholderText(QStringLiteral("Buscar por título o ubicación..."));
+        filtroArchivos_->setClearButtonEnabled(true);
+        disposicionContenido->addWidget(filtroArchivos_);
         disposicionContenido->addWidget(listaArchivos_, 1);
+
+        auto* disposicionAcciones = new QHBoxLayout;
+        botonAbrirArchivo_ = new QPushButton(QStringLiteral("Abrir vídeo"), panelContenido);
+        botonAbrirArchivo_->setObjectName(QStringLiteral("AbrirVideoBiblioteca"));
+        botonAbrirUbicacion_ = new QPushButton(QStringLiteral("Abrir carpeta"), panelContenido);
+        botonAbrirUbicacion_->setObjectName(QStringLiteral("AbrirUbicacionBiblioteca"));
+        botonCopiarRuta_ = new QPushButton(QStringLiteral("Copiar ruta"), panelContenido);
+        botonCopiarRuta_->setObjectName(QStringLiteral("CopiarRutaBiblioteca"));
+        botonAbrirArchivo_->setCursor(Qt::PointingHandCursor);
+        botonAbrirUbicacion_->setCursor(Qt::PointingHandCursor);
+        botonCopiarRuta_->setCursor(Qt::PointingHandCursor);
+        botonAbrirArchivo_->setEnabled(false);
+        botonAbrirUbicacion_->setEnabled(false);
+        botonCopiarRuta_->setEnabled(false);
+        disposicionAcciones->addWidget(botonAbrirArchivo_);
+        disposicionAcciones->addWidget(botonAbrirUbicacion_);
+        disposicionAcciones->addWidget(botonCopiarRuta_);
+        disposicionAcciones->addStretch();
+        disposicionContenido->addLayout(disposicionAcciones);
 
         estadoContenido_ = new QLabel(
             QStringLiteral("Añade una carpeta para indexar contenido."),
@@ -136,6 +167,28 @@ namespace Aplicacion
         disposicion->addStretch();
 
         connect(botonActualizar_, &QPushButton::clicked, this, &VistaBiblioteca::SolicitarIndexacion);
+        connect(filtroArchivos_, &QLineEdit::textChanged, this, &VistaBiblioteca::FiltrarArchivos);
+        connect(listaArchivos_, &QListWidget::currentRowChanged, this, [this]()
+        {
+            ActualizarAccionesArchivo();
+        });
+        connect(listaArchivos_, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* elemento)
+        {
+            if (elemento)
+                AbrirArchivo(elemento->data(Qt::UserRole).toString());
+        });
+        connect(botonAbrirArchivo_, &QPushButton::clicked, this, [this]()
+        {
+            AbrirArchivo(RutaArchivoSeleccionado());
+        });
+        connect(botonAbrirUbicacion_, &QPushButton::clicked, this, [this]()
+        {
+            AbrirUbicacion(RutaArchivoSeleccionado());
+        });
+        connect(botonCopiarRuta_, &QPushButton::clicked, this, [this]()
+        {
+            CopiarRuta(RutaArchivoSeleccionado());
+        });
         connect(botonAgregar, &QPushButton::clicked, this, &VistaBiblioteca::SeleccionarDirectorio);
         connect(
             &observadorIndexacion_,
@@ -165,6 +218,16 @@ namespace Aplicacion
     const QStringList& VistaBiblioteca::Directorios() const noexcept
     {
         return directorios_;
+    }
+
+    int VistaBiblioteca::CantidadArchivos() const noexcept
+    {
+        return static_cast<int>(archivos_.size());
+    }
+
+    bool VistaBiblioteca::EstaIndexando() const noexcept
+    {
+        return indexacionEnCurso_;
     }
 
     bool VistaBiblioteca::AgregarDirectorio(const QString& directorio, QString* error)
@@ -439,12 +502,54 @@ namespace Aplicacion
                 .arg(archivo.tamanoBytes));
         }
 
+        FiltrarArchivos(filtroArchivos_->text());
+    }
+
+    void VistaBiblioteca::FiltrarArchivos(const QString& filtro)
+    {
+        const QString consulta = filtro.trimmed();
+        int visibles = 0;
+
+        for (int indice = 0; indice < listaArchivos_->count(); ++indice)
+        {
+            QListWidgetItem* elemento = listaArchivos_->item(indice);
+            const QString ruta = elemento->data(Qt::UserRole).toString();
+            const bool coincide = consulta.isEmpty() ||
+                elemento->text().contains(consulta, Qt::CaseInsensitive) ||
+                ruta.contains(consulta, Qt::CaseInsensitive);
+
+            elemento->setHidden(!coincide);
+            if (coincide)
+                ++visibles;
+        }
+
+        if (const QListWidgetItem* seleccionado = listaArchivos_->currentItem();
+            seleccionado && seleccionado->isHidden())
+            listaArchivos_->setCurrentRow(-1);
+
+        ActualizarAccionesArchivo();
+        ActualizarEstadoContenido(visibles);
+    }
+
+    void VistaBiblioteca::ActualizarEstadoContenido(const int visibles)
+    {
         QString estado;
+        const QString filtro = filtroArchivos_->text().trimmed();
+
         if (archivos_.isEmpty())
         {
             estado = directorios_.isEmpty()
                 ? QStringLiteral("Añade una carpeta para indexar contenido.")
                 : QStringLiteral("No se han encontrado archivos de vídeo en las carpetas configuradas.");
+        }
+        else if (!filtro.isEmpty())
+        {
+            if (visibles == 0)
+                estado = QStringLiteral("No hay vídeos que coincidan con la búsqueda.");
+            else
+                estado = QStringLiteral("Mostrando %1 de %2 vídeos")
+                    .arg(visibles)
+                    .arg(archivos_.size());
         }
         else
         {
@@ -459,6 +564,55 @@ namespace Aplicacion
             estado += QStringLiteral(" · %1 carpetas no disponibles").arg(directoriosNoDisponibles_.size());
 
         estadoContenido_->setText(estado);
+        estadoContenido_->setStyleSheet({});
+    }
+
+    void VistaBiblioteca::ActualizarAccionesArchivo()
+    {
+        const bool haySeleccion = !RutaArchivoSeleccionado().isEmpty();
+        botonAbrirArchivo_->setEnabled(haySeleccion);
+        botonAbrirUbicacion_->setEnabled(haySeleccion);
+        botonCopiarRuta_->setEnabled(haySeleccion);
+    }
+
+    QString VistaBiblioteca::RutaArchivoSeleccionado() const
+    {
+        const QListWidgetItem* elemento = listaArchivos_->currentItem();
+        return elemento ? elemento->data(Qt::UserRole).toString() : QString{};
+    }
+
+    void VistaBiblioteca::AbrirArchivo(const QString& ruta)
+    {
+        if (ruta.isEmpty())
+            return;
+
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(ruta)))
+        {
+            estadoContenido_->setText(QStringLiteral("No se pudo abrir el vídeo con la aplicación predeterminada."));
+            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+        }
+    }
+
+    void VistaBiblioteca::AbrirUbicacion(const QString& ruta)
+    {
+        if (ruta.isEmpty())
+            return;
+
+        const QString directorio = QFileInfo(ruta).absolutePath();
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(directorio)))
+        {
+            estadoContenido_->setText(QStringLiteral("No se pudo abrir la carpeta del vídeo."));
+            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+        }
+    }
+
+    void VistaBiblioteca::CopiarRuta(const QString& ruta)
+    {
+        if (ruta.isEmpty())
+            return;
+
+        QApplication::clipboard()->setText(ruta);
+        estadoContenido_->setText(QStringLiteral("Ruta copiada al portapapeles."));
         estadoContenido_->setStyleSheet({});
     }
 }

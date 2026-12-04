@@ -327,6 +327,7 @@ if(BUILD_TESTING)
     target_link_libraries(PruebasVentanaPrincipal PRIVATE
         Qt6::Concurrent
         Qt6::Core
+        Qt6::Gui
         Qt6::Widgets
     )
 
@@ -375,6 +376,7 @@ if(BUILD_TESTING)
     target_link_libraries(PruebasBiblioteca PRIVATE
         Qt6::Concurrent
         Qt6::Core
+        Qt6::Gui
         Qt6::Widgets
     )
 
