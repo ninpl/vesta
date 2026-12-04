@@ -527,6 +527,8 @@ if(BUILD_TESTING)
     set_tests_properties(PruebasConfiguracion PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
+endif()
+
 if(BUILD_TESTING)
     add_executable(PruebasClienteAniList
         tests/PruebasClienteAniList.cpp
