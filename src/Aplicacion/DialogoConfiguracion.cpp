@@ -4,14 +4,17 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QDesktopServices>
 #include <QFrame>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHeaderView>
+#include <QInputDialog>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSpinBox>
@@ -21,6 +24,7 @@
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QVBoxLayout>
+#include <QUrl>
 
 namespace
 {
@@ -66,11 +70,42 @@ namespace
 
             auto* cuentas=new QGroupBox(QStringLiteral("Cuentas vinculadas"),contenedor);
             auto* layoutCuentas=new QFormLayout(cuentas);
+            auto* identificador = new QLineEdit(cuentas);
+            identificador->setObjectName(QStringLiteral("IdentificadorAplicacionAniList"));
+            identificador->setPlaceholderText(QStringLiteral("ID numérico de AniList Developers"));
+            identificador->setMaxLength(20);
+            layoutCuentas->addRow(QStringLiteral("ID de aplicación:"),identificador);
+
             auto* aniList = new QLineEdit(cuentas);
             aniList->setObjectName(QStringLiteral("UsuarioAniList"));
-            aniList->setPlaceholderText(QStringLiteral("Nombre de usuario"));
-            aniList->setEnabled(false);
+            aniList->setPlaceholderText(QStringLiteral("Sin conectar"));
+            aniList->setReadOnly(true);
             layoutCuentas->addRow(QStringLiteral("AniList:"),aniList);
+
+            auto* botonesCuenta = new QWidget(cuentas);
+            auto* disposicionBotones = new QHBoxLayout(botonesCuenta);
+            disposicionBotones->setContentsMargins(0,0,0,0);
+            auto* autorizar = new QPushButton(QStringLiteral("Autorizar cuenta"),botonesCuenta);
+            autorizar->setObjectName(QStringLiteral("AutorizarCuenta"));
+            autorizar->setEnabled(false);
+            auto* desconectar = new QPushButton(QStringLiteral("Desconectar"),botonesCuenta);
+            desconectar->setObjectName(QStringLiteral("DesconectarCuentaAniList"));
+            desconectar->setEnabled(false);
+            disposicionBotones->addWidget(autorizar);
+            disposicionBotones->addWidget(desconectar);
+            disposicionBotones->addStretch();
+            layoutCuentas->addRow(QString{},botonesCuenta);
+
+            auto* estadoCuenta = new QLabel(QStringLiteral("AniList no está conectado."),cuentas);
+            estadoCuenta->setObjectName(QStringLiteral("EstadoCuentaAniList"));
+            estadoCuenta->setWordWrap(true);
+            layoutCuentas->addRow(QString{},estadoCuenta);
+            auto* ayudaAniList = new QLabel(
+                QStringLiteral("Registra Vesta en AniList Developers con la URI de redirección "
+                    "https://anilist.co/api/v2/oauth/pin."), cuentas);
+            ayudaAniList->setWordWrap(true);
+            layoutCuentas->addRow(QString{},ayudaAniList);
+
             auto* kitsu = new QLineEdit(cuentas);
             kitsu->setObjectName(QStringLiteral("UsuarioKitsu"));
             kitsu->setPlaceholderText(QStringLiteral("Nombre de usuario"));
@@ -81,10 +116,6 @@ namespace
             myAnimeList->setPlaceholderText(QStringLiteral("Nombre de usuario"));
             myAnimeList->setEnabled(false);
             layoutCuentas->addRow(QStringLiteral("MyAnimeList:"),myAnimeList);
-            auto* autorizar=new QPushButton(QStringLiteral("Autorizar cuenta"),cuentas);
-            autorizar->setObjectName(QStringLiteral("AutorizarCuenta"));
-            autorizar->setEnabled(false);
-            layoutCuentas->addRow(QString{},autorizar);
             disposicion->addWidget(cuentas);
         }
         else if(titulo==QStringLiteral("Aplicación"))
@@ -271,8 +302,8 @@ namespace
 
 namespace Aplicacion
 {
-    DialogoConfiguracion::DialogoConfiguracion(QWidget* padre)
-        : QDialog(padre)
+    DialogoConfiguracion::DialogoConfiguracion(Base::Configuracion& configuracion, QWidget* padre)
+        : QDialog(padre), clienteAniList_(configuracion)
     {
         setObjectName(QStringLiteral("DialogoConfiguracion"));
         setWindowTitle(QStringLiteral("Configuración de Vesta"));
@@ -447,17 +478,53 @@ namespace Aplicacion
             }
         ));
 
+        identificadorAniList_ = findChild<QLineEdit*>(QStringLiteral("IdentificadorAplicacionAniList"));
+        usuarioAniList_ = findChild<QLineEdit*>(QStringLiteral("UsuarioAniList"));
+        botonAutorizarAniList_ = findChild<QPushButton*>(QStringLiteral("AutorizarCuenta"));
+        botonDesconectarAniList_ = findChild<QPushButton*>(QStringLiteral("DesconectarCuentaAniList"));
+        estadoAniList_ = findChild<QLabel*>(QStringLiteral("EstadoCuentaAniList"));
+
+        if (identificadorAniList_)
+            identificadorAniList_->setText(clienteAniList_.IdentificadorAplicacion());
+
+        connect(identificadorAniList_, &QLineEdit::textChanged, this,
+            [this]() { ActualizarEstadoAniList(); });
+        connect(botonAutorizarAniList_, &QPushButton::clicked,
+            this, &DialogoConfiguracion::AutorizarAniList);
+        connect(botonDesconectarAniList_, &QPushButton::clicked,
+            this, &DialogoConfiguracion::DesconectarAniList);
+        connect(&clienteAniList_, &Anime::ClienteAniList::CuentaCambiada,
+            this, [this]() { ActualizarEstadoAniList(); });
+        connect(&clienteAniList_, &Anime::ClienteAniList::AutorizacionTerminada,
+            this, [this](const bool correcta, const QString& error)
+            {
+                autorizandoAniList_ = false;
+                ActualizarEstadoAniList();
+                if (correcta)
+                {
+                    if (estado_) estado_->setText(QStringLiteral("Cuenta AniList conectada."));
+                }
+                else
+                {
+                    if (estado_) estado_->setText(QStringLiteral("No se pudo conectar con AniList."));
+                    QMessageBox::warning(this, QStringLiteral("AniList"), error);
+                }
+            });
+        ActualizarEstadoAniList();
+
         connect(categorias_, &QTreeWidget::currentItemChanged, this,
             [this](QTreeWidgetItem* actual, QTreeWidgetItem*)
             {
                 CambiarCategoria(actual);
             });
-        connect(botones, &QDialogButtonBox::accepted, this, &QDialog::accept);
-        connect(botones, &QDialogButtonBox::rejected, this, &QDialog::reject);
-        connect(botones->button(QDialogButtonBox::Apply), &QPushButton::clicked, this, [this]()
+        connect(botones, &QDialogButtonBox::accepted, this, [this]()
         {
-            estado_->setText(QStringLiteral("La persistencia de estas opciones se conectará a sus módulos."));
+            if (GuardarConfiguracion())
+                accept();
         });
+        connect(botones, &QDialogButtonBox::rejected, this, &QDialog::reject);
+        connect(botones->button(QDialogButtonBox::Apply), &QPushButton::clicked,
+            this, [this]() { GuardarConfiguracion(); });
 
         categorias_->expandAll();
         categorias_->setCurrentItem(cuentas);
@@ -544,5 +611,123 @@ namespace Aplicacion
         tituloPagina_->setText(pagina->property("titulo").toString());
         const auto* introduccion = pagina->findChild<QLabel*>(QStringLiteral("IntroduccionConfiguracion"));
         descripcionPagina_->setText(introduccion ? introduccion->text() : QString{});
+    }
+}
+
+namespace Aplicacion
+{
+    bool DialogoConfiguracion::GuardarConfiguracion()
+    {
+        if (!identificadorAniList_)
+            return true;
+
+        QString error;
+        if (!clienteAniList_.EstablecerIdentificadorAplicacion(
+            identificadorAniList_->text(), &error))
+        {
+            QMessageBox::warning(this, QStringLiteral("AniList"), error);
+            return false;
+        }
+
+        ActualizarEstadoAniList();
+        if (estado_)
+            estado_->setText(QStringLiteral("Configuración guardada."));
+        return true;
+    }
+
+    void DialogoConfiguracion::AutorizarAniList()
+    {
+        if (!GuardarConfiguracion())
+            return;
+
+        const QUrl url = Anime::ClienteAniList::UrlAutorizacion(
+            clienteAniList_.IdentificadorAplicacion());
+        if (!url.isValid() || url.isEmpty())
+        {
+            QMessageBox::warning(this, QStringLiteral("AniList"),
+                QStringLiteral("Introduce el ID de aplicación registrado en AniList Developers."));
+            return;
+        }
+
+        if (!QDesktopServices::openUrl(url))
+        {
+            QMessageBox::warning(this, QStringLiteral("AniList"),
+                QStringLiteral("No se pudo abrir la página de autorización en el navegador."));
+            return;
+        }
+
+        bool aceptado = false;
+        const QString token = QInputDialog::getText(
+            this,
+            QStringLiteral("Autorizar AniList"),
+            QStringLiteral("Pega el token de acceso o la URL completa de la página de autorización:"),
+            QLineEdit::Password,
+            QString{},
+            &aceptado);
+        if (!aceptado || token.trimmed().isEmpty())
+            return;
+
+        autorizandoAniList_ = true;
+        ActualizarEstadoAniList();
+        if (estado_)
+            estado_->setText(QStringLiteral("Validando la cuenta de AniList..."));
+        clienteAniList_.Autorizar(token);
+    }
+
+    void DialogoConfiguracion::DesconectarAniList()
+    {
+        if (!clienteAniList_.EstaAutenticado())
+            return;
+
+        if (QMessageBox::question(
+            this,
+            QStringLiteral("Desconectar AniList"),
+            QStringLiteral("¿Quieres eliminar la sesión guardada de AniList?")) != QMessageBox::Yes)
+            return;
+
+        QString error;
+        if (!clienteAniList_.Desconectar(&error))
+        {
+            QMessageBox::warning(this, QStringLiteral("AniList"), error);
+            return;
+        }
+
+        ActualizarEstadoAniList();
+        if (estado_)
+            estado_->setText(QStringLiteral("Cuenta AniList desconectada."));
+    }
+
+    void DialogoConfiguracion::ActualizarEstadoAniList()
+    {
+        if (!identificadorAniList_)
+            return;
+
+        bool idValido = false;
+        const qulonglong numero = identificadorAniList_->text().trimmed().toULongLong(&idValido);
+        idValido = idValido && numero > 0;
+
+        const bool autenticado = clienteAniList_.EstaAutenticado();
+        if (usuarioAniList_)
+            usuarioAniList_->setText(clienteAniList_.Usuario());
+        if (botonAutorizarAniList_)
+        {
+            botonAutorizarAniList_->setEnabled(idValido && !autorizandoAniList_);
+            botonAutorizarAniList_->setText(
+                autenticado ? QStringLiteral("Volver a autorizar") : QStringLiteral("Autorizar cuenta"));
+        }
+        if (botonDesconectarAniList_)
+            botonDesconectarAniList_->setEnabled(autenticado && !autorizandoAniList_);
+
+        if (estadoAniList_)
+        {
+            if (autorizandoAniList_)
+                estadoAniList_->setText(QStringLiteral("Validando la cuenta..."));
+            else if (autenticado)
+                estadoAniList_->setText(QStringLiteral("Conectado como %1.").arg(clienteAniList_.Usuario()));
+            else if (!idValido)
+                estadoAniList_->setText(QStringLiteral("Introduce el ID de aplicación registrado en AniList."));
+            else
+                estadoAniList_->setText(QStringLiteral("AniList no está conectado."));
+        }
     }
 }

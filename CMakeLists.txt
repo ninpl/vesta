@@ -42,6 +42,8 @@ add_executable(Vesta
     src/Anime/RelacionesAnime.h
     src/Anime/ListaAnime.cpp
     src/Anime/ListaAnime.h
+    src/Anime/ClienteAniList.cpp
+    src/Anime/ClienteAniList.h
     res/Recursos.qrc
     src/Texto/NormalizacionUnicode.cpp
     src/Texto/NormalizacionUnicode.h
@@ -311,6 +313,8 @@ if(BUILD_TESTING)
         tests/PruebasVentanaPrincipal.cpp
         src/Aplicacion/DialogoConfiguracion.cpp
         src/Aplicacion/DialogoConfiguracion.h
+        src/Anime/ClienteAniList.cpp
+        src/Anime/ClienteAniList.h
         src/Aplicacion/VentanaPrincipal.cpp
         src/Aplicacion/VentanaPrincipal.h
         src/Anime/ListaAnime.cpp
@@ -340,6 +344,7 @@ if(BUILD_TESTING)
         Qt6::Concurrent
         Qt6::Core
         Qt6::Gui
+        Qt6::Network
         Qt6::Widgets
     )
 
@@ -484,6 +489,10 @@ if(BUILD_TESTING)
         tests/PruebasConfiguracion.cpp
         src/Aplicacion/DialogoConfiguracion.cpp
         src/Aplicacion/DialogoConfiguracion.h
+        src/Anime/ClienteAniList.cpp
+        src/Anime/ClienteAniList.h
+        src/Base/Configuracion.cpp
+        src/Base/Configuracion.h
     )
 
     target_include_directories(PruebasConfiguracion PRIVATE
@@ -493,6 +502,7 @@ if(BUILD_TESTING)
     target_link_libraries(PruebasConfiguracion PRIVATE
         Qt6::Core
         Qt6::Gui
+        Qt6::Network
         Qt6::Widgets
     )
 
@@ -517,6 +527,41 @@ if(BUILD_TESTING)
     set_tests_properties(PruebasConfiguracion PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
+if(BUILD_TESTING)
+    add_executable(PruebasClienteAniList
+        tests/PruebasClienteAniList.cpp
+        src/Anime/ClienteAniList.cpp
+        src/Anime/ClienteAniList.h
+        src/Base/Configuracion.cpp
+        src/Base/Configuracion.h
+    )
+
+    target_include_directories(PruebasClienteAniList PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasClienteAniList PRIVATE
+        Qt6::Core
+        Qt6::Network
+    )
+    target_compile_features(PruebasClienteAniList PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasClienteAniList PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasClienteAniList PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasClienteAniList COMMAND PruebasClienteAniList)
 endif()
 
 if(BUILD_TESTING)

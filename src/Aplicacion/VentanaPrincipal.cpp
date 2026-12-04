@@ -599,7 +599,7 @@ namespace Aplicacion
         connect(busquedaGlobal_, &QLineEdit::returnPressed, this, [this]() { CambiarPagina(Busqueda); });
         connect(ajustes, &QPushButton::clicked, this, [this]()
         {
-            DialogoConfiguracion dialogo(this);
+            DialogoConfiguracion dialogo(configuracion_, this);
             dialogo.exec();
         });
         connect(accionInicio, &QAction::triggered, this, [this]() { CambiarPagina(Inicio); });
@@ -631,7 +631,7 @@ namespace Aplicacion
         connect(accionSalir, &QAction::triggered, this, &QWidget::close);
         connect(accionConfiguracionMenu, &QAction::triggered, this, [this]()
         {
-            DialogoConfiguracion dialogo(this);
+            DialogoConfiguracion dialogo(configuracion_, this);
             dialogo.exec();
         });
         connect(accionAcercaDe, &QAction::triggered, this, [this]()

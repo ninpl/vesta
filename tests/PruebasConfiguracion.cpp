@@ -1,5 +1,8 @@
 #include <cstdio>
 #include <QApplication>
+#include <QDialogButtonBox>
+#include <QLabel>
+#include <QTemporaryDir>
 #include <QHeaderView>
 #include <QCheckBox>
 #include <QComboBox>
@@ -12,6 +15,7 @@
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include "Aplicacion/DialogoConfiguracion.h"
+#include "Base/Configuracion.h"
 
 namespace
 {
@@ -26,7 +30,11 @@ int main(int argc, char* argv[])
 {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QApplication aplicacion(argc, argv);
-    Aplicacion::DialogoConfiguracion dialogo;
+    QTemporaryDir temporal;
+    if (!temporal.isValid())
+        return 1;
+    Base::Configuracion configuracion(temporal.filePath(QStringLiteral("configuracion.ini")));
+    Aplicacion::DialogoConfiguracion dialogo(configuracion);
     auto* categorias = dialogo.findChild<QTreeWidget*>(QStringLiteral("CategoriasConfiguracion"));
     auto* paginas = dialogo.findChild<QStackedWidget*>(QStringLiteral("PaginasConfiguracion"));
     auto* opciones = dialogo.findChild<QTableWidget*>(QStringLiteral("OpcionesAvanzadas"));
@@ -36,6 +44,8 @@ int main(int argc, char* argv[])
     correcto &= Comprobar(
         dialogo.findChild<QComboBox*>(QStringLiteral("ServicioPredeterminado")) &&
         dialogo.findChild<QLineEdit*>(QStringLiteral("UsuarioAniList")) &&
+        dialogo.findChild<QLineEdit*>(QStringLiteral("IdentificadorAplicacionAniList")) &&
+        dialogo.findChild<QLabel*>(QStringLiteral("EstadoCuentaAniList")) &&
         dialogo.findChild<QComboBox*>(QStringLiteral("EsquemaColor")) &&
         dialogo.findChild<QCheckBox*>(QStringLiteral("OcultarContenidoAdulto")) &&
         dialogo.findChild<QListWidget*>(QStringLiteral("DirectoriosConfiguracion")) &&
@@ -49,11 +59,26 @@ int main(int argc, char* argv[])
         dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteCache")),
         "Crear formularios de cuentas, aplicación, biblioteca, detección, compartir y caché");
     auto* autorizar = dialogo.findChild<QPushButton*>(QStringLiteral("AutorizarCuenta"));
+    auto* identificador = dialogo.findChild<QLineEdit*>(QStringLiteral("IdentificadorAplicacionAniList"));
+    auto* desconectar = dialogo.findChild<QPushButton*>(QStringLiteral("DesconectarCuentaAniList"));
     auto* deteccion = dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionActivada"));
     auto* limpiar = dialogo.findChild<QPushButton*>(QStringLiteral("LimpiarCache"));
-    correcto &= Comprobar(autorizar && !autorizar->isEnabled() && deteccion && !deteccion->isEnabled() &&
-        limpiar && !limpiar->isEnabled(),
-        "Mantener desactivados los controles sin integración funcional");
+    correcto &= Comprobar(autorizar && !autorizar->isEnabled() && desconectar && !desconectar->isEnabled() &&
+        identificador && deteccion && !deteccion->isEnabled() && limpiar && !limpiar->isEnabled(),
+        "Habilitar la autorización de AniList solo con un ID de aplicación válido");
+    if (identificador && autorizar)
+    {
+        identificador->setText(QStringLiteral("no-es-un-id"));
+        correcto &= Comprobar(!autorizar->isEnabled(), "Rechazar IDs de aplicación no numéricos");
+        identificador->setText(QStringLiteral("98765"));
+        correcto &= Comprobar(autorizar->isEnabled(), "Habilitar la autorización con un ID válido");
+        if (auto* botones = dialogo.findChild<QDialogButtonBox*>(QStringLiteral("BotonesConfiguracion")))
+            botones->button(QDialogButtonBox::Apply)->click();
+        correcto &= Comprobar(
+            configuracion.Obtener(QStringLiteral("Cuentas/AniList/IdentificadorAplicacion")).toString() ==
+                QStringLiteral("98765"),
+            "Persistir el ID de aplicación de AniList");
+    }
     correcto &= Comprobar(opciones && opciones->verticalHeader()->isHidden(),
         "Ocultar los encabezados verticales de la tabla de opciones avanzadas");
     if (categorias)

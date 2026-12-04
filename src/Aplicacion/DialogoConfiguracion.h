@@ -1,21 +1,26 @@
 #pragma once
 
 #include <QDialog>
+#include "Anime/ClienteAniList.h"
 #include <QString>
 #include <QStringList>
 
 class QLabel;
+class QLineEdit;
+class QPushButton;
 class QStackedWidget;
 class QTreeWidget;
 class QTreeWidgetItem;
 class QWidget;
+
+namespace Base { class Configuracion; }
 
 namespace Aplicacion
 {
     class DialogoConfiguracion final : public QDialog
     {
     public:
-        explicit DialogoConfiguracion(QWidget* padre = nullptr);
+        explicit DialogoConfiguracion(Base::Configuracion& configuracion, QWidget* padre = nullptr);
 
     private:
         [[nodiscard]] QWidget* CrearPagina(
@@ -30,6 +35,18 @@ namespace Aplicacion
             bool disponible = true
         );
         void CambiarCategoria(QTreeWidgetItem* elemento);
+        void AutorizarAniList();
+        void DesconectarAniList();
+        void ActualizarEstadoAniList();
+        [[nodiscard]] bool GuardarConfiguracion();
+
+        Anime::ClienteAniList clienteAniList_;
+        QLineEdit* identificadorAniList_{};
+        QLineEdit* usuarioAniList_{};
+        QPushButton* botonAutorizarAniList_{};
+        QPushButton* botonDesconectarAniList_{};
+        QLabel* estadoAniList_{};
+        bool autorizandoAniList_{};
 
         QTreeWidget* categorias_{};
         QStackedWidget* paginas_{};
