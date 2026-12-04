@@ -1,16 +1,24 @@
 #include "Anime/ClienteAniList.h"
 
+#include <QDateTime>
+#include <QHash>
 #include <QJsonArray>
+#include <QJsonValue>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
 #include <QByteArray>
 #include <QList>
 #include <QNetworkReply>
+#include <QTimer>
 #include <QNetworkRequest>
 #include <QStringList>
 #include <QUrlQuery>
+#include <QStringList>
 #include <QVariant>
+
+#include <limits>
+#include <utility>
 
 #include "Base/Configuracion.h"
 
@@ -20,6 +28,59 @@ namespace
     constexpr auto ClaveToken = "Cuentas/AniList/Token";
     constexpr auto ClaveIdUsuario = "Cuentas/AniList/IdUsuario";
     constexpr auto ClaveUsuario = "Cuentas/AniList/Usuario";
+    constexpr int EntradasPorTrozoAniList = 500;
+    constexpr int EsperaEntreTrozosAniListMs = 2100;
+    constexpr int MaximoTrozosAniList = 32;
+    constexpr int MaximoEntradasAniList = 11000;
+
+    bool LeerEnteroJson(const QJsonValue& valor, int& resultado, const bool permitirNulo = false)
+    {
+        if (permitirNulo && (valor.isNull() || valor.isUndefined()))
+        {
+            resultado = 0;
+            return true;
+        }
+        if (!valor.isDouble())
+            return false;
+
+        const double numero = valor.toDouble();
+        if (numero < std::numeric_limits<int>::min() ||
+            numero > std::numeric_limits<int>::max() ||
+            numero != static_cast<int>(numero))
+            return false;
+
+        resultado = static_cast<int>(numero);
+        return true;
+    }
+
+    bool MismasDatosAniList(const Anime::EntradaListaAnime& izquierda,
+        const Anime::EntradaListaAnime& derecha)
+    {
+        return izquierda.identificadorAniList == derecha.identificadorAniList &&
+            izquierda.identificadorEntradaAniList == derecha.identificadorEntradaAniList &&
+            izquierda.titulo == derecha.titulo &&
+            izquierda.estado == derecha.estado &&
+            izquierda.episodiosVistos == derecha.episodiosVistos &&
+            izquierda.episodiosTotales == derecha.episodiosTotales &&
+            izquierda.puntuacion == derecha.puntuacion;
+    }
+
+    bool ConvertirEstadoAniList(const QString& estado, Anime::EstadoListaAnime& resultado)
+    {
+        if (estado == QStringLiteral("CURRENT") || estado == QStringLiteral("REPEATING"))
+            resultado = Anime::EstadoListaAnime::Viendo;
+        else if (estado == QStringLiteral("COMPLETED"))
+            resultado = Anime::EstadoListaAnime::Completado;
+        else if (estado == QStringLiteral("PAUSED"))
+            resultado = Anime::EstadoListaAnime::EnEspera;
+        else if (estado == QStringLiteral("DROPPED"))
+            resultado = Anime::EstadoListaAnime::Abandonado;
+        else if (estado == QStringLiteral("PLANNING"))
+            resultado = Anime::EstadoListaAnime::PorVer;
+        else
+            return false;
+        return true;
+    }
 
     bool GuardarValor(
         Base::Configuracion& configuracion,
@@ -137,14 +198,18 @@ namespace Anime
                 QNetworkRequest::HttpStatusCodeAttribute).toInt();
             const auto errorRed = respuesta->error();
             const QString detalleRed = respuesta->errorString();
+            const int segundosReintento = respuesta->rawHeader("Retry-After").toInt();
             const QByteArray contenido = respuesta->readAll();
             respuesta->deleteLater();
 
             if (errorRed != QNetworkReply::NoError)
             {
-                const QString mensaje = codigoHttp == 401 || codigoHttp == 403
+                const QString mensaje = codigoHttp == 401
                     ? QStringLiteral("AniList rechazó el token. Autoriza Vesta de nuevo.")
-                    : QStringLiteral("No se pudo validar la cuenta de AniList: %1").arg(detalleRed);
+                    : codigoHttp == 429
+                        ? QStringLiteral("AniList ha limitado las peticiones. Vuelve a intentarlo en %1 s.")
+                            .arg(segundosReintento > 0 ? segundosReintento : 60)
+                        : QStringLiteral("No se pudo validar la cuenta de AniList: %1").arg(detalleRed);
                 emit AutorizacionTerminada(false, mensaje);
                 return;
             }
@@ -193,6 +258,339 @@ namespace Anime
             emit CuentaCambiada();
             emit AutorizacionTerminada(true, {});
         });
+    }
+
+    void ClienteAniList::DescargarLista()
+    {
+        if (!EstaAutenticado())
+        {
+            emit ListaDescargada(
+                false, {}, QStringLiteral("Conecta una cuenta de AniList antes de sincronizar."));
+            return;
+        }
+        if (solicitud_)
+        {
+            emit ListaDescargada(
+                false, {}, QStringLiteral("Ya hay una solicitud de AniList en curso."));
+            return;
+        }
+
+        SolicitarLista(1, {});
+    }
+
+    void ClienteAniList::SolicitarLista(
+        const int trozo, QVector<EntradaListaAnime> entradas)
+    {
+        if (trozo > MaximoTrozosAniList)
+        {
+            emit ListaDescargada(
+                false, {}, QStringLiteral("La lista de AniList supera el límite seguro de bloques."));
+            return;
+        }
+
+        static const QString consulta = QString::fromUtf8(R"graphql(
+            query ($userName: String!, $type: MediaType!, $chunk: Int, $perChunk: Int) {
+              MediaListCollection(
+                userName: $userName,
+                type: $type,
+                chunk: $chunk,
+                perChunk: $perChunk
+              ) {
+                hasNextChunk
+                lists {
+                  entries {
+                    id
+                    status
+                    score(format: POINT_10)
+                    progress
+                    media {
+                      id
+                      episodes
+                      title {
+                        english
+                        romaji
+                        native
+                      }
+                    }
+                  }
+                }
+              }
+            }
+        )graphql");
+
+        const QJsonObject variables{
+            {QStringLiteral("userName"), Usuario()},
+            {QStringLiteral("type"), QStringLiteral("ANIME")},
+            {QStringLiteral("chunk"), trozo},
+            {QStringLiteral("perChunk"), EntradasPorTrozoAniList}
+        };
+        const QJsonObject datos{
+            {QStringLiteral("query"), consulta},
+            {QStringLiteral("variables"), variables}
+        };
+
+        QNetworkRequest peticion(QUrl(QStringLiteral("https://graphql.anilist.co")));
+        peticion.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+        peticion.setRawHeader("Accept", "application/json");
+        peticion.setRawHeader("Authorization", QByteArrayLiteral("Bearer ") + Token().toUtf8());
+        solicitud_ = red_.post(
+            peticion, QJsonDocument(datos).toJson(QJsonDocument::Compact));
+
+        connect(solicitud_, &QNetworkReply::finished, this,
+            [this, trozo, entradas = std::move(entradas)]() mutable
+            {
+                QNetworkReply* respuesta = solicitud_;
+                solicitud_ = nullptr;
+                if (!respuesta)
+                    return;
+
+                const int codigoHttp = respuesta->attribute(
+                    QNetworkRequest::HttpStatusCodeAttribute).toInt();
+                const auto errorRed = respuesta->error();
+                const QString detalleRed = respuesta->errorString();
+                const int segundosReintento = respuesta->rawHeader("Retry-After").toInt();
+                const QByteArray contenido = respuesta->readAll();
+                respuesta->deleteLater();
+
+                if (errorRed != QNetworkReply::NoError)
+                {
+                    const QString mensaje = codigoHttp == 401
+                        ? QStringLiteral("AniList rechazó la sesión. Vuelve a autorizar Vesta.")
+                        : codigoHttp == 429
+                            ? QStringLiteral("AniList ha limitado las peticiones. Vuelve a intentarlo en %1 s.")
+                                .arg(segundosReintento > 0 ? segundosReintento : 60)
+                            : QStringLiteral("No se pudo descargar la lista de AniList: %1").arg(detalleRed);
+                    emit ListaDescargada(false, {}, mensaje);
+                    return;
+                }
+
+                QVector<EntradaListaAnime> recibidas;
+                bool haySiguiente = false;
+                QString error;
+                if (!AnalizarLista(contenido, recibidas, haySiguiente, &error))
+                {
+                    emit ListaDescargada(false, {}, error);
+                    return;
+                }
+
+                QHash<int, qsizetype> indicesEntradas;
+                QHash<int, qsizetype> indicesAnime;
+                indicesEntradas.reserve(entradas.size() + recibidas.size());
+                indicesAnime.reserve(entradas.size() + recibidas.size());
+                for (qsizetype indice = 0; indice < entradas.size(); ++indice)
+                {
+                    indicesEntradas.insert(entradas.at(indice).identificadorEntradaAniList, indice);
+                    indicesAnime.insert(entradas.at(indice).identificadorAniList, indice);
+                }
+
+                for (const EntradaListaAnime& entrada : recibidas)
+                {
+                    if (indicesEntradas.contains(entrada.identificadorEntradaAniList))
+                    {
+                        const qsizetype indice = indicesEntradas.value(entrada.identificadorEntradaAniList);
+                        if (!MismasDatosAniList(entradas.at(indice), entrada))
+                        {
+                            emit ListaDescargada(false, {},
+                                QStringLiteral("AniList devolvió datos contradictorios para una misma entrada."));
+                            return;
+                        }
+                        continue;
+                    }
+                    if (indicesAnime.contains(entrada.identificadorAniList))
+                    {
+                        emit ListaDescargada(false, {},
+                            QStringLiteral("AniList devolvió más de una entrada para el mismo anime."));
+                        return;
+                    }
+
+                    const qsizetype indice = entradas.size();
+                    entradas.append(entrada);
+                    indicesEntradas.insert(entrada.identificadorEntradaAniList, indice);
+                    indicesAnime.insert(entrada.identificadorAniList, indice);
+                }
+
+                if (haySiguiente)
+                {
+                    if (trozo >= MaximoTrozosAniList)
+                    {
+                        emit ListaDescargada(false, {},
+                            QStringLiteral("AniList indicó más bloques de los permitidos para una sincronización."));
+                        return;
+                    }
+                    QTimer::singleShot(EsperaEntreTrozosAniListMs, this,
+                        [this, trozo, entradas = std::move(entradas)]() mutable
+                        {
+                            SolicitarLista(trozo + 1, std::move(entradas));
+                        });
+                    return;
+                }
+
+                if (entradas.size() >= MaximoEntradasAniList)
+                {
+                    emit ListaDescargada(false, {},
+                        QStringLiteral("AniList limita esta consulta a 11.000 entradas. "
+                            "Vesta no aplicará una instantánea posiblemente incompleta para evitar retirar elementos."));
+                    return;
+                }
+
+                emit ListaDescargada(true, entradas, {});
+            });
+    }
+
+    bool ClienteAniList::AnalizarLista(
+        const QByteArray& respuesta,
+        QVector<EntradaListaAnime>& entradas,
+        bool& haySiguiente,
+        QString* error)
+    {
+        entradas.clear();
+        haySiguiente = false;
+        if (error)
+            error->clear();
+
+        QJsonParseError errorJson;
+        const QJsonDocument documento = QJsonDocument::fromJson(respuesta, &errorJson);
+        if (errorJson.error != QJsonParseError::NoError || !documento.isObject())
+        {
+            if (error)
+                *error = QStringLiteral("AniList devolvió una respuesta JSON no válida.");
+            return false;
+        }
+
+        const QJsonObject objeto = documento.object();
+        const QJsonArray errores = objeto.value(QStringLiteral("errors")).toArray();
+        if (!errores.isEmpty())
+        {
+            const QString detalle = errores.first().toObject()
+                .value(QStringLiteral("message")).toString();
+            if (error)
+                *error = detalle.isEmpty()
+                    ? QStringLiteral("AniList devolvió un error al consultar la lista.")
+                    : QStringLiteral("AniList no pudo consultar la lista: %1").arg(detalle);
+            return false;
+        }
+
+        const QJsonObject datos = objeto.value(QStringLiteral("data")).toObject();
+        const QJsonObject coleccion = datos.value(QStringLiteral("MediaListCollection")).toObject();
+        const QJsonValue valorListas = coleccion.value(QStringLiteral("lists"));
+        const QJsonValue valorSiguiente = coleccion.value(QStringLiteral("hasNextChunk"));
+        if (!datos.contains(QStringLiteral("MediaListCollection")) ||
+            !valorListas.isArray() || !valorSiguiente.isBool())
+        {
+            if (error)
+                *error = QStringLiteral("La respuesta de AniList no contiene una colección de listas completa.");
+            return false;
+        }
+
+        haySiguiente = valorSiguiente.toBool();
+        QHash<int, qsizetype> indicesEntradas;
+        QHash<int, qsizetype> indicesAnime;
+        const QJsonArray listas = valorListas.toArray();
+
+        for (const QJsonValue& valorLista : listas)
+        {
+            if (!valorLista.isObject() ||
+                !valorLista.toObject().value(QStringLiteral("entries")).isArray())
+            {
+                if (error)
+                    *error = QStringLiteral("AniList devolvió un grupo de lista incompleto.");
+                return false;
+            }
+
+            const QJsonArray registros = valorLista.toObject()
+                .value(QStringLiteral("entries")).toArray();
+            for (const QJsonValue& valorRegistro : registros)
+            {
+                if (!valorRegistro.isObject())
+                {
+                    if (error)
+                        *error = QStringLiteral("AniList devolvió una entrada de lista no válida.");
+                    return false;
+                }
+
+                const QJsonObject registro = valorRegistro.toObject();
+                const QJsonObject media = registro.value(QStringLiteral("media")).toObject();
+                const QJsonObject titulo = media.value(QStringLiteral("title")).toObject();
+
+                EntradaListaAnime entrada;
+                if (!LeerEnteroJson(registro.value(QStringLiteral("id")), entrada.identificadorEntradaAniList) ||
+                    !LeerEnteroJson(media.value(QStringLiteral("id")), entrada.identificadorAniList) ||
+                    !LeerEnteroJson(registro.value(QStringLiteral("progress")), entrada.episodiosVistos) ||
+                    !LeerEnteroJson(media.value(QStringLiteral("episodes")), entrada.episodiosTotales, true) ||
+                    entrada.identificadorEntradaAniList <= 0 || entrada.identificadorAniList <= 0 ||
+                    entrada.episodiosVistos < 0 || entrada.episodiosTotales < 0)
+                {
+                    if (error)
+                        *error = QStringLiteral("AniList devolvió identificadores o progreso no válidos.");
+                    return false;
+                }
+
+                if (!ConvertirEstadoAniList(
+                    registro.value(QStringLiteral("status")).toString(), entrada.estado))
+                {
+                    if (error)
+                        *error = QStringLiteral("AniList devolvió un estado de lista no reconocido.");
+                    return false;
+                }
+
+                const QJsonValue valorPuntuacion = registro.value(QStringLiteral("score"));
+                if (valorPuntuacion.isNull() || valorPuntuacion.isUndefined())
+                    entrada.puntuacion = -1;
+                else
+                {
+                    if (!valorPuntuacion.isDouble() || valorPuntuacion.toDouble() < 0.0 ||
+                        valorPuntuacion.toDouble() > 10.0)
+                    {
+                        if (error)
+                            *error = QStringLiteral("AniList devolvió una puntuación fuera del intervalo 0-10.");
+                        return false;
+                    }
+                    const double puntuacion = valorPuntuacion.toDouble();
+                    entrada.puntuacion = puntuacion == 0.0
+                        ? -1 : static_cast<int>(puntuacion + 0.5);
+                }
+
+                entrada.titulo = titulo.value(QStringLiteral("english")).toString().trimmed();
+                if (entrada.titulo.isEmpty())
+                    entrada.titulo = titulo.value(QStringLiteral("romaji")).toString().trimmed();
+                if (entrada.titulo.isEmpty())
+                    entrada.titulo = titulo.value(QStringLiteral("native")).toString().trimmed();
+                if (entrada.titulo.isEmpty())
+                {
+                    if (error)
+                        *error = QStringLiteral("AniList devolvió un anime sin título utilizable.");
+                    return false;
+                }
+
+                entrada.ultimaActualizacion = QDateTime::currentDateTime();
+                if (indicesEntradas.contains(entrada.identificadorEntradaAniList))
+                {
+                    const qsizetype indice = indicesEntradas.value(entrada.identificadorEntradaAniList);
+                    if (!MismasDatosAniList(entradas.at(indice), entrada))
+                    {
+                        if (error)
+                            *error = QStringLiteral("AniList devolvió datos contradictorios para una entrada repetida.");
+                        entradas.clear();
+                        return false;
+                    }
+                    continue;
+                }
+                if (indicesAnime.contains(entrada.identificadorAniList))
+                {
+                    if (error)
+                        *error = QStringLiteral("AniList devolvió varias entradas para el mismo anime.");
+                    entradas.clear();
+                    return false;
+                }
+
+                const qsizetype indice = entradas.size();
+                entradas.append(std::move(entrada));
+                indicesEntradas.insert(entradas.at(indice).identificadorEntradaAniList, indice);
+                indicesAnime.insert(entradas.at(indice).identificadorAniList, indice);
+            }
+        }
+
+        return true;
     }
 
     bool ClienteAniList::Desconectar(QString* error)

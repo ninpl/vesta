@@ -25,6 +25,8 @@ namespace Anime
     struct EntradaListaAnime
     {
         QString identificador;
+        int identificadorAniList{};
+        int identificadorEntradaAniList{};
         QString titulo;
         EstadoListaAnime estado{EstadoListaAnime::PorVer};
         int episodiosVistos{};
@@ -55,6 +57,14 @@ namespace Anime
         /// Elimina una entrada sin afectar a los archivos de la biblioteca multimedia.
         /// </summary>
         [[nodiscard]] bool Eliminar(const QString& identificador, QString* error = nullptr);
+
+        /// <summary>
+        /// Importa una instantánea completa de AniList y conserva las entradas exclusivamente locales.
+        /// </summary>
+        [[nodiscard]] bool SincronizarAniList(
+            const QVector<EntradaListaAnime>& entradasRemotas,
+            int* agregadas = nullptr, int* actualizadas = nullptr,
+            int* eliminadas = nullptr, QString* error = nullptr);
 
     private:
         void Cargar();

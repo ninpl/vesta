@@ -1,5 +1,7 @@
 #include <cstdio>
 
+#include <algorithm>
+
 #include <QCoreApplication>
 #include <QTemporaryDir>
 #include <QUrlQuery>
@@ -73,5 +75,123 @@ int main(int argc, char* argv[])
 
     correcto &= Comprobar(cliente.Desconectar(&error) && !cliente.EstaAutenticado(),
         "Eliminar la sesión local de AniList");
+
+    const QByteArray respuestaLista = R"json({
+        "data": {
+            "MediaListCollection": {
+                "hasNextChunk": true,
+                "lists": [
+                    {
+                        "entries": [
+                            {
+                                "id": 101,
+                                "status": "CURRENT",
+                                "score": 9,
+                                "progress": 8,
+                                "media": {
+                                    "id": 1,
+                                    "episodes": 26,
+                                    "title": {"english": "Cowboy Bebop", "romaji": "Cowboy Bebop", "native": "カウボーイビバップ"}
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "entries": [
+                            {
+                                "id": 101,
+                                "status": "CURRENT",
+                                "score": 9,
+                                "progress": 8,
+                                "media": {
+                                    "id": 1,
+                                    "episodes": 26,
+                                    "title": {"english": "Cowboy Bebop", "romaji": "Cowboy Bebop", "native": "カウボーイビバップ"}
+                                }
+                            },
+                            {
+                                "id": 202,
+                                "status": "COMPLETED",
+                                "score": 0,
+                                "progress": 12,
+                                "media": {
+                                    "id": 2,
+                                    "episodes": 12,
+                                    "title": {"english": "", "romaji": "K-On!", "native": "けいおん!"}
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    })json";
+    QVector<Anime::EntradaListaAnime> entradas;
+    bool haySiguiente = false;
+    correcto &= Comprobar(Anime::ClienteAniList::AnalizarLista(
+        respuestaLista, entradas, haySiguiente, &error) &&
+        haySiguiente && entradas.size() == 2,
+        "Leer la colección paginada y deduplicar una entrada repetida en listas personalizadas");
+    if (entradas.size() == 2)
+    {
+        const auto cowboy = std::find_if(entradas.cbegin(), entradas.cend(),
+            [](const Anime::EntradaListaAnime& entrada) { return entrada.identificadorAniList == 1; });
+        const auto kon = std::find_if(entradas.cbegin(), entradas.cend(),
+            [](const Anime::EntradaListaAnime& entrada) { return entrada.identificadorAniList == 2; });
+        correcto &= Comprobar(cowboy != entradas.cend() &&
+            cowboy->identificadorEntradaAniList == 101 &&
+            cowboy->estado == Anime::EstadoListaAnime::Viendo &&
+            cowboy->puntuacion == 9 && cowboy->episodiosVistos == 8,
+            "Mapear los IDs, estado, progreso y puntuación del registro AniList");
+        correcto &= Comprobar(kon != entradas.cend() &&
+            kon->titulo == QStringLiteral("K-On!") &&
+            kon->estado == Anime::EstadoListaAnime::Completado &&
+            kon->puntuacion == -1,
+            "Usar el título romaji alternativo y representar una puntuación cero como no puntuada");
+    }
+
+    const QByteArray listaVacia = R"json({
+        "data": {"MediaListCollection": {"hasNextChunk": false, "lists": []}}
+    })json";
+    correcto &= Comprobar(Anime::ClienteAniList::AnalizarLista(
+        listaVacia, entradas, haySiguiente, &error) &&
+        !haySiguiente && entradas.isEmpty(),
+        "Aceptar una colección vacía como una respuesta completa");
+
+    const QByteArray errorGraphQl = R"json({
+        "data": null, "errors": [{"message": "Token expired"}]
+    })json";
+    correcto &= Comprobar(!Anime::ClienteAniList::AnalizarLista(
+        errorGraphQl, entradas, haySiguiente, &error) &&
+        !error.isEmpty() && entradas.isEmpty(),
+        "Rechazar errores GraphQL aunque el servidor entregue JSON válido");
+
+    const QByteArray estadoDesconocido = R"json({
+        "data": {
+            "MediaListCollection": {
+                "hasNextChunk": false,
+                "lists": [{"entries": [{
+                    "id": 1, "status": "UNKNOWN", "score": 0, "progress": 0,
+                    "media": {"id": 1, "episodes": 0, "title": {"romaji": "Anime"}}
+                }]}]
+            }
+        }
+    })json";
+    correcto &= Comprobar(!Anime::ClienteAniList::AnalizarLista(
+        estadoDesconocido, entradas, haySiguiente, &error) && !error.isEmpty(),
+        "Rechazar estados remotos que Vesta no sabe representar");
+
+    recibioResultado = false;
+    QObject::connect(&cliente, &Anime::ClienteAniList::ListaDescargada,
+        [&recibioResultado, &resultadoCorrecto](const bool correcta,
+            const QVector<Anime::EntradaListaAnime>&, const QString&)
+        {
+            recibioResultado = true;
+            resultadoCorrecto = correcta;
+        });
+    cliente.DescargarLista();
+    correcto &= Comprobar(recibioResultado && !resultadoCorrecto,
+        "No iniciar la descarga de la lista cuando no hay una cuenta validada");
+
     return correcto ? 0 : 1;
 }

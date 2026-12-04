@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdio>
 
 #include <QCoreApplication>
@@ -194,6 +195,122 @@ int main(int argc, char* argv[])
         correcto &= Comprobar(restaurada.Entradas().size() == 1 &&
             restaurada.Entradas().front().titulo == QStringLiteral("K-On!"),
             "Ignorar entradas dañadas y títulos duplicados al cargar");
+    }
+
+    {
+        Base::Configuracion configuracionAniList(temporal.filePath(QStringLiteral("sincronizacion-anilist.ini")));
+        Anime::ListaAnime lista(configuracionAniList);
+
+        Anime::EntradaListaAnime local;
+        local.titulo = QStringLiteral("Mi anime solo local");
+        correcto &= Comprobar(lista.Agregar(local, &error),
+            "Preparar una entrada que no está vinculada a AniList");
+
+        Anime::EntradaListaAnime cowboy;
+        cowboy.titulo = QStringLiteral("Cowboy Bebop");
+        cowboy.estado = Anime::EstadoListaAnime::PorVer;
+        cowboy.episodiosTotales = 26;
+        correcto &= Comprobar(lista.Agregar(cowboy, &error),
+            "Preparar una entrada local que después se vinculará por título");
+        const QString uuidCowboy = lista.Entradas().front().titulo == QStringLiteral("Cowboy Bebop")
+            ? lista.Entradas().front().identificador : lista.Entradas().back().identificador;
+
+        Anime::EntradaListaAnime cowboyRemoto;
+        cowboyRemoto.identificadorAniList = 1;
+        cowboyRemoto.identificadorEntradaAniList = 101;
+        cowboyRemoto.titulo = QStringLiteral("Cowboy Bebop");
+        cowboyRemoto.estado = Anime::EstadoListaAnime::Viendo;
+        cowboyRemoto.episodiosVistos = 8;
+        cowboyRemoto.episodiosTotales = 26;
+        cowboyRemoto.puntuacion = 9;
+
+        Anime::EntradaListaAnime frierenRemoto;
+        frierenRemoto.identificadorAniList = 2;
+        frierenRemoto.identificadorEntradaAniList = 202;
+        frierenRemoto.titulo = QStringLiteral("Frieren: Beyond Journey's End");
+        frierenRemoto.estado = Anime::EstadoListaAnime::Completado;
+        frierenRemoto.episodiosVistos = 28;
+        frierenRemoto.episodiosTotales = 28;
+        frierenRemoto.puntuacion = 10;
+
+        int agregadas = -1;
+        int actualizadas = -1;
+        int eliminadas = -1;
+        correcto &= Comprobar(lista.SincronizarAniList(
+            {cowboyRemoto, frierenRemoto}, &agregadas, &actualizadas, &eliminadas, &error),
+            "Importar la instantánea inicial de AniList");
+        correcto &= Comprobar(agregadas == 1 && actualizadas == 1 && eliminadas == 0 &&
+            lista.Entradas().size() == 3,
+            "Contabilizar nuevas entradas y vincular por título sin duplicar la entrada local");
+        const auto cowboyImportado = lista.Buscar(uuidCowboy);
+        correcto &= Comprobar(cowboyImportado &&
+            cowboyImportado->identificadorAniList == 1 &&
+            cowboyImportado->identificadorEntradaAniList == 101 &&
+            cowboyImportado->episodiosVistos == 8 && cowboyImportado->puntuacion == 9,
+            "Conservar el UUID local y asociar las dos identidades de AniList");
+        correcto &= Comprobar(std::any_of(lista.Entradas().cbegin(), lista.Entradas().cend(),
+            [](const Anime::EntradaListaAnime& entrada)
+            {
+                return entrada.titulo == QStringLiteral("Mi anime solo local") &&
+                    entrada.identificadorAniList == 0;
+            }), "Mantener intactas las entradas exclusivamente locales");
+
+        auto cowboyActualizado = cowboyRemoto;
+        cowboyActualizado.episodiosVistos = 26;
+        cowboyActualizado.estado = Anime::EstadoListaAnime::Completado;
+        cowboyActualizado.puntuacion = 10;
+        correcto &= Comprobar(lista.SincronizarAniList(
+            {cowboyActualizado}, &agregadas, &actualizadas, &eliminadas, &error),
+            "Actualizar una entrada vinculada y retirar elementos borrados en AniList");
+        correcto &= Comprobar(agregadas == 0 && actualizadas == 1 && eliminadas == 1 &&
+            lista.Entradas().size() == 2,
+            "Actualizar la entrada remota y retirar solo la que ya no existe en AniList");
+        const auto cowboyFinal = lista.Buscar(uuidCowboy);
+        correcto &= Comprobar(cowboyFinal &&
+            cowboyFinal->estado == Anime::EstadoListaAnime::Completado &&
+            cowboyFinal->episodiosVistos == 26 && cowboyFinal->puntuacion == 10,
+            "Aplicar estado, progreso y puntuación desde AniList");
+        correcto &= Comprobar(std::any_of(lista.Entradas().cbegin(), lista.Entradas().cend(),
+            [](const Anime::EntradaListaAnime& entrada)
+            {
+                return entrada.titulo == QStringLiteral("Mi anime solo local") &&
+                    entrada.identificadorAniList == 0;
+            }), "No eliminar una entrada local al depurar las ausentes del origen remoto");
+
+        Anime::EntradaListaAnime repetida = cowboyActualizado;
+        repetida.identificadorEntradaAniList = 303;
+        QVector<Anime::EntradaListaAnime> duplicadas{cowboyActualizado, repetida};
+        const qsizetype cantidadAntes = lista.Entradas().size();
+        correcto &= Comprobar(!lista.SincronizarAniList(
+            duplicadas, &agregadas, &actualizadas, &eliminadas, &error) &&
+            lista.Entradas().size() == cantidadAntes && !error.isEmpty(),
+            "Rechazar IDs de anime duplicados sin modificar la lista");
+
+        Anime::EntradaListaAnime conflicto;
+        conflicto.identificadorAniList = 99;
+        conflicto.identificadorEntradaAniList = 999;
+        conflicto.titulo = QStringLiteral("Cowboy Bebop");
+        conflicto.estado = Anime::EstadoListaAnime::Viendo;
+        conflicto.episodiosTotales = 26;
+        correcto &= Comprobar(!lista.SincronizarAniList(
+            {conflicto}, &agregadas, &actualizadas, &eliminadas, &error) &&
+            lista.Entradas().size() == cantidadAntes,
+            "Rechazar un título vinculado a otra identidad remota sin aplicar cambios parciales");
+
+        Anime::ListaAnime restaurada(configuracionAniList);
+        const auto cowboyPersistido = restaurada.Buscar(uuidCowboy);
+        correcto &= Comprobar(cowboyPersistido &&
+            cowboyPersistido->identificadorAniList == 1 &&
+            cowboyPersistido->identificadorEntradaAniList == 101 &&
+            restaurada.Entradas().size() == 2,
+            "Persistir las identidades AniList y el UUID local tras reiniciar");
+
+        correcto &= Comprobar(restaurada.SincronizarAniList(
+            {}, &agregadas, &actualizadas, &eliminadas, &error) &&
+            agregadas == 0 && actualizadas == 0 && eliminadas == 1 &&
+            restaurada.Entradas().size() == 1 &&
+            restaurada.Entradas().front().titulo == QStringLiteral("Mi anime solo local"),
+            "Una lista remota vacía retira solo los vínculos AniList y conserva la lista local");
     }
 
     return correcto ? 0 : 1;

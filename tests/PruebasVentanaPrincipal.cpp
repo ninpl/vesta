@@ -128,6 +128,7 @@ int main(int argc, char* argv[])
         auto* abrirMonitorReproduccion = ventana.findChild<QPushButton*>(QStringLiteral("AbrirMonitorReproduccion"));
         auto* configuracionBoton = ventana.findChild<QPushButton*>(QStringLiteral("AbrirConfiguracion"));
         auto* sincronizar = ventana.findChild<QPushButton*>(QStringLiteral("SincronizarCuenta"));
+        auto* accionSincronizar = ventana.findChild<QAction*>(QStringLiteral("AccionSincronizarMenu"));
         auto* resumen = ventana.findChild<QLabel*>(QStringLiteral("ResumenBiblioteca"));
         auto* estadoBiblioteca = ventana.findChild<QLabel*>(QStringLiteral("EstadoBiblioteca"));
         auto* tablaHistorial = ventana.findChild<QTableWidget*>(QStringLiteral("TablaHistorial"));
@@ -135,8 +136,10 @@ int main(int argc, char* argv[])
         auto* botonMasHistorial = ventana.findChild<QToolButton*>(QStringLiteral("MasHistorial"));
         correcto &= Comprobar(paginas && paginas->count() == 8,
             "Crear las páginas principales de Taiga y el monitor de Vesta");
-        correcto &= Comprobar(navegacion && busqueda && configuracionBoton && sincronizar && resumen && estadoBiblioteca,
-            "Crear árbol de navegación, búsqueda global y acciones principales");
+        correcto &= Comprobar(navegacion && busqueda && configuracionBoton && sincronizar &&
+            accionSincronizar && !sincronizar->isEnabled() && !accionSincronizar->isEnabled() &&
+            resumen && estadoBiblioteca,
+            "Crear las acciones de sincronización de AniList y mantenerlas desactivadas sin una cuenta conectada");
         correcto &= Comprobar(
             menuPrincipal && menuPrincipal->menu() &&
             menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAgregarCarpeta")) &&

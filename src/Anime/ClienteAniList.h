@@ -1,9 +1,13 @@
 #pragma once
 
+#include <QByteArray>
 #include <QNetworkAccessManager>
+#include <QVector>
 #include <QObject>
 #include <QString>
 #include <QUrl>
+
+#include "Anime/ListaAnime.h"
 
 namespace Base
 {
@@ -37,6 +41,15 @@ namespace Anime
         void Autorizar(const QString& tokenOUrl);
 
         /// <summary>
+        /// Descarga todos los bloques de la lista de anime, incluidas las listas personalizadas.
+        /// </summary>
+        void DescargarLista();
+
+        [[nodiscard]] static bool AnalizarLista(
+            const QByteArray& respuesta, QVector<EntradaListaAnime>& entradas,
+            bool& haySiguiente, QString* error = nullptr);
+
+        /// <summary>
         /// Elimina la sesión local de AniList sin modificar la lista personal de Vesta.
         /// </summary>
         [[nodiscard]] bool Desconectar(QString* error = nullptr);
@@ -47,9 +60,11 @@ namespace Anime
     signals:
         void AutorizacionTerminada(bool correcta, const QString& error);
         void CuentaCambiada();
+        void ListaDescargada(bool correcta, const QVector<EntradaListaAnime>& entradas, const QString& error);
 
     private:
         [[nodiscard]] QString Token() const;
+        void SolicitarLista(int trozo, QVector<EntradaListaAnime> entradas);
         [[nodiscard]] bool GuardarCuenta(
             const QString& token, const QString& idUsuario, const QString& usuario, QString* error);
 

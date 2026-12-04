@@ -256,7 +256,7 @@ namespace
 namespace Aplicacion
 {
     VentanaPrincipal::VentanaPrincipal(Base::Configuracion& configuracion, QWidget* padre)
-        : QMainWindow(padre), configuracion_(configuracion), monitor_(), historial_(configuracion), listaAnime_(configuracion)
+        : QMainWindow(padre), configuracion_(configuracion), clienteAniList_(configuracion), monitor_(), historial_(configuracion), listaAnime_(configuracion)
     {
         setWindowTitle(QStringLiteral("Vesta"));
         setMinimumSize(1040, 660);
@@ -407,9 +407,9 @@ namespace Aplicacion
 
         auto* menuHerramientas = menuAplicacion->addMenu(QStringLiteral("Herramientas"));
         menuHerramientas->setObjectName(QStringLiteral("MenuHerramientas"));
-        auto* accionSincronizarMenu = menuHerramientas->addAction(QStringLiteral("Sincronizar"));
-        accionSincronizarMenu->setObjectName(QStringLiteral("AccionSincronizarMenu"));
-        accionSincronizarMenu->setEnabled(false);
+        accionSincronizarAniList_ = menuHerramientas->addAction(QStringLiteral("Sincronizar"));
+        accionSincronizarAniList_->setObjectName(QStringLiteral("AccionSincronizarMenu"));
+        accionSincronizarAniList_->setEnabled(false);
         auto* accionPerfilMenu = menuHerramientas->addAction(QStringLiteral("Perfil"));
         accionPerfilMenu->setObjectName(QStringLiteral("AccionPerfilMenu"));
         accionPerfilMenu->setEnabled(false);
@@ -448,10 +448,10 @@ namespace Aplicacion
         layoutSuperior->addWidget(busquedaGlobal_, 1);
         layoutSuperior->addStretch();
 
-        auto* sincronizar = new QPushButton(QStringLiteral("Sincronizar"), superior);
-        sincronizar->setObjectName(QStringLiteral("SincronizarCuenta"));
-        sincronizar->setEnabled(false);
-        sincronizar->setToolTip(QStringLiteral("Pendiente de integrar cuentas."));
+        botonSincronizarAniList_ = new QPushButton(QStringLiteral("Sincronizar"), superior);
+        botonSincronizarAniList_->setObjectName(QStringLiteral("SincronizarCuenta"));
+        botonSincronizarAniList_->setEnabled(false);
+        botonSincronizarAniList_->setToolTip(QStringLiteral("Conecta una cuenta de AniList para sincronizar."));
         auto* ajustes = new QPushButton(QStringLiteral("⚙"), superior);
         ajustes->setObjectName(QStringLiteral("AbrirConfiguracion"));
         ajustes->setToolTip(QStringLiteral("Configuración"));
@@ -461,7 +461,7 @@ namespace Aplicacion
         perfil->setToolTip(QStringLiteral("Perfil"));
         perfil->setFixedSize(36, 36);
         perfil->setEnabled(false);
-        layoutSuperior->addWidget(sincronizar);
+        layoutSuperior->addWidget(botonSincronizarAniList_);
         layoutSuperior->addWidget(ajustes);
         layoutSuperior->addWidget(perfil);
 
@@ -601,7 +601,43 @@ namespace Aplicacion
         {
             DialogoConfiguracion dialogo(configuracion_, this);
             dialogo.exec();
+            ActualizarEstadoSincronizacion();
         });
+        connect(botonSincronizarAniList_, &QPushButton::clicked,
+            this, &VentanaPrincipal::SincronizarListaAniList);
+        connect(accionSincronizarAniList_, &QAction::triggered,
+            this, &VentanaPrincipal::SincronizarListaAniList);
+        connect(&clienteAniList_, &Anime::ClienteAniList::ListaDescargada, this,
+            [this](const bool correcta, const QVector<Anime::EntradaListaAnime>& entradas, const QString& error)
+            {
+                sincronizandoAniList_ = false;
+                ActualizarEstadoSincronizacion();
+                if (!correcta)
+                {
+                    statusBar()->showMessage(QStringLiteral("No se pudo sincronizar AniList."));
+                    QMessageBox::warning(this, QStringLiteral("Sincronizar AniList"), error);
+                    return;
+                }
+
+                int agregadas = 0;
+                int actualizadas = 0;
+                int eliminadas = 0;
+                QString errorImportacion;
+                if (!listaAnime_.SincronizarAniList(
+                    entradas, &agregadas, &actualizadas, &eliminadas, &errorImportacion))
+                {
+                    statusBar()->showMessage(QStringLiteral("La lista recibida no se pudo aplicar."));
+                    QMessageBox::warning(this, QStringLiteral("Sincronizar AniList"), errorImportacion);
+                    return;
+                }
+
+                ActualizarTablaListaAnime();
+                statusBar()->showMessage(
+                    QStringLiteral("AniList sincronizado: %1 añadidos, %2 actualizados y %3 retirados. "
+                        "Las entradas exclusivamente locales se han conservado.")
+                        .arg(agregadas).arg(actualizadas).arg(eliminadas),
+                    10000);
+            });
         connect(accionInicio, &QAction::triggered, this, [this]() { CambiarPagina(Inicio); });
         connect(accionBusqueda, &QAction::triggered, this, [this]()
         {
@@ -633,6 +669,7 @@ namespace Aplicacion
         {
             DialogoConfiguracion dialogo(configuracion_, this);
             dialogo.exec();
+            ActualizarEstadoSincronizacion();
         });
         connect(accionAcercaDe, &QAction::triggered, this, [this]()
         {
@@ -703,6 +740,7 @@ namespace Aplicacion
                 ActualizarTablaHistorial();
             });
         ActualizarTablaHistorial();
+        ActualizarEstadoSincronizacion();
         QString error;
         if (monitor_.Iniciar(2000, &error))
             statusBar()->showMessage(QStringLiteral("Buscando reproductores multimedia..."));
@@ -1124,6 +1162,44 @@ namespace Aplicacion
             accionExportarHistorial_->setEnabled(cantidad > 0);
         if (accionLimpiarHistorial_)
             accionLimpiarHistorial_->setEnabled(cantidad > 0);
+    }
+
+    void VentanaPrincipal::SincronizarListaAniList()
+    {
+        if (sincronizandoAniList_)
+            return;
+        if (!clienteAniList_.EstaAutenticado())
+        {
+            statusBar()->showMessage(QStringLiteral("Conecta una cuenta de AniList desde Configuración."));
+            ActualizarEstadoSincronizacion();
+            return;
+        }
+
+        sincronizandoAniList_ = true;
+        ActualizarEstadoSincronizacion();
+        statusBar()->showMessage(QStringLiteral("Descargando tu lista de AniList..."));
+        clienteAniList_.DescargarLista();
+    }
+
+    void VentanaPrincipal::ActualizarEstadoSincronizacion()
+    {
+        const bool conectada = clienteAniList_.EstaAutenticado();
+        const bool disponible = conectada && !sincronizandoAniList_;
+        if (botonSincronizarAniList_)
+        {
+            botonSincronizarAniList_->setEnabled(disponible);
+            botonSincronizarAniList_->setText(
+                sincronizandoAniList_ ? QStringLiteral("Sincronizando...") : QStringLiteral("Sincronizar"));
+            botonSincronizarAniList_->setToolTip(conectada
+                ? QStringLiteral("Importar y actualizar tu lista desde AniList.")
+                : QStringLiteral("Conecta una cuenta de AniList desde Configuración."));
+        }
+        if (accionSincronizarAniList_)
+        {
+            accionSincronizarAniList_->setEnabled(disponible);
+            accionSincronizarAniList_->setText(
+                sincronizandoAniList_ ? QStringLiteral("Sincronizando...") : QStringLiteral("Sincronizar"));
+        }
     }
 
     void VentanaPrincipal::AgregarAnimeLista()

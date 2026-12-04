@@ -3,6 +3,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include "Anime/ClienteAniList.h"
 #include "Anime/ListaAnime.h"
 #include "Multimedia/HistorialMultimedia.h"
 #include "Multimedia/MonitorMultimedia.h"
@@ -56,12 +57,15 @@ namespace Aplicacion
         void EliminarAnimeLista();
         void ActualizarTablaListaAnime();
         void ActualizarAccionesListaAnime();
+        void SincronizarListaAniList();
+        void ActualizarEstadoSincronizacion();
         void ActualizarResumenBiblioteca(const QStringList& directorios);
         void ActualizarInstancia(const QString& aplicacion, const QString& contenido, const QString& errorContenido);
         void ActualizarSinInstancias();
         void ActualizarError(const QString& error);
 
         Base::Configuracion& configuracion_;
+        Anime::ClienteAniList clienteAniList_;
         Multimedia::MonitorMultimedia monitor_;
         Multimedia::HistorialMultimedia historial_;
         Anime::ListaAnime listaAnime_;
@@ -87,10 +91,12 @@ namespace Aplicacion
         QLabel* etiquetaResumenListaAnime_{};
         QLineEdit* filtroListaAnime_{};
         QTableWidget* tablaListaAnime_{};
+        QPushButton* botonSincronizarAniList_{};
         QPushButton* botonEditarListaAnime_{};
         QPushButton* botonEliminarListaAnime_{};
         QLabel* etiquetaEstadoHistorial_{};
         QTableWidget* tablaHistorial_{};
+        QAction* accionSincronizarAniList_{};
         QAction* accionExportarHistorial_{};
         QAction* accionLimpiarHistorial_{};
         QVector<int> historialPaginas_;
@@ -99,5 +105,6 @@ namespace Aplicacion
         int estadoListaActual_{-1};
         int cantidadVideosBiblioteca_{-1};
         bool sincronizandoNavegacion_{};
+        bool sincronizandoAniList_{};
     };
 }
