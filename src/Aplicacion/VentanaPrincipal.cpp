@@ -638,6 +638,10 @@ namespace Aplicacion
                         .arg(agregadas).arg(actualizadas).arg(eliminadas),
                     10000);
             });
+        connect(&clienteAniList_, &Anime::ClienteAniList::EntradaGuardada,
+            this, &VentanaPrincipal::CompletarGuardadoAniList);
+        connect(&clienteAniList_, &Anime::ClienteAniList::EntradaEliminada,
+            this, &VentanaPrincipal::CompletarEliminacionAniList);
         connect(accionInicio, &QAction::triggered, this, [this]() { CambiarPagina(Inicio); });
         connect(accionBusqueda, &QAction::triggered, this, [this]()
         {
@@ -1200,6 +1204,74 @@ namespace Aplicacion
             accionSincronizarAniList_->setText(
                 sincronizandoAniList_ ? QStringLiteral("Sincronizando...") : QStringLiteral("Sincronizar"));
         }
+        ActualizarAccionesListaAnime();
+    }
+
+    void VentanaPrincipal::CompletarGuardadoAniList(
+        const QString& identificadorLocal, const bool correcta,
+        const int identificadorEntradaAniList, const QString& error)
+    {
+        if (_operacionListaAniList != OperacionListaAniList::Guardar ||
+            _entradaPendienteAniList.identificador != identificadorLocal)
+            return;
+
+        Anime::EntradaListaAnime entrada = _entradaPendienteAniList;
+        _entradaPendienteAniList = {};
+        _operacionListaAniList = OperacionListaAniList::Ninguna;
+        sincronizandoAniList_ = false;
+        ActualizarEstadoSincronizacion();
+
+        if (!correcta)
+        {
+            statusBar()->showMessage(QStringLiteral("No se pudieron guardar los cambios en AniList."));
+            QMessageBox::warning(this, QStringLiteral("AniList"), error);
+            return;
+        }
+
+        entrada.identificadorEntradaAniList = identificadorEntradaAniList;
+        QString errorLocal;
+        if (!listaAnime_.Actualizar(std::move(entrada), &errorLocal))
+        {
+            QMessageBox::warning(this, QStringLiteral("AniList"),
+                QStringLiteral("AniList guardó los cambios, pero Vesta no pudo actualizar la lista local: %1")
+                    .arg(errorLocal));
+            return;
+        }
+
+        ActualizarTablaListaAnime();
+        statusBar()->showMessage(QStringLiteral("Cambios guardados en Vesta y AniList."), 5000);
+    }
+
+    void VentanaPrincipal::CompletarEliminacionAniList(
+        const QString& identificadorLocal, const bool correcta, const QString& error)
+    {
+        if (_operacionListaAniList != OperacionListaAniList::Eliminar ||
+            _entradaPendienteAniList.identificador != identificadorLocal)
+            return;
+
+        _entradaPendienteAniList = {};
+        _operacionListaAniList = OperacionListaAniList::Ninguna;
+        sincronizandoAniList_ = false;
+        ActualizarEstadoSincronizacion();
+
+        if (!correcta)
+        {
+            statusBar()->showMessage(QStringLiteral("No se pudo eliminar la entrada de AniList."));
+            QMessageBox::warning(this, QStringLiteral("AniList"), error);
+            return;
+        }
+
+        QString errorLocal;
+        if (!listaAnime_.Eliminar(identificadorLocal, &errorLocal))
+        {
+            QMessageBox::warning(this, QStringLiteral("AniList"),
+                QStringLiteral("AniList eliminó la entrada, pero Vesta no pudo retirarla de la lista local: %1")
+                    .arg(errorLocal));
+            return;
+        }
+
+        ActualizarTablaListaAnime();
+        statusBar()->showMessage(QStringLiteral("Anime eliminado de Vesta y AniList."), 5000);
     }
 
     void VentanaPrincipal::AgregarAnimeLista()
@@ -1226,7 +1298,7 @@ namespace Aplicacion
 
     void VentanaPrincipal::EditarAnimeLista()
     {
-        if (!tablaListaAnime_ || tablaListaAnime_->currentRow() < 0)
+        if (!tablaListaAnime_ || tablaListaAnime_->currentRow() < 0 || sincronizandoAniList_)
             return;
 
         const auto* elemento = tablaListaAnime_->item(tablaListaAnime_->currentRow(), 0);
@@ -1237,8 +1309,28 @@ namespace Aplicacion
         if (!entrada)
             return;
 
+        const bool vinculadaAniList = entrada->identificadorAniList > 0 &&
+            entrada->identificadorEntradaAniList > 0;
+        if (vinculadaAniList && !clienteAniList_.EstaAutenticado())
+        {
+            QMessageBox::information(this, QStringLiteral("AniList"),
+                QStringLiteral("Vuelve a conectar tu cuenta de AniList para editar esta entrada sincronizada."));
+            return;
+        }
+
         if (!EditarEntradaListaAnime(this, *entrada, false))
             return;
+
+        if (vinculadaAniList)
+        {
+            _entradaPendienteAniList = *entrada;
+            _operacionListaAniList = OperacionListaAniList::Guardar;
+            sincronizandoAniList_ = true;
+            ActualizarEstadoSincronizacion();
+            statusBar()->showMessage(QStringLiteral("Guardando los cambios en AniList..."));
+            clienteAniList_.GuardarEntrada(_entradaPendienteAniList);
+            return;
+        }
 
         QString error;
         if (!listaAnime_.Actualizar(std::move(*entrada), &error))
@@ -1253,7 +1345,7 @@ namespace Aplicacion
 
     void VentanaPrincipal::EliminarAnimeLista()
     {
-        if (!tablaListaAnime_ || tablaListaAnime_->currentRow() < 0)
+        if (!tablaListaAnime_ || tablaListaAnime_->currentRow() < 0 || sincronizandoAniList_)
             return;
 
         const auto* elemento = tablaListaAnime_->item(tablaListaAnime_->currentRow(), 0);
@@ -1261,7 +1353,20 @@ namespace Aplicacion
             return;
 
         const QString identificador = elemento->data(Qt::UserRole).toString();
-        const QString titulo = elemento->text();
+        const auto entrada = listaAnime_.Buscar(identificador);
+        if (!entrada)
+            return;
+
+        const QString titulo = entrada->titulo;
+        const bool vinculadaAniList = entrada->identificadorAniList > 0 &&
+            entrada->identificadorEntradaAniList > 0;
+        if (vinculadaAniList && !clienteAniList_.EstaAutenticado())
+        {
+            QMessageBox::information(this, QStringLiteral("AniList"),
+                QStringLiteral("Vuelve a conectar tu cuenta de AniList para eliminar esta entrada sincronizada."));
+            return;
+        }
+
         const auto respuesta = QMessageBox::question(
             this, QStringLiteral("Quitar anime"),
             QStringLiteral("¿Quieres quitar «%1» de tu lista personal?").arg(titulo),
@@ -1269,6 +1374,17 @@ namespace Aplicacion
         );
         if (respuesta != QMessageBox::Yes)
             return;
+
+        if (vinculadaAniList)
+        {
+            _entradaPendienteAniList = *entrada;
+            _operacionListaAniList = OperacionListaAniList::Eliminar;
+            sincronizandoAniList_ = true;
+            ActualizarEstadoSincronizacion();
+            statusBar()->showMessage(QStringLiteral("Eliminando la entrada de AniList..."));
+            clienteAniList_.EliminarEntrada(_entradaPendienteAniList);
+            return;
+        }
 
         QString error;
         if (!listaAnime_.Eliminar(identificador, &error))
@@ -1372,7 +1488,8 @@ namespace Aplicacion
 
     void VentanaPrincipal::ActualizarAccionesListaAnime()
     {
-        const bool haySeleccion = tablaListaAnime_ && tablaListaAnime_->currentRow() >= 0;
+        const bool haySeleccion = tablaListaAnime_ && tablaListaAnime_->currentRow() >= 0 &&
+            !sincronizandoAniList_;
         if (botonEditarListaAnime_)
             botonEditarListaAnime_->setEnabled(haySeleccion);
         if (botonEliminarListaAnime_)

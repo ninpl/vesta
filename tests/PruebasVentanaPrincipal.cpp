@@ -8,6 +8,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QToolButton>
 #include <QStackedWidget>
@@ -302,6 +303,58 @@ int main(int argc, char* argv[])
     }
     configuracion.Eliminar(QStringLiteral("Biblioteca/Directorios"));
     correcto &= Comprobar(configuracion.Sincronizar(&error), "Limpiar biblioteca de pruebas");
+    Base::Configuracion configuracionVinculada(
+        temporal.filePath(QStringLiteral("configuracion-vinculada.ini")));
+    Anime::ListaAnime listaVinculada(configuracionVinculada);
+    Anime::EntradaListaAnime animeVinculado;
+    animeVinculado.titulo = QStringLiteral("Anime sincronizado");
+    animeVinculado.identificadorAniList = 7001;
+    animeVinculado.identificadorEntradaAniList = 8001;
+    animeVinculado.estado = Anime::EstadoListaAnime::Viendo;
+    animeVinculado.episodiosVistos = 3;
+    animeVinculado.episodiosTotales = 12;
+    animeVinculado.puntuacion = 8;
+    correcto &= Comprobar(listaVinculada.Agregar(animeVinculado),
+        "Preparar una entrada vinculada a AniList para probar las restricciones sin sesión");
+    const QString identificadorVinculado = listaVinculada.Entradas().front().identificador;
+    {
+        Aplicacion::VentanaPrincipal ventana(configuracionVinculada);
+        auto* tabla = ventana.findChild<QTableWidget*>(QStringLiteral("TablaListaAnime"));
+        auto* editar = ventana.findChild<QPushButton*>(QStringLiteral("EditarAnimeLista"));
+        auto* eliminar = ventana.findChild<QPushButton*>(QStringLiteral("EliminarAnimeLista"));
+        correcto &= Comprobar(tabla && tabla->rowCount() == 1 && editar && eliminar,
+            "Mostrar la entrada AniList vinculada en la lista de Vesta");
+        if (tabla && editar && eliminar)
+        {
+            tabla->setCurrentCell(0, 0);
+            QTimer::singleShot(0, []()
+            {
+                if (auto* aviso = qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))
+                    aviso->accept();
+            });
+            editar->click();
+
+            Anime::ListaAnime restauradaEdicion(configuracionVinculada);
+            const auto trasEdicion = restauradaEdicion.Buscar(identificadorVinculado);
+            correcto &= Comprobar(trasEdicion &&
+                trasEdicion->episodiosVistos == 3 &&
+                trasEdicion->puntuacion == 8,
+                "No alterar localmente una entrada AniList al editar sin una sesión conectada");
+
+            QTimer::singleShot(0, []()
+            {
+                if (auto* aviso = qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))
+                    aviso->accept();
+            });
+            eliminar->click();
+
+            Anime::ListaAnime restauradaEliminacion(configuracionVinculada);
+            correcto &= Comprobar(restauradaEliminacion.Buscar(identificadorVinculado).has_value(),
+                "Conservar la entrada vinculada si AniList no está conectado al intentar eliminarla");
+        }
+        ventana.close();
+    }
+
     configuracion.Establecer(QStringLiteral("Interfaz/VentanaPrincipal/Pagina"), 99);
     correcto &= Comprobar(configuracion.Sincronizar(&error), "Preparar índice de navegación inválido");
     {

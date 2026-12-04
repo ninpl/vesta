@@ -59,6 +59,11 @@ namespace Aplicacion
         void ActualizarAccionesListaAnime();
         void SincronizarListaAniList();
         void ActualizarEstadoSincronizacion();
+        void CompletarGuardadoAniList(
+            const QString& identificadorLocal, bool correcta,
+            int identificadorEntradaAniList, const QString& error);
+        void CompletarEliminacionAniList(
+            const QString& identificadorLocal, bool correcta, const QString& error);
         void ActualizarResumenBiblioteca(const QStringList& directorios);
         void ActualizarInstancia(const QString& aplicacion, const QString& contenido, const QString& errorContenido);
         void ActualizarSinInstancias();
@@ -106,5 +111,15 @@ namespace Aplicacion
         int cantidadVideosBiblioteca_{-1};
         bool sincronizandoNavegacion_{};
         bool sincronizandoAniList_{};
+
+        enum class OperacionListaAniList : unsigned char
+        {
+            Ninguna,
+            Guardar,
+            Eliminar
+        };
+
+        OperacionListaAniList _operacionListaAniList{OperacionListaAniList::Ninguna};
+        Anime::EntradaListaAnime _entradaPendienteAniList;
     };
 }

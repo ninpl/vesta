@@ -208,10 +208,10 @@ namespace Anime
             return;
         }
 
-        if (solicitud_)
+        if (_sincronizandoLista || solicitud_)
         {
             emit AutorizacionTerminada(
-                false, QStringLiteral("Ya hay una solicitud de autorización en curso."));
+                false, QStringLiteral("Hay otra operación de AniList en curso."));
             return;
         }
 
@@ -897,6 +897,12 @@ namespace Anime
 
     bool ClienteAniList::Desconectar(QString* error)
     {
+        if (_sincronizandoLista || solicitud_)
+        {
+            if (error)
+                *error = QStringLiteral("No se puede desconectar mientras hay una operación de AniList en curso.");
+            return false;
+        }
         if (!GuardarCuenta({}, {}, {}, error))
             return false;
 
