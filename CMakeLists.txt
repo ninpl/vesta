@@ -44,6 +44,8 @@ add_executable(Vesta
     src/Texto/AnalizadorNombres.cpp
     src/Texto/AnalizadorNombres.h
     src/Aplicacion/Aplicacion.cpp
+    src/Aplicacion/DialogoConfiguracion.cpp
+    src/Aplicacion/DialogoConfiguracion.h
     src/Aplicacion/Aplicacion.h
     src/Aplicacion/VentanaPrincipal.cpp
     src/Aplicacion/VentanaPrincipal.h
@@ -303,6 +305,8 @@ if(BUILD_TESTING)
 
     add_executable(PruebasVentanaPrincipal
         tests/PruebasVentanaPrincipal.cpp
+        src/Aplicacion/DialogoConfiguracion.cpp
+        src/Aplicacion/DialogoConfiguracion.h
         src/Aplicacion/VentanaPrincipal.cpp
         src/Aplicacion/VentanaPrincipal.h
         src/Aplicacion/VistaBiblioteca.cpp
@@ -433,4 +437,44 @@ if(BUILD_TESTING)
     endif()
 
     add_test(NAME PruebasIndexadorBiblioteca COMMAND PruebasIndexadorBiblioteca)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(PruebasConfiguracion
+        tests/PruebasConfiguracion.cpp
+        src/Aplicacion/DialogoConfiguracion.cpp
+        src/Aplicacion/DialogoConfiguracion.h
+    )
+
+    target_include_directories(PruebasConfiguracion PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasConfiguracion PRIVATE
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Widgets
+    )
+
+    target_compile_features(PruebasConfiguracion PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasConfiguracion PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasConfiguracion PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasConfiguracion COMMAND PruebasConfiguracion)
+    set_tests_properties(PruebasConfiguracion PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
 endif()

@@ -1,14 +1,18 @@
 #include <cstdio>
-
 #include <QApplication>
+#include <QComboBox>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
 #include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QStackedWidget>
+#include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QTreeWidget>
+#include <QTreeWidgetItem>
 
 #include "Aplicacion/VentanaPrincipal.h"
 #include "Aplicacion/VistaBiblioteca.h"
@@ -22,32 +26,36 @@ namespace
         return condicion;
     }
 
-    bool EsperarIndexacion(Aplicacion::VistaBiblioteca& biblioteca, const int cantidadEsperada)
+    bool EsperarIndexacion(Aplicacion::VistaBiblioteca& biblioteca, const int cantidad)
     {
-        const auto terminada = [&]()
-        {
-            return !biblioteca.EstaIndexando() &&
-                biblioteca.CantidadArchivos() == cantidadEsperada;
-        };
-        if (terminada())
-            return true;
-
+        const auto terminada = [&]() { return !biblioteca.EstaIndexando() && biblioteca.CantidadArchivos() == cantidad; };
+        if (terminada()) return true;
         QEventLoop bucle;
         QTimer comprobacion;
         comprobacion.setInterval(10);
         QTimer limite;
         limite.setSingleShot(true);
-
-        QObject::connect(&comprobacion, &QTimer::timeout, &bucle, [&]()
-        {
-            if (terminada())
-                bucle.quit();
-        });
+        QObject::connect(&comprobacion, &QTimer::timeout, &bucle, [&]() { if (terminada()) bucle.quit(); });
         QObject::connect(&limite, &QTimer::timeout, &bucle, &QEventLoop::quit);
         comprobacion.start();
         limite.start(5000);
         bucle.exec();
         return terminada();
+    }
+
+    QTreeWidgetItem* BuscarItem(QTreeWidget* arbol, const QString& id)
+    {
+        if (!arbol) return nullptr;
+        const auto recorrer = [&id](auto&& self, QTreeWidgetItem* item) -> QTreeWidgetItem*
+        {
+            if (item->data(0, Qt::UserRole).toString() == id) return item;
+            for (int i = 0; i < item->childCount(); ++i)
+                if (auto* resultado = self(self, item->child(i))) return resultado;
+            return nullptr;
+        };
+        for (int i = 0; i < arbol->topLevelItemCount(); ++i)
+            if (auto* resultado = recorrer(recorrer, arbol->topLevelItem(i))) return resultado;
+        return nullptr;
     }
 }
 
@@ -55,23 +63,20 @@ int main(int argc, char* argv[])
 {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QApplication aplicacion(argc, argv);
-
     QTemporaryDir temporal;
     if (!temporal.isValid())
     {
-        std::fprintf(stderr, "[ERROR] No se pudo crear el directorio temporal de pruebas.\n");
+        std::fprintf(stderr, "[ERROR] No se pudo crear el directorio temporal.\n");
         return 1;
     }
-
-    const QString directorioBiblioteca = temporal.filePath(QStringLiteral("Biblioteca"));
-    if (!QDir().mkpath(directorioBiblioteca))
+    const QString directorio = temporal.filePath(QStringLiteral("Biblioteca"));
+    if (!QDir().mkpath(directorio))
     {
         std::fprintf(stderr, "[ERROR] No se pudo crear la carpeta de biblioteca.\n");
         return 1;
     }
-
-    const QString archivoVideo = QDir(directorioBiblioteca).filePath(QStringLiteral("Frieren - S01E01.mkv"));
-    QFile video(archivoVideo);
+    const QString archivo = QDir(directorio).filePath(QStringLiteral("Frieren - S01E01.mkv"));
+    QFile video(archivo);
     if (!video.open(QIODevice::WriteOnly))
     {
         std::fprintf(stderr, "[ERROR] No se pudo crear el vídeo de prueba.\n");
@@ -80,144 +85,118 @@ int main(int argc, char* argv[])
     video.write("video", 5);
     video.close();
 
-    Base::Configuracion configuracion(
-        temporal.filePath(QStringLiteral("configuracion.ini"))
-    );
+    Base::Configuracion configuracion(temporal.filePath(QStringLiteral("configuracion.ini")));
     bool correcto = true;
-
     {
         Aplicacion::VentanaPrincipal ventana(configuracion);
         auto* paginas = ventana.findChild<QStackedWidget*>(QStringLiteral("PaginasPrincipales"));
-        auto* inicio = ventana.findChild<QPushButton*>(QStringLiteral("NavegacionInicio"));
-        auto* biblioteca = ventana.findChild<QPushButton*>(QStringLiteral("NavegacionBiblioteca"));
-        auto* actividad = ventana.findChild<QPushButton*>(QStringLiteral("NavegacionActividad"));
+        auto* navegacion = ventana.findChild<QTreeWidget*>(QStringLiteral("NavegacionPrincipal"));
+        auto* busqueda = ventana.findChild<QLineEdit*>(QStringLiteral("BusquedaGlobal"));
+        auto* configuracionBoton = ventana.findChild<QPushButton*>(QStringLiteral("AbrirConfiguracion"));
+        auto* sincronizar = ventana.findChild<QPushButton*>(QStringLiteral("SincronizarCuenta"));
+        auto* resumen = ventana.findChild<QLabel*>(QStringLiteral("ResumenBiblioteca"));
         auto* estadoBiblioteca = ventana.findChild<QLabel*>(QStringLiteral("EstadoBiblioteca"));
-        auto* resumenBiblioteca = ventana.findChild<QLabel*>(QStringLiteral("ResumenBiblioteca"));
-        auto* abrirBiblioteca = ventana.findChild<QPushButton*>(QStringLiteral("AbrirBiblioteca"));
+        correcto &= Comprobar(paginas && paginas->count() == 8,
+            "Crear las páginas principales de Taiga y el monitor de Vesta");
+        correcto &= Comprobar(navegacion && busqueda && configuracionBoton && sincronizar && resumen && estadoBiblioteca,
+            "Crear árbol de navegación, búsqueda global y acciones principales");
 
-        correcto &= Comprobar(
-            paginas && paginas->count() == 3,
-            "Crear las páginas de inicio, biblioteca y actividad"
-        );
-        correcto &= Comprobar(
-            inicio && biblioteca && actividad && estadoBiblioteca && resumenBiblioteca && abrirBiblioteca,
-            "Crear los controles de navegación y el estado vacío de biblioteca"
-        );
+        auto* torrents = BuscarItem(navegacion, QStringLiteral("NavegacionTorrents"));
+        auto* perfil = BuscarItem(navegacion, QStringLiteral("NavegacionPerfil"));
+        correcto &= Comprobar(torrents && torrents->isDisabled() && perfil && perfil->isDisabled(),
+            "Mantener Torrents y Perfil como marcadores no disponibles");
 
-        if (paginas && inicio && biblioteca && actividad)
+        if (navegacion && paginas)
         {
+            correcto &= Comprobar(paginas->currentIndex() == 0, "Abrir Inicio por defecto");
+            navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionBusqueda")));
+            correcto &= Comprobar(paginas->currentIndex() == 1, "Navegar a Buscar");
             correcto &= Comprobar(
-                paginas->currentIndex() == 0 && inicio->isChecked(),
-                "Abrir Inicio como página predeterminada"
-            );
+                ventana.findChild<QTableWidget*>(QStringLiteral("ResultadosBusqueda")) &&
+                ventana.findChild<QComboBox*>(QStringLiteral("FiltroAnioBusqueda")) &&
+                ventana.findChild<QComboBox*>(QStringLiteral("FiltroTemporadaBusqueda")) &&
+                ventana.findChild<QComboBox*>(QStringLiteral("FiltroTipoBusqueda")) &&
+                ventana.findChild<QComboBox*>(QStringLiteral("FiltroEstadoBusqueda")) &&
+                ventana.findChild<QComboBox*>(QStringLiteral("FiltroListaBusqueda")),
+                "Crear filtros principales y tabla de resultados");
 
-            biblioteca->click();
-            correcto &= Comprobar(
-                paginas->currentIndex() == 1 && biblioteca->isChecked(),
-                "Navegar a Biblioteca y actualizar la selección"
-            );
-            correcto &= Comprobar(
-                estadoBiblioteca->text() == QStringLiteral("Tu biblioteca está vacía") &&
-                resumenBiblioteca->text() == QStringLiteral("Tu biblioteca está vacía."),
-                "Mostrar el estado vacío real de la biblioteca y su resumen"
-            );
+            const QStringList ids{
+                QStringLiteral("NavegacionListaViendo"), QStringLiteral("NavegacionListaCompletado"),
+                QStringLiteral("NavegacionListaEnEspera"), QStringLiteral("NavegacionListaAbandonado"),
+                QStringLiteral("NavegacionListaPorVer")
+            };
+            const QStringList estados{
+                QStringLiteral("Viendo"), QStringLiteral("Completado"), QStringLiteral("En espera"),
+                QStringLiteral("Abandonado"), QStringLiteral("Por ver")
+            };
+            for (int i = 0; i < ids.size(); ++i)
+            {
+                navegacion->setCurrentItem(BuscarItem(navegacion, ids[i]));
+                auto* etiqueta = ventana.findChild<QLabel*>(QStringLiteral("EstadoFiltroLista"));
+                correcto &= Comprobar(paginas->currentIndex() == 2 && etiqueta && etiqueta->text().contains(estados[i]),
+                    "Filtrar Lista de anime por sus cinco estados");
+            }
 
-            abrirBiblioteca->click();
-            correcto &= Comprobar(
-                paginas->currentIndex() == 1 && biblioteca->isChecked(),
-                "Abrir la biblioteca desde el acceso rápido de Inicio"
-            );
+            navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionHistorial")));
+            correcto &= Comprobar(paginas->currentIndex() == 3 &&
+                ventana.findChild<QTableWidget*>(QStringLiteral("TablaHistorial")), "Navegar a Historial");
+            navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionBiblioteca")));
+            correcto &= Comprobar(paginas->currentIndex() == 4, "Navegar a Biblioteca");
 
-            actividad->click();
-            correcto &= Comprobar(
-                paginas->currentIndex() == 2 && actividad->isChecked(),
-                "Navegar a Actividad multimedia"
-            );
-
-            inicio->click();
-            correcto &= Comprobar(
-                paginas->currentIndex() == 0 && inicio->isChecked(),
-                "Volver a Inicio desde otra sección"
-            );
-
-            actividad->click();
+            busqueda->setText(QStringLiteral("Frieren"));
+            busqueda->returnPressed();
+            correcto &= Comprobar(paginas->currentIndex() == 1, "Abrir Buscar desde la búsqueda global");
+            auto* atras = ventana.findChild<QPushButton*>(QStringLiteral("NavegarAtras"));
+            auto* adelante = ventana.findChild<QPushButton*>(QStringLiteral("NavegarAdelante"));
+            correcto &= Comprobar(atras && atras->isEnabled(), "Habilitar navegación hacia atrás");
+            if (atras) atras->click();
+            correcto &= Comprobar(paginas->currentIndex() == 4, "Volver a la página anterior");
+            correcto &= Comprobar(adelante && adelante->isEnabled(), "Habilitar navegación hacia adelante");
+            if (adelante) adelante->click();
+            correcto &= Comprobar(paginas->currentIndex() == 1, "Avanzar a la página siguiente");
+            navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionInicio")));
         }
 
-        auto* vistaBiblioteca = ventana.findChild<Aplicacion::VistaBiblioteca*>();
-        correcto &= Comprobar(
-            vistaBiblioteca && vistaBiblioteca->AgregarDirectorio(directorioBiblioteca),
-            "Añadir una carpeta desde la vista de biblioteca"
-        );
-        if (vistaBiblioteca)
+        auto* vista = ventana.findChild<Aplicacion::VistaBiblioteca*>();
+        correcto &= Comprobar(vista && vista->AgregarDirectorio(directorio), "Añadir una carpeta a la biblioteca");
+        if (vista)
         {
-            correcto &= Comprobar(
-                EsperarIndexacion(*vistaBiblioteca, 1),
-                "Completar el indexado iniciado desde la biblioteca"
-            );
-            correcto &= Comprobar(
-                resumenBiblioteca && resumenBiblioteca->text().contains(QStringLiteral("1 vídeo indexado")),
-                "Actualizar el resumen de Inicio con el número de vídeos"
-            );
-            correcto &= Comprobar(
-                vistaBiblioteca->EliminarDirectorio(directorioBiblioteca) &&
-                resumenBiblioteca->text() == QStringLiteral("Tu biblioteca está vacía.") &&
-                QFile::exists(archivoVideo),
-                "Actualizar el resumen al quitar una carpeta sin borrar sus archivos"
-            );
+            correcto &= Comprobar(EsperarIndexacion(*vista, 1), "Terminar la indexación de prueba");
+            correcto &= Comprobar(resumen && resumen->text().contains(QStringLiteral("1 vídeo indexado")),
+                "Reflejar el índice en el panel de Inicio");
+            correcto &= Comprobar(vista->EliminarDirectorio(directorio) &&
+                resumen->text() == QStringLiteral("Tu biblioteca está vacía.") && QFile::exists(archivo),
+                "Quitar una carpeta de la biblioteca sin borrar archivos");
         }
-
+        navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionActividad")));
         ventana.close();
     }
 
     QString error;
-    correcto &= Comprobar(
-        configuracion.Obtener(QStringLiteral("Interfaz/VentanaPrincipal/Pagina")).toInt() == 2,
-        "Guardar la última página seleccionada al cerrar"
-    );
+    correcto &= Comprobar(configuracion.Obtener(QStringLiteral("Interfaz/VentanaPrincipal/Pagina")).toInt() == 7,
+        "Guardar el último apartado al cerrar");
     correcto &= Comprobar(configuracion.Sincronizar(&error), "Sincronizar la página seleccionada");
-
-    configuracion.Establecer(
-        QStringLiteral("Biblioteca/Directorios"),
-        QStringList{directorioBiblioteca}
-    );
-    correcto &= Comprobar(configuracion.Sincronizar(&error), "Preparar una biblioteca persistida para el siguiente arranque");
-
+    configuracion.Establecer(QStringLiteral("Biblioteca/Directorios"), QStringList{directorio});
+    correcto &= Comprobar(configuracion.Sincronizar(&error), "Preparar biblioteca persistida");
     {
         Aplicacion::VentanaPrincipal ventana(configuracion);
         auto* paginas = ventana.findChild<QStackedWidget*>(QStringLiteral("PaginasPrincipales"));
-        auto* actividad = ventana.findChild<QPushButton*>(QStringLiteral("NavegacionActividad"));
-        auto* resumen = ventana.findChild<QLabel*>(QStringLiteral("ResumenBiblioteca"));
         auto* vista = ventana.findChild<Aplicacion::VistaBiblioteca*>();
-        correcto &= Comprobar(
-            paginas && actividad && paginas->currentIndex() == 2 && actividad->isChecked(),
-            "Restaurar la sección seleccionada al abrir de nuevo"
-        );
-        correcto &= Comprobar(
-            vista && EsperarIndexacion(*vista, 1) &&
-            resumen && resumen->text().contains(QStringLiteral("1 vídeo indexado")),
-            "Restaurar y resumir una biblioteca ya configurada durante el arranque"
-        );
+        auto* resumen = ventana.findChild<QLabel*>(QStringLiteral("ResumenBiblioteca"));
+        correcto &= Comprobar(paginas && paginas->currentIndex() == 7, "Restaurar el monitor al reiniciar");
+        correcto &= Comprobar(vista && EsperarIndexacion(*vista, 1) && resumen &&
+            resumen->text().contains(QStringLiteral("1 vídeo indexado")), "Restaurar el resumen de la biblioteca");
         ventana.close();
     }
-
     configuracion.Eliminar(QStringLiteral("Biblioteca/Directorios"));
-    correcto &= Comprobar(configuracion.Sincronizar(&error), "Limpiar la biblioteca de prueba antes del último arranque");
-
-    configuracion.Establecer(
-        QStringLiteral("Interfaz/VentanaPrincipal/Pagina"),
-        99
-    );
-    correcto &= Comprobar(configuracion.Sincronizar(&error), "Preparar un índice de navegación no válido");
-
+    correcto &= Comprobar(configuracion.Sincronizar(&error), "Limpiar biblioteca de pruebas");
+    configuracion.Establecer(QStringLiteral("Interfaz/VentanaPrincipal/Pagina"), 99);
+    correcto &= Comprobar(configuracion.Sincronizar(&error), "Preparar índice de navegación inválido");
     {
         Aplicacion::VentanaPrincipal ventana(configuracion);
         auto* paginas = ventana.findChild<QStackedWidget*>(QStringLiteral("PaginasPrincipales"));
-        correcto &= Comprobar(
-            paginas && paginas->currentIndex() == 0,
-            "Recuperar Inicio cuando la página guardada no existe"
-        );
+        correcto &= Comprobar(paginas && paginas->currentIndex() == 0, "Recuperar Inicio ante una página inválida");
         ventana.close();
     }
-
     return correcto ? 0 : 1;
 }
