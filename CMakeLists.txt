@@ -34,6 +34,8 @@ add_executable(Vesta
     src/Multimedia/DeteccionMultimedia.h
     src/Multimedia/MonitorMultimedia.cpp
     src/Multimedia/MonitorMultimedia.h
+    src/Multimedia/IndexadorBiblioteca.cpp
+    src/Multimedia/IndexadorBiblioteca.h
     src/Anime/RelacionesAnime.cpp
     src/Anime/RelacionesAnime.h
     res/Recursos.qrc
@@ -305,6 +307,8 @@ if(BUILD_TESTING)
         src/Aplicacion/VentanaPrincipal.h
         src/Aplicacion/VistaBiblioteca.cpp
         src/Aplicacion/VistaBiblioteca.h
+        src/Multimedia/IndexadorBiblioteca.cpp
+        src/Multimedia/IndexadorBiblioteca.h
         src/Base/Configuracion.cpp
         src/Base/Configuracion.h
         src/Multimedia/MonitorMultimedia.cpp
@@ -356,6 +360,10 @@ if(BUILD_TESTING)
         tests/PruebasBiblioteca.cpp
         src/Aplicacion/VistaBiblioteca.cpp
         src/Aplicacion/VistaBiblioteca.h
+        src/Multimedia/IndexadorBiblioteca.cpp
+        src/Multimedia/IndexadorBiblioteca.h
+        src/Texto/AnalizadorNombres.cpp
+        src/Texto/AnalizadorNombres.h
         src/Base/Configuracion.cpp
         src/Base/Configuracion.h
     )
@@ -365,6 +373,7 @@ if(BUILD_TESTING)
     )
 
     target_link_libraries(PruebasBiblioteca PRIVATE
+        Qt6::Concurrent
         Qt6::Core
         Qt6::Widgets
     )
@@ -390,4 +399,36 @@ if(BUILD_TESTING)
     set_tests_properties(PruebasBiblioteca PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
+
+    add_executable(PruebasIndexadorBiblioteca
+        tests/PruebasIndexadorBiblioteca.cpp
+        src/Multimedia/IndexadorBiblioteca.cpp
+        src/Multimedia/IndexadorBiblioteca.h
+        src/Texto/AnalizadorNombres.cpp
+        src/Texto/AnalizadorNombres.h
+    )
+
+    target_include_directories(PruebasIndexadorBiblioteca PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasIndexadorBiblioteca PRIVATE Qt6::Core)
+    target_compile_features(PruebasIndexadorBiblioteca PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasIndexadorBiblioteca PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasIndexadorBiblioteca PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasIndexadorBiblioteca COMMAND PruebasIndexadorBiblioteca)
 endif()

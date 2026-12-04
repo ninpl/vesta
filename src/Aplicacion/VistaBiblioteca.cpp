@@ -1,7 +1,10 @@
 #include "VistaBiblioteca.h"
 
+#include <algorithm>
+#include <exception>
 #include <utility>
 
+#include <QAbstractItemView>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -12,6 +15,7 @@
 #include <QListWidgetItem>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QtConcurrentRun>
 
 #include "Base/Configuracion.h"
 
@@ -71,7 +75,7 @@ namespace Aplicacion
         lista_->setObjectName(QStringLiteral("ListaDirectoriosBiblioteca"));
         lista_->setSelectionMode(QAbstractItemView::SingleSelection);
         lista_->setAlternatingRowColors(true);
-        lista_->setMinimumHeight(220);
+        lista_->setMinimumHeight(140);
         disposicionPanel->addWidget(lista_);
 
         auto* disposicionBotones = new QHBoxLayout;
@@ -97,9 +101,48 @@ namespace Aplicacion
         disposicionPanel->addWidget(estado_);
 
         disposicion->addWidget(panel);
+
+        auto* panelContenido = new QGroupBox(QStringLiteral("Contenido multimedia"), this);
+        auto* disposicionContenido = new QVBoxLayout(panelContenido);
+
+        auto* disposicionActualizacion = new QHBoxLayout;
+        auto* descripcionContenido = new QLabel(
+            QStringLiteral("Los vídeos se detectan automáticamente en las carpetas y subcarpetas configuradas."),
+            panelContenido
+        );
+        descripcionContenido->setWordWrap(true);
+        botonActualizar_ = new QPushButton(QStringLiteral("Actualizar"), panelContenido);
+        botonActualizar_->setObjectName(QStringLiteral("ActualizarBiblioteca"));
+        botonActualizar_->setCursor(Qt::PointingHandCursor);
+        disposicionActualizacion->addWidget(descripcionContenido, 1);
+        disposicionActualizacion->addWidget(botonActualizar_);
+        disposicionContenido->addLayout(disposicionActualizacion);
+
+        listaArchivos_ = new QListWidget(panelContenido);
+        listaArchivos_->setObjectName(QStringLiteral("ListaArchivosBiblioteca"));
+        listaArchivos_->setAlternatingRowColors(true);
+        listaArchivos_->setMinimumHeight(160);
+        disposicionContenido->addWidget(listaArchivos_, 1);
+
+        estadoContenido_ = new QLabel(
+            QStringLiteral("Añade una carpeta para indexar contenido."),
+            panelContenido
+        );
+        estadoContenido_->setObjectName(QStringLiteral("EstadoContenidoBiblioteca"));
+        estadoContenido_->setWordWrap(true);
+        disposicionContenido->addWidget(estadoContenido_);
+
+        disposicion->addWidget(panelContenido, 1);
         disposicion->addStretch();
 
+        connect(botonActualizar_, &QPushButton::clicked, this, &VistaBiblioteca::SolicitarIndexacion);
         connect(botonAgregar, &QPushButton::clicked, this, &VistaBiblioteca::SeleccionarDirectorio);
+        connect(
+            &observadorIndexacion_,
+            &QFutureWatcher<Multimedia::ResultadoIndexacionBiblioteca>::finished,
+            this,
+            &VistaBiblioteca::ProcesarIndexacion
+        );
         connect(botonEliminar_, &QPushButton::clicked, this, [this]()
         {
             const QListWidgetItem* elemento = lista_->currentItem();
@@ -116,6 +159,7 @@ namespace Aplicacion
         });
 
         ActualizarLista();
+        SolicitarIndexacion();
     }
 
     const QStringList& VistaBiblioteca::Directorios() const noexcept
@@ -198,6 +242,7 @@ namespace Aplicacion
         directorios_ = directorios;
         ActualizarLista();
         emit DirectoriosActualizados(directorios_);
+        SolicitarIndexacion();
         return true;
     }
 
@@ -219,6 +264,7 @@ namespace Aplicacion
 
     void VistaBiblioteca::ActualizarLista()
     {
+        estado_->setStyleSheet({});
         lista_->clear();
         int directoriosNoDisponibles = 0;
 
@@ -263,5 +309,156 @@ namespace Aplicacion
     {
         estado_->setText(error);
         estado_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+    }
+
+    void VistaBiblioteca::SolicitarIndexacion()
+    {
+        if (indexacionEnCurso_)
+        {
+            indexacionPendiente_ = true;
+            return;
+        }
+
+        if (directorios_.isEmpty())
+        {
+            archivos_.clear();
+            directoriosNoDisponibles_.clear();
+            ActualizarListaArchivos();
+            botonActualizar_->setEnabled(true);
+            emit IndexacionTerminada(0);
+            return;
+        }
+
+        estadoContenido_->setStyleSheet({});
+        estadoContenido_->setText(QStringLiteral("Explorando las carpetas de la biblioteca..."));
+        botonActualizar_->setEnabled(false);
+        indexacionEnCurso_ = true;
+
+        const QStringList directorios = directorios_;
+        try
+        {
+            observadorIndexacion_.setFuture(QtConcurrent::run([directorios]()
+            {
+                return Multimedia::IndexadorBiblioteca::Indexar(directorios);
+            }));
+        }
+        catch (const std::exception& excepcion)
+        {
+            indexacionEnCurso_ = false;
+            botonActualizar_->setEnabled(true);
+            estadoContenido_->setText(QStringLiteral("No se pudo iniciar la indexación: %1")
+                .arg(QString::fromLocal8Bit(excepcion.what())));
+            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+        }
+        catch (...)
+        {
+            indexacionEnCurso_ = false;
+            botonActualizar_->setEnabled(true);
+            estadoContenido_->setText(QStringLiteral("No se pudo iniciar la indexación."));
+            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+        }
+    }
+
+    void VistaBiblioteca::ProcesarIndexacion()
+    {
+        indexacionEnCurso_ = false;
+
+        try
+        {
+            Multimedia::ResultadoIndexacionBiblioteca resultado = observadorIndexacion_.result();
+            archivos_ = std::move(resultado.archivos);
+            directoriosNoDisponibles_ = std::move(resultado.directoriosNoDisponibles);
+            ActualizarListaArchivos();
+
+            if (!indexacionPendiente_)
+            {
+                botonActualizar_->setEnabled(true);
+                emit IndexacionTerminada(static_cast<int>(archivos_.size()));
+            }
+        }
+        catch (const std::exception& excepcion)
+        {
+            estadoContenido_->setText(QStringLiteral("No se pudo completar la indexación: %1")
+                .arg(QString::fromLocal8Bit(excepcion.what())));
+            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+            botonActualizar_->setEnabled(true);
+        }
+        catch (...)
+        {
+            estadoContenido_->setText(QStringLiteral("No se pudo completar la indexación."));
+            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+            botonActualizar_->setEnabled(true);
+        }
+
+        if (indexacionPendiente_)
+        {
+            indexacionPendiente_ = false;
+            SolicitarIndexacion();
+        }
+    }
+
+    void VistaBiblioteca::ActualizarListaArchivos()
+    {
+        listaArchivos_->clear();
+
+        for (const Multimedia::ArchivoMultimediaBiblioteca& archivo : archivos_)
+        {
+            QString titulo = archivo.analisis.titulo;
+            if (titulo.isEmpty())
+                titulo = QFileInfo(archivo.ruta).completeBaseName();
+
+            QString episodio;
+            if (archivo.analisis.episodioInicial)
+            {
+                const int numeroInicial = *archivo.analisis.episodioInicial;
+                const int numeroFinal = archivo.analisis.episodioFinal.value_or(numeroInicial);
+                const QString inicial = QString::number(numeroInicial).rightJustified(2, QChar(u'0'));
+                const QString final = QString::number(numeroFinal).rightJustified(2, QChar(u'0'));
+
+                if (archivo.analisis.temporada)
+                {
+                    episodio = QStringLiteral("T%1E%2")
+                        .arg(*archivo.analisis.temporada, 2, 10, QChar(u'0'))
+                        .arg(inicial);
+                }
+                else
+                    episodio = QStringLiteral("E%1").arg(inicial);
+
+                if (numeroFinal > numeroInicial)
+                    episodio += QStringLiteral("-E%1").arg(final);
+            }
+
+            const QString texto = episodio.isEmpty()
+                ? titulo
+                : QStringLiteral("%1 · %2").arg(episodio, titulo);
+
+            auto* elemento = new QListWidgetItem(texto, listaArchivos_);
+            elemento->setData(Qt::UserRole, archivo.ruta);
+            elemento->setToolTip(QStringLiteral("%1\n%2 bytes")
+                .arg(archivo.ruta)
+                .arg(archivo.tamanoBytes));
+        }
+
+        QString estado;
+        if (archivos_.isEmpty())
+        {
+            estado = directorios_.isEmpty()
+                ? QStringLiteral("Añade una carpeta para indexar contenido.")
+                : QStringLiteral("No se han encontrado archivos de vídeo en las carpetas configuradas.");
+        }
+        else
+        {
+            estado = archivos_.size() == 1
+                ? QStringLiteral("1 vídeo encontrado")
+                : QStringLiteral("%1 vídeos encontrados").arg(archivos_.size());
+        }
+
+        if (directoriosNoDisponibles_.size() == 1)
+            estado += QStringLiteral(" · 1 carpeta no disponible");
+        else if (!directoriosNoDisponibles_.isEmpty())
+            estado += QStringLiteral(" · %1 carpetas no disponibles").arg(directoriosNoDisponibles_.size());
+
+        estadoContenido_->setText(estado);
+        estadoContenido_->setStyleSheet({});
     }
 }

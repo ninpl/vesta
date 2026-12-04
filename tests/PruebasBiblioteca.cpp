@@ -2,12 +2,14 @@
 
 #include <QApplication>
 #include <QDir>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
 #include <QTemporaryDir>
+#include <QTimer>
 
 #include "Aplicacion/VistaBiblioteca.h"
 #include "Base/Configuracion.h"
@@ -18,6 +20,34 @@ namespace
     {
         std::fprintf(condicion ? stdout : stderr, "[%s] %s\n", condicion ? "OK" : "ERROR", nombre);
         return condicion;
+    }
+
+    bool EsperarIndexacion(
+        Aplicacion::VistaBiblioteca& biblioteca,
+        QListWidget* lista,
+        const int cantidadEsperada)
+    {
+        if (lista && lista->count() == cantidadEsperada)
+            return true;
+
+        QEventLoop bucle;
+        QTimer limite;
+        limite.setSingleShot(true);
+
+        QObject::connect(
+            &biblioteca,
+            &Aplicacion::VistaBiblioteca::IndexacionTerminada,
+            &bucle,
+            [&]()
+            {
+                if (lista && lista->count() == cantidadEsperada)
+                    bucle.quit();
+            }
+        );
+        QObject::connect(&limite, &QTimer::timeout, &bucle, &QEventLoop::quit);
+        limite.start(5000);
+        bucle.exec();
+        return lista && lista->count() == cantidadEsperada;
     }
 }
 
@@ -37,10 +67,20 @@ int main(int argc, char* argv[])
     const QString directorioB = QDir(temporal.path()).filePath(QStringLiteral("Peliculas"));
     const QString directorioC = QDir(temporal.path()).filePath(QStringLiteral("Desconectable"));
     const QString archivo = QDir(temporal.path()).filePath(QStringLiteral("no-es-carpeta.txt"));
+    const QString archivoVideo = QDir(directorioB).filePath(QStringLiteral("Frieren - S01E02.mkv"));
 
     QDir().mkpath(directorioA);
     QDir().mkpath(directorioB);
     QDir().mkpath(directorioC);
+
+    QFile videoPrueba(archivoVideo);
+    if (!videoPrueba.open(QIODevice::WriteOnly))
+    {
+        std::fprintf(stderr, "[ERROR] No se pudo crear el vídeo de prueba.\n");
+        return 1;
+    }
+    videoPrueba.write("video", 5);
+    videoPrueba.close();
 
     QFile archivoPrueba(archivo);
     if (!archivoPrueba.open(QIODevice::WriteOnly | QIODevice::Text))
@@ -61,6 +101,7 @@ int main(int argc, char* argv[])
         auto* lista = biblioteca.findChild<QListWidget*>(QStringLiteral("ListaDirectoriosBiblioteca"));
         auto* quitar = biblioteca.findChild<QPushButton*>(QStringLiteral("QuitarCarpetaBiblioteca"));
         auto* estado = biblioteca.findChild<QLabel*>(QStringLiteral("EstadoBiblioteca"));
+        auto* listaArchivos = biblioteca.findChild<QListWidget*>(QStringLiteral("ListaArchivosBiblioteca"));
 
         correcto &= Comprobar(
             biblioteca.Directorios().isEmpty() && lista && lista->count() == 0 &&
@@ -123,6 +164,10 @@ int main(int argc, char* argv[])
                 biblioteca.Directorios(),
             "Persistir la lista de carpetas en la configuración"
         );
+        correcto &= Comprobar(
+            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 1),
+            "Completar el escaneo automático tras modificar las carpetas"
+        );
     }
 
     QDir(directorioC).removeRecursively();
@@ -131,15 +176,39 @@ int main(int argc, char* argv[])
     {
         Aplicacion::VistaBiblioteca biblioteca(configuracion);
         auto* lista = biblioteca.findChild<QListWidget*>(QStringLiteral("ListaDirectoriosBiblioteca"));
+        auto* listaArchivos = biblioteca.findChild<QListWidget*>(QStringLiteral("ListaArchivosBiblioteca"));
+        auto* estadoContenido = biblioteca.findChild<QLabel*>(QStringLiteral("EstadoContenidoBiblioteca"));
+        auto* actualizar = biblioteca.findChild<QPushButton*>(QStringLiteral("ActualizarBiblioteca"));
         correcto &= Comprobar(
             biblioteca.Directorios().size() == 2 && lista && lista->count() == 2,
             "Restaurar las carpetas después de recrear la vista"
         );
         correcto &= Comprobar(
-            lista && lista->item(1)->text().contains(QStringLiteral("no disponible"), Qt::CaseInsensitive),
+            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 1) &&
+            listaArchivos->item(0) &&
+            listaArchivos->item(0)->data(Qt::UserRole).toString() ==
+                QDir::cleanPath(QDir::fromNativeSeparators(QFileInfo(archivoVideo).canonicalFilePath())) &&
+            listaArchivos->item(0)->text().contains(QStringLiteral("Frieren")) &&
+            estadoContenido && estadoContenido->text().contains(QStringLiteral("1 carpeta no disponible")),
+            "Indexar vídeos, mostrar el título y advertir de carpetas desconectadas"
+        );
+
+        if (listaArchivos)
+            listaArchivos->clear();
+        if (actualizar)
+            actualizar->click();
+        correcto &= Comprobar(
+            actualizar && EsperarIndexacion(biblioteca, listaArchivos, 1),
+            "Permitir una actualización manual del índice"
+        );
+        correcto &= Comprobar(
+            lista && lista->count() > 1 && lista->item(1) &&
+            lista->item(1)->text().contains(QStringLiteral("no disponible"), Qt::CaseInsensitive),
             "Marcar una carpeta desconectada sin eliminar su ruta guardada"
         );
 
+        if (listaArchivos)
+            listaArchivos->clear();
         if (lista)
         {
             lista->setCurrentRow(1);
@@ -147,6 +216,10 @@ int main(int argc, char* argv[])
             if (quitar)
                 quitar->click();
         }
+        correcto &= Comprobar(
+            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 1),
+            "Reindexar automáticamente después de quitar una carpeta"
+        );
 
         correcto &= Comprobar(
             biblioteca.Directorios().size() == 1 &&
@@ -159,6 +232,11 @@ int main(int argc, char* argv[])
 
     {
         Aplicacion::VistaBiblioteca biblioteca(configuracion);
+        auto* listaArchivos = biblioteca.findChild<QListWidget*>(QStringLiteral("ListaArchivosBiblioteca"));
+        correcto &= Comprobar(
+            listaArchivos && EsperarIndexacion(biblioteca, listaArchivos, 1),
+            "Reconstruir el índice al restaurar la biblioteca"
+        );
         correcto &= Comprobar(
             biblioteca.Directorios().size() == 1 &&
             biblioteca.Directorios().front() == QFileInfo(directorioB).canonicalFilePath(),
