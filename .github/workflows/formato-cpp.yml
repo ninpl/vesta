@@ -36,7 +36,7 @@ jobs:
           sudo install -m 0755 /tmp/git-clang-format /usr/local/bin/git-clang-format
 
           clang-format-19 --version
-          git clang-format --help > /dev/null
+          git-clang-format --help > /dev/null
 
       - name: Validar configuración
         run: clang-format-19 --style=file --dump-config > /dev/null
