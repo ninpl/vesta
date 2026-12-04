@@ -1,19 +1,25 @@
 #include "DialogoConfiguracion.h"
 
+#include <QAbstractItemView>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFrame>
+#include <QFormLayout>
 #include <QGroupBox>
+#include <QHeaderView>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSpinBox>
 #include <QStackedWidget>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
+#include <QTableWidget>
+#include <QTableWidgetItem>
 #include <QVBoxLayout>
 
 namespace
@@ -28,6 +34,238 @@ namespace
         texto->setWordWrap(true);
         disposicion->addWidget(texto);
         return grupo;
+    }
+
+    QCheckBox* CrearOpcion(const QString& texto,const QString& nombre,QWidget* padre)
+    {
+        auto* opcion=new QCheckBox(texto,padre);
+        opcion->setObjectName(nombre);
+        opcion->setEnabled(false);
+        return opcion;
+    }
+
+    QWidget* CrearControlesPagina(const QString& titulo,QWidget* padre)
+    {
+        auto* contenedor=new QWidget(padre);
+        auto* disposicion=new QVBoxLayout(contenedor);
+        disposicion->setContentsMargins(0,0,0,0);
+        disposicion->setSpacing(12);
+
+        if(titulo==QStringLiteral("Cuentas"))
+        {
+            auto* grupo=new QGroupBox(QStringLiteral("Sincronización"),contenedor);
+            auto* formulario=new QFormLayout(grupo);
+            auto* servicio=new QComboBox(grupo);
+            servicio->setObjectName(QStringLiteral("ServicioPredeterminado"));
+            servicio->addItems({QStringLiteral("AniList"),QStringLiteral("Kitsu"),QStringLiteral("MyAnimeList")});
+            servicio->setEnabled(false);
+            formulario->addRow(QStringLiteral("Servicio principal:"),servicio);
+            formulario->addRow(CrearOpcion(QStringLiteral("Activar sincronización automática"),
+                QStringLiteral("SincronizacionAutomatica"),grupo));
+            disposicion->addWidget(grupo);
+
+            auto* cuentas=new QGroupBox(QStringLiteral("Cuentas vinculadas"),contenedor);
+            auto* layoutCuentas=new QFormLayout(cuentas);
+            auto* aniList = new QLineEdit(cuentas);
+            aniList->setObjectName(QStringLiteral("UsuarioAniList"));
+            aniList->setPlaceholderText(QStringLiteral("Nombre de usuario"));
+            aniList->setEnabled(false);
+            layoutCuentas->addRow(QStringLiteral("AniList:"),aniList);
+            auto* kitsu = new QLineEdit(cuentas);
+            kitsu->setObjectName(QStringLiteral("UsuarioKitsu"));
+            kitsu->setPlaceholderText(QStringLiteral("Nombre de usuario"));
+            kitsu->setEnabled(false);
+            layoutCuentas->addRow(QStringLiteral("Kitsu:"),kitsu);
+            auto* myAnimeList = new QLineEdit(cuentas);
+            myAnimeList->setObjectName(QStringLiteral("UsuarioMyAnimeList"));
+            myAnimeList->setPlaceholderText(QStringLiteral("Nombre de usuario"));
+            myAnimeList->setEnabled(false);
+            layoutCuentas->addRow(QStringLiteral("MyAnimeList:"),myAnimeList);
+            auto* autorizar=new QPushButton(QStringLiteral("Autorizar cuenta"),cuentas);
+            autorizar->setObjectName(QStringLiteral("AutorizarCuenta"));
+            autorizar->setEnabled(false);
+            layoutCuentas->addRow(QString{},autorizar);
+            disposicion->addWidget(cuentas);
+        }
+        else if(titulo==QStringLiteral("Aplicación"))
+        {
+            auto* interfaz=new QGroupBox(QStringLiteral("Interfaz"),contenedor);
+            auto* formulario=new QFormLayout(interfaz);
+            auto* esquema=new QComboBox(interfaz);
+            esquema->setObjectName(QStringLiteral("EsquemaColor"));
+            esquema->addItems({QStringLiteral("Sistema"),QStringLiteral("Claro"),QStringLiteral("Oscuro")});
+            esquema->setEnabled(false);
+            auto* idioma=new QComboBox(interfaz);
+            idioma->setObjectName(QStringLiteral("IdiomaTitulos"));
+            idioma->addItems({QStringLiteral("Romaji"),QStringLiteral("Inglés"),QStringLiteral("Nativo")});
+            idioma->setEnabled(false);
+            formulario->addRow(QStringLiteral("Esquema de color:"),esquema);
+            formulario->addRow(QStringLiteral("Idioma de los títulos:"),idioma);
+            formulario->addRow(CrearOpcion(QStringLiteral("Ocultar contenido para adultos en las búsquedas"),
+                QStringLiteral("OcultarContenidoAdulto"),interfaz));
+            disposicion->addWidget(interfaz);
+            auto* comportamiento=new QGroupBox(QStringLiteral("Comportamiento"),contenedor);
+            auto* layoutComportamiento=new QVBoxLayout(comportamiento);
+            layoutComportamiento->addWidget(CrearOpcion(
+                QStringLiteral("Mantener Vesta en el área de notificación al cerrar la ventana"),
+                QStringLiteral("CerrarEnBandeja"),comportamiento));
+            layoutComportamiento->addWidget(CrearOpcion(
+                QStringLiteral("Iniciar Vesta minimizada en el área de notificación"),
+                QStringLiteral("IniciarEnBandeja"),comportamiento));
+            disposicion->addWidget(comportamiento);
+        }
+        else if(titulo==QStringLiteral("Biblioteca"))
+        {
+            auto* grupo=new QGroupBox(QStringLiteral("Carpetas de anime"),contenedor);
+            auto* layoutGrupo=new QVBoxLayout(grupo);
+            auto* carpetas=new QListWidget(grupo);
+            carpetas->setObjectName(QStringLiteral("DirectoriosConfiguracion"));
+            carpetas->setAlternatingRowColors(true);
+            carpetas->setMinimumHeight(110);
+            carpetas->setEnabled(false);
+            auto* ayuda=new QLabel(
+                QStringLiteral("Las ubicaciones se administran desde la sección Biblioteca de la ventana principal."),
+                grupo);
+            ayuda->setWordWrap(true);
+            auto* botones=new QHBoxLayout;
+            auto* agregar=new QPushButton(QStringLiteral("Añadir carpeta..."),grupo);
+            agregar->setObjectName(QStringLiteral("AgregarDirectorioConfiguracion"));
+            auto* quitar=new QPushButton(QStringLiteral("Quitar"),grupo);
+            quitar->setObjectName(QStringLiteral("QuitarDirectorioConfiguracion"));
+            agregar->setEnabled(false);
+            quitar->setEnabled(false);
+            botones->addWidget(agregar);
+            botones->addWidget(quitar);
+            botones->addStretch();
+            layoutGrupo->addWidget(carpetas);
+            layoutGrupo->addWidget(ayuda);
+            layoutGrupo->addLayout(botones);
+            disposicion->addWidget(grupo);
+        }
+        else if(titulo==QStringLiteral("Reconocimiento"))
+        {
+            auto* grupo=new QGroupBox(QStringLiteral("Detección multimedia"),contenedor);
+            auto* formulario=new QFormLayout(grupo);
+            formulario->addRow(CrearOpcion(QStringLiteral("Activar detección de reproductores"),
+                QStringLiteral("DeteccionActivada"),grupo));
+            auto* intervalo=new QSpinBox(grupo);
+            intervalo->setObjectName(QStringLiteral("IntervaloDeteccion"));
+            intervalo->setRange(1,60);
+            intervalo->setValue(2);
+            intervalo->setSuffix(QStringLiteral(" s"));
+            intervalo->setEnabled(false);
+            formulario->addRow(QStringLiteral("Intervalo de consulta:"),intervalo);
+            auto* demora=new QSpinBox(grupo);
+            demora->setObjectName(QStringLiteral("RetrasoActualizacion"));
+            demora->setRange(0,300);
+            demora->setValue(30);
+            demora->setSuffix(QStringLiteral(" s"));
+            demora->setEnabled(false);
+            formulario->addRow(QStringLiteral("Demora antes de actualizar:"),demora);
+            disposicion->addWidget(grupo);
+            auto* validacion=new QGroupBox(QStringLiteral("Validación"),contenedor);
+            auto* layoutValidacion=new QVBoxLayout(validacion);
+            layoutValidacion->addWidget(CrearOpcion(
+                QStringLiteral("Pausar el retraso cuando el reproductor no esté enfocado"),
+                QStringLiteral("PausarSinFoco"),validacion));
+            layoutValidacion->addWidget(CrearOpcion(
+                QStringLiteral("Ignorar archivos fuera de las carpetas de biblioteca"),
+                QStringLiteral("SoloArchivosBiblioteca"),validacion));
+            disposicion->addWidget(validacion);
+        }
+        else if(titulo==QStringLiteral("Reproductores multimedia"))
+        {
+            auto* grupo=new QGroupBox(QStringLiteral("Reproductores detectables"),contenedor);
+            auto* layoutGrupo=new QVBoxLayout(grupo);
+            auto* lista=new QListWidget(grupo);
+            lista->setObjectName(QStringLiteral("ListaReproductoresConfiguracion"));
+            lista->setAlternatingRowColors(true);
+            lista->setMinimumHeight(160);
+            lista->setEnabled(false);
+            auto* estado=new QLabel(
+                QStringLiteral("La detección utiliza el catálogo de reproductores integrado en Vesta."),grupo);
+            estado->setWordWrap(true);
+            layoutGrupo->addWidget(lista);
+            layoutGrupo->addWidget(estado);
+            disposicion->addWidget(grupo);
+        }
+        else if(titulo==QStringLiteral("Streaming"))
+        {
+            auto* grupo=new QGroupBox(QStringLiteral("Navegadores web"),contenedor);
+            auto* layoutGrupo=new QVBoxLayout(grupo);
+            layoutGrupo->addWidget(CrearOpcion(
+                QStringLiteral("Detectar contenido multimedia en navegadores"),
+                QStringLiteral("DeteccionStreaming"),grupo));
+            auto* navegadores=new QListWidget(grupo);
+            navegadores->setObjectName(QStringLiteral("NavegadoresStreaming"));
+            navegadores->setMinimumHeight(130);
+            navegadores->setEnabled(false);
+            layoutGrupo->addWidget(navegadores);
+            disposicion->addWidget(grupo);
+        }
+        else if(titulo==QStringLiteral("Compartir"))
+        {
+            auto* grupo=new QGroupBox(QStringLiteral("Compartir actividad"),contenedor);
+            auto* formulario=new QFormLayout(grupo);
+            formulario->addRow(CrearOpcion(QStringLiteral("Activar el uso compartido"),
+                QStringLiteral("CompartirActividad"),grupo));
+            formulario->addRow(CrearOpcion(QStringLiteral("Mostrar actividad en Discord"),
+                QStringLiteral("CompartirDiscord"),grupo));
+            formulario->addRow(CrearOpcion(QStringLiteral("Enviar actividad a una dirección web"),
+                QStringLiteral("CompartirHttp"),grupo));
+            auto* url=new QLineEdit(grupo);
+            url->setObjectName(QStringLiteral("UrlCompartir"));
+            url->setPlaceholderText(QStringLiteral("https://"));
+            url->setEnabled(false);
+            formulario->addRow(QStringLiteral("Dirección:"),url);
+            disposicion->addWidget(grupo);
+        }
+        else if(titulo==QStringLiteral("Avanzado"))
+        {
+            auto* grupo=new QGroupBox(QStringLiteral("Opciones avanzadas"),contenedor);
+            auto* layoutGrupo=new QVBoxLayout(grupo);
+            auto* tabla=new QTableWidget(3,2,grupo);
+            tabla->setObjectName(QStringLiteral("OpcionesAvanzadas"));
+            tabla->setHorizontalHeaderLabels({QStringLiteral("Ajuste"),QStringLiteral("Valor")});
+            tabla->setVerticalHeaderHidden(true);
+            tabla->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+            tabla->setEditTriggers(QAbstractItemView::NoEditTriggers);
+            tabla->setSelectionMode(QAbstractItemView::NoSelection);
+            const QStringList nombres{
+                QStringLiteral("Registro"),QStringLiteral("Conexión"),QStringLiteral("Diagnóstico")
+            };
+            for(int indice=0;indice<nombres.size();++indice)
+            {
+                tabla->setItem(indice,0,new QTableWidgetItem(nombres.at(indice)));
+                tabla->setItem(indice,1,new QTableWidgetItem(QStringLiteral("Por configurar")));
+            }
+            layoutGrupo->addWidget(tabla);
+            disposicion->addWidget(grupo);
+        }
+        else if(titulo==QStringLiteral("Caché"))
+        {
+            auto* grupo=new QGroupBox(QStringLiteral("Almacenamiento temporal"),contenedor);
+            auto* formulario=new QFormLayout(grupo);
+            auto* ruta=new QLineEdit(grupo);
+            ruta->setObjectName(QStringLiteral("RutaCache"));
+            ruta->setPlaceholderText(QStringLiteral("Ubicación predeterminada de Vesta"));
+            ruta->setEnabled(false);
+            formulario->addRow(QStringLiteral("Ubicación:"),ruta);
+            auto* limite=new QSpinBox(grupo);
+            limite->setObjectName(QStringLiteral("LimiteCache"));
+            limite->setRange(64,4096);
+            limite->setValue(512);
+            limite->setSuffix(QStringLiteral(" MB"));
+            limite->setEnabled(false);
+            formulario->addRow(QStringLiteral("Límite:"),limite);
+            auto* limpiar=new QPushButton(QStringLiteral("Limpiar caché"),grupo);
+            limpiar->setObjectName(QStringLiteral("LimpiarCache"));
+            limpiar->setEnabled(false);
+            formulario->addRow(QString{},limpiar);
+            disposicion->addWidget(grupo);
+        }
+        disposicion->addStretch();
+        return contenedor;
     }
 }
 
@@ -263,6 +501,7 @@ namespace Aplicacion
         introduccion->setWordWrap(true);
         disposicionPagina->addWidget(introduccion);
 
+        disposicionPagina->addWidget(CrearControlesPagina(titulo, pagina));
         for (const QString& seccion : secciones)
         {
             const QStringList partes = seccion.split(QChar(u'|'));
@@ -303,8 +542,7 @@ namespace Aplicacion
         QWidget* pagina = paginas_->widget(indice);
         paginas_->setCurrentIndex(indice);
         tituloPagina_->setText(pagina->property("titulo").toString());
-        descripcionPagina_->setText(
-            pagina->findChild<QLabel*>(QStringLiteral("IntroduccionConfiguracion"))->text()
-        );
+        const auto* introduccion = pagina->findChild<QLabel*>(QStringLiteral("IntroduccionConfiguracion"));
+        descripcionPagina_->setText(introduccion ? introduccion->text() : QString{});
     }
 }

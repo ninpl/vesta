@@ -1,6 +1,13 @@
 #include <cstdio>
 #include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPushButton>
+#include <QSpinBox>
 #include <QStackedWidget>
+#include <QTableWidget>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include "Aplicacion/DialogoConfiguracion.h"
@@ -24,6 +31,27 @@ int main(int argc, char* argv[])
     bool correcto = true;
     correcto &= Comprobar(categorias && paginas, "Crear navegación y páginas de configuración");
     correcto &= Comprobar(paginas && paginas->count() == 9, "Crear las nueve páginas de configuración");
+    correcto &= Comprobar(
+        dialogo.findChild<QComboBox*>(QStringLiteral("ServicioPredeterminado")) &&
+        dialogo.findChild<QLineEdit*>(QStringLiteral("UsuarioAniList")) &&
+        dialogo.findChild<QComboBox*>(QStringLiteral("EsquemaColor")) &&
+        dialogo.findChild<QCheckBox*>(QStringLiteral("OcultarContenidoAdulto")) &&
+        dialogo.findChild<QListWidget*>(QStringLiteral("DirectoriosConfiguracion")) &&
+        dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionActivada")) &&
+        dialogo.findChild<QSpinBox*>(QStringLiteral("RetrasoActualizacion")) &&
+        dialogo.findChild<QListWidget*>(QStringLiteral("ListaReproductoresConfiguracion")) &&
+        dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionStreaming")) &&
+        dialogo.findChild<QCheckBox*>(QStringLiteral("CompartirActividad")) &&
+        dialogo.findChild<QTableWidget*>(QStringLiteral("OpcionesAvanzadas")) &&
+        dialogo.findChild<QLineEdit*>(QStringLiteral("RutaCache")) &&
+        dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteCache")),
+        "Crear formularios de cuentas, aplicación, biblioteca, detección, compartir y caché");
+    auto* autorizar = dialogo.findChild<QPushButton*>(QStringLiteral("AutorizarCuenta"));
+    auto* deteccion = dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionActivada"));
+    auto* limpiar = dialogo.findChild<QPushButton*>(QStringLiteral("LimpiarCache"));
+    correcto &= Comprobar(autorizar && autorizar->isDisabled() && deteccion && deteccion->isDisabled() &&
+        limpiar && limpiar->isDisabled(),
+        "Mantener desactivados los controles sin integración funcional");
     if (categorias)
     {
         const auto buscar = [](QTreeWidget* arbol, const QString& nombre)

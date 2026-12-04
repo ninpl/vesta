@@ -1,12 +1,15 @@
 #include <cstdio>
 #include <QApplication>
+#include <QAction>
 #include <QComboBox>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QPushButton>
+#include <QToolButton>
 #include <QStackedWidget>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -92,6 +95,11 @@ int main(int argc, char* argv[])
         auto* paginas = ventana.findChild<QStackedWidget*>(QStringLiteral("PaginasPrincipales"));
         auto* navegacion = ventana.findChild<QTreeWidget*>(QStringLiteral("NavegacionPrincipal"));
         auto* busqueda = ventana.findChild<QLineEdit*>(QStringLiteral("BusquedaGlobal"));
+        auto* menuPrincipal = ventana.findChild<QToolButton*>(QStringLiteral("MenuPrincipal"));
+        auto* ordenarLista = ventana.findChild<QToolButton*>(QStringLiteral("OrdenarListaAnime"));
+        auto* vistaLista = ventana.findChild<QToolButton*>(QStringLiteral("VistaListaAnime"));
+        auto* masLista = ventana.findChild<QToolButton*>(QStringLiteral("MasListaAnime"));
+        auto* abrirMonitorReproduccion = ventana.findChild<QPushButton*>(QStringLiteral("AbrirMonitorReproduccion"));
         auto* configuracionBoton = ventana.findChild<QPushButton*>(QStringLiteral("AbrirConfiguracion"));
         auto* sincronizar = ventana.findChild<QPushButton*>(QStringLiteral("SincronizarCuenta"));
         auto* resumen = ventana.findChild<QLabel*>(QStringLiteral("ResumenBiblioteca"));
@@ -100,6 +108,13 @@ int main(int argc, char* argv[])
             "Crear las páginas principales de Taiga y el monitor de Vesta");
         correcto &= Comprobar(navegacion && busqueda && configuracionBoton && sincronizar && resumen && estadoBiblioteca,
             "Crear árbol de navegación, búsqueda global y acciones principales");
+        correcto &= Comprobar(
+            menuPrincipal && menuPrincipal->menu() &&
+            menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAgregarCarpeta")) &&
+            menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAcercaDe")) &&
+            ordenarLista && ordenarLista->menu() && vistaLista && vistaLista->menu() &&
+            masLista && masLista->menu() && abrirMonitorReproduccion,
+            "Crear menú global, menús desplegables de lista y pie de reproducción actual");
 
         auto* torrents = BuscarItem(navegacion, QStringLiteral("NavegacionTorrents"));
         auto* perfil = BuscarItem(navegacion, QStringLiteral("NavegacionPerfil"));
@@ -109,10 +124,25 @@ int main(int argc, char* argv[])
         if (navegacion && paginas)
         {
             correcto &= Comprobar(paginas->currentIndex() == 0, "Abrir Inicio por defecto");
+            if (menuPrincipal && menuPrincipal->menu())
+            {
+                auto* accionHistorial = menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionHistorial"));
+                if (accionHistorial) accionHistorial->trigger();
+                correcto &= Comprobar(paginas->currentIndex() == 3, "Navegar a Historial desde el menú global");
+                auto* accionViendo = menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionLista0"));
+                if (accionViendo) accionViendo->trigger();
+                auto* estadoMenu = ventana.findChild<QLabel*>(QStringLiteral("EstadoFiltroLista"));
+                correcto &= Comprobar(paginas->currentIndex() == 2 && estadoMenu &&
+                    estadoMenu->text().contains(QStringLiteral("Viendo")),
+                    "Abrir la lista con el estado seleccionado desde el menú global");
+            }
             navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionBusqueda")));
             correcto &= Comprobar(paginas->currentIndex() == 1, "Navegar a Buscar");
             correcto &= Comprobar(
                 ventana.findChild<QTableWidget*>(QStringLiteral("ResultadosBusqueda")) &&
+                ventana.findChild<QToolButton*>(QStringLiteral("OrdenarBusqueda")) &&
+                ventana.findChild<QToolButton*>(QStringLiteral("VistaBusqueda")) &&
+                ventana.findChild<QToolButton*>(QStringLiteral("MasBusqueda")) &&
                 ventana.findChild<QComboBox*>(QStringLiteral("FiltroAnioBusqueda")) &&
                 ventana.findChild<QComboBox*>(QStringLiteral("FiltroTemporadaBusqueda")) &&
                 ventana.findChild<QComboBox*>(QStringLiteral("FiltroTipoBusqueda")) &&

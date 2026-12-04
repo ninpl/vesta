@@ -23,7 +23,7 @@ namespace Aplicacion
             const QString& descripcion,
             const QStringList& secciones
         );
-        [[nodiscard]] QTreeWidgetItem* AgregarCategoria(
+        QTreeWidgetItem* AgregarCategoria(
             QTreeWidgetItem* padre,
             const QString& texto,
             int pagina,

@@ -3,9 +3,11 @@
 #include "VistaBiblioteca.h"
 
 #include <QAbstractItemView>
+#include <QAction>
 #include <QCloseEvent>
 #include <QComboBox>
 #include <QDebug>
+#include <QFileDialog>
 #include <QFormLayout>
 #include <QFrame>
 #include <QGridLayout>
@@ -13,13 +15,17 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QKeySequence>
 #include <QLineEdit>
+#include <QMenu>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSize>
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QTableWidget>
+#include <QToolButton>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include <QVBoxLayout>
@@ -94,6 +100,27 @@ namespace
         combo->setMinimumWidth(112);
         combo->addItem(texto);
         return combo;
+    }
+
+    QToolButton* CrearBotonMenu(const QString& texto, const QString& nombre,
+        const QStringList& opciones, QWidget* padre)
+    {
+        auto* boton = new QToolButton(padre);
+        boton->setObjectName(nombre);
+        boton->setText(texto);
+        boton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+        boton->setPopupMode(QToolButton::InstantPopup);
+        boton->setMinimumHeight(34);
+        boton->setCursor(Qt::PointingHandCursor);
+        auto* menu = new QMenu(boton);
+        menu->setObjectName(nombre + QStringLiteral("Menu"));
+        for (const QString& opcion : opciones)
+        {
+            auto* accion = menu->addAction(opcion);
+            accion->setEnabled(false);
+        }
+        boton->setMenu(menu);
+        return boton;
     }
 
     QFrame* CrearTarjeta(const QString& titulo, QLabel*& valor, const QString& detalle, QWidget* padre)
@@ -252,6 +279,65 @@ namespace Aplicacion
         auto* layoutSuperior = new QHBoxLayout(superior);
         layoutSuperior->setContentsMargins(22, 13, 24, 13);
         layoutSuperior->setSpacing(8);
+        auto* menuAplicacion = new QMenu(superior);
+        menuAplicacion->setObjectName(QStringLiteral("MenuAplicacion"));
+        auto* menuArchivo = menuAplicacion->addMenu(QStringLiteral("Archivo"));
+        menuArchivo->setObjectName(QStringLiteral("MenuArchivo"));
+        auto* accionAgregarCarpeta = menuArchivo->addAction(QStringLiteral("Añadir carpeta..."));
+        accionAgregarCarpeta->setObjectName(QStringLiteral("AccionAgregarCarpeta"));
+        auto* accionSalir = menuArchivo->addAction(QStringLiteral("Salir"));
+        accionSalir->setObjectName(QStringLiteral("AccionSalir"));
+
+        auto* menuNavegacion = menuAplicacion->addMenu(QStringLiteral("Navegación"));
+        menuNavegacion->setObjectName(QStringLiteral("MenuNavegacion"));
+        const auto agregarAccionNavegacion = [menuNavegacion](const QString& texto, const QString& nombre)
+        {
+            auto* accion = menuNavegacion->addAction(texto);
+            accion->setObjectName(nombre);
+            return accion;
+        };
+        auto* accionInicio = agregarAccionNavegacion(QStringLiteral("Inicio"), QStringLiteral("AccionInicio"));
+        auto* accionBusqueda = agregarAccionNavegacion(QStringLiteral("Buscar anime"), QStringLiteral("AccionBuscar"));
+        auto* menuLista = menuNavegacion->addMenu(QStringLiteral("Lista de anime"));
+        menuLista->setObjectName(QStringLiteral("MenuListaAnime"));
+        const QStringList nombresEstados{
+            QStringLiteral("Viendo"), QStringLiteral("Completado"), QStringLiteral("En espera"),
+            QStringLiteral("Abandonado"), QStringLiteral("Por ver")
+        };
+        for (int indice = 0; indice < nombresEstados.size(); ++indice)
+        {
+            auto* accion = menuLista->addAction(nombresEstados.at(indice));
+            accion->setObjectName(QStringLiteral("AccionLista%1").arg(indice));
+            connect(accion, &QAction::triggered, this, [this, indice]() { CambiarPagina(Lista, indice); });
+        }
+        auto* accionHistorial = agregarAccionNavegacion(QStringLiteral("Historial"), QStringLiteral("AccionHistorial"));
+        auto* accionBiblioteca = agregarAccionNavegacion(QStringLiteral("Biblioteca"), QStringLiteral("AccionBiblioteca"));
+        auto* accionMonitor = agregarAccionNavegacion(QStringLiteral("Monitor multimedia"), QStringLiteral("AccionMonitor"));
+
+        auto* menuHerramientas = menuAplicacion->addMenu(QStringLiteral("Herramientas"));
+        menuHerramientas->setObjectName(QStringLiteral("MenuHerramientas"));
+        auto* accionSincronizarMenu = menuHerramientas->addAction(QStringLiteral("Sincronizar"));
+        accionSincronizarMenu->setObjectName(QStringLiteral("AccionSincronizarMenu"));
+        accionSincronizarMenu->setEnabled(false);
+        auto* accionPerfilMenu = menuHerramientas->addAction(QStringLiteral("Perfil"));
+        accionPerfilMenu->setObjectName(QStringLiteral("AccionPerfilMenu"));
+        accionPerfilMenu->setEnabled(false);
+        auto* accionConfiguracionMenu = menuHerramientas->addAction(QStringLiteral("Configuración..."));
+        accionConfiguracionMenu->setObjectName(QStringLiteral("AccionConfiguracionMenu"));
+
+        auto* menuAyuda = menuAplicacion->addMenu(QStringLiteral("Ayuda"));
+        menuAyuda->setObjectName(QStringLiteral("MenuAyuda"));
+        auto* accionAcercaDe = menuAyuda->addAction(QStringLiteral("Acerca de Vesta"));
+        accionAcercaDe->setObjectName(QStringLiteral("AccionAcercaDe"));
+
+        auto* botonMenu = new QToolButton(superior);
+        botonMenu->setObjectName(QStringLiteral("MenuPrincipal"));
+        botonMenu->setText(QStringLiteral("☰"));
+        botonMenu->setToolTip(QStringLiteral("Menú de Vesta"));
+        botonMenu->setFixedSize(38, 34);
+        botonMenu->setPopupMode(QToolButton::InstantPopup);
+        botonMenu->setMenu(menuAplicacion);
+        layoutSuperior->addWidget(botonMenu);
         botonAtras_ = new QPushButton(QStringLiteral("‹"), superior);
         botonAtras_->setObjectName(QStringLiteral("NavegarAtras"));
         botonAtras_->setToolTip(QStringLiteral("Atrás"));
@@ -308,17 +394,31 @@ namespace Aplicacion
         auto* reproduccion = new QFrame(zona);
         reproduccion->setObjectName(QStringLiteral("PanelReproduccionActual"));
         auto* layoutReproduccion = new QHBoxLayout(reproduccion);
-        layoutReproduccion->setContentsMargins(22, 9, 22, 9);
+        layoutReproduccion->setContentsMargins(20, 8, 20, 8);
+        layoutReproduccion->setSpacing(12);
+        auto* poster = new QLabel(QStringLiteral("▶"), reproduccion);
+        poster->setObjectName(QStringLiteral("PosterReproduccionActual"));
+        poster->setAlignment(Qt::AlignCenter);
+        poster->setFixedSize(48, 62);
+        auto* detallesReproduccion = new QVBoxLayout;
+        detallesReproduccion->setContentsMargins(0, 0, 0, 0);
+        detallesReproduccion->setSpacing(3);
         auto* rotulo = new QLabel(QStringLiteral("REPRODUCCIÓN ACTUAL"), reproduccion);
         rotulo->setObjectName(QStringLiteral("RotuloReproduccion"));
         etiquetaEstadoReproduccion_ = new QLabel(QStringLiteral("En espera"), reproduccion);
         etiquetaEstadoReproduccion_->setObjectName(QStringLiteral("EstadoReproduccionActual"));
         etiquetaContenidoReproduccion_ = new QLabel(QStringLiteral("No se ha detectado ningún contenido."), reproduccion);
         etiquetaContenidoReproduccion_->setObjectName(QStringLiteral("ContenidoReproduccionActual"));
-        layoutReproduccion->addWidget(rotulo);
-        layoutReproduccion->addSpacing(14);
-        layoutReproduccion->addWidget(etiquetaEstadoReproduccion_);
-        layoutReproduccion->addWidget(etiquetaContenidoReproduccion_, 1);
+        detallesReproduccion->addWidget(rotulo);
+        detallesReproduccion->addWidget(etiquetaContenidoReproduccion_);
+        detallesReproduccion->addWidget(etiquetaEstadoReproduccion_);
+        auto* abrirMonitorReproduccion = new QPushButton(QStringLiteral("Ver monitor"), reproduccion);
+        abrirMonitorReproduccion->setObjectName(QStringLiteral("AbrirMonitorReproduccion"));
+        layoutReproduccion->addWidget(poster);
+        layoutReproduccion->addLayout(detallesReproduccion, 1);
+        layoutReproduccion->addWidget(abrirMonitorReproduccion);
+        connect(abrirMonitorReproduccion, &QPushButton::clicked, this,
+            [this]() { CambiarPagina(Actividad); });
 
         layoutZona->addWidget(superior);
         layoutZona->addWidget(paginas_, 1);
@@ -344,6 +444,9 @@ namespace Aplicacion
             #NombrePerfilLateral { color:#f1f4fa; font-weight:600; }
             #DetallePerfilLateral, #VersionAplicacion { color:#8290a7; font-size:10px; }
             #BarraSuperior { background:#fff; border-bottom:1px solid #e5e9f1; }
+            QToolButton#MenuPrincipal { background:#edf0fb; color:#5267bd; border:0; border-radius:8px; font-size:17px; font-weight:700; }
+            QToolButton#MenuPrincipal:hover { background:#e2e7fb; }
+            QToolButton { background:#edf0fb; color:#5368c0; border:0; border-radius:7px; padding:7px 12px; font-weight:600; }
             QLineEdit#BusquedaGlobal { background:#f3f5f9; color:#273246; border:1px solid #e6eaf1; border-radius:8px; padding:8px 11px; }
             QPushButton#NavegarAtras, QPushButton#NavegarAdelante { background:#f2f4f8; color:#59677e; border:0; border-radius:7px; font-size:22px; }
             QPushButton#NavegarAtras:disabled, QPushButton#NavegarAdelante:disabled { color:#b6bfcd; }
@@ -371,6 +474,7 @@ namespace Aplicacion
             QLabel#TituloTarjetaMarcador { color:#34425a; font-size:14px; font-weight:700; }
             QLabel#EstadoTarjetaMarcador { color:#7484bc; font-size:9px; font-weight:700; }
             #PanelReproduccionActual { background:#fff; border-top:1px solid #e5e9f1; }
+            #PosterReproduccionActual { background:#edf0fb; color:#6278c8; border:1px solid #e2e7f2; border-radius:6px; font-size:18px; }
             #RotuloReproduccion { color:#8a95a8; font-size:9px; font-weight:700; }
             #EstadoReproduccionActual { color:#596fbe; font-weight:600; }
             #ContenidoReproduccionActual { color:#66748a; }
@@ -392,6 +496,59 @@ namespace Aplicacion
             DialogoConfiguracion dialogo(this);
             dialogo.exec();
         });
+        connect(accionInicio, &QAction::triggered, this, [this]() { CambiarPagina(Inicio); });
+        connect(accionBusqueda, &QAction::triggered, this, [this]()
+        {
+            CambiarPagina(Busqueda);
+            busquedaGlobal_->setFocus();
+        });
+        connect(accionHistorial, &QAction::triggered, this, [this]() { CambiarPagina(Historial); });
+        connect(accionBiblioteca, &QAction::triggered, this, [this]() { CambiarPagina(Biblioteca); });
+        connect(accionMonitor, &QAction::triggered, this, [this]() { CambiarPagina(Actividad); });
+        connect(accionAgregarCarpeta, &QAction::triggered, this, [this]()
+        {
+            const QString directorio = QFileDialog::getExistingDirectory(
+                this, QStringLiteral("Añadir carpeta a la biblioteca"), QString{},
+                QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks
+            );
+            if (directorio.isEmpty())
+                return;
+            QString error;
+            if (vistaBiblioteca_->AgregarDirectorio(directorio, &error))
+            {
+                CambiarPagina(Biblioteca);
+                statusBar()->showMessage(QStringLiteral("Carpeta añadida a la biblioteca."));
+            }
+            else
+                QMessageBox::warning(this, QStringLiteral("Biblioteca"), error);
+        });
+        connect(accionSalir, &QAction::triggered, this, &QWidget::close);
+        connect(accionConfiguracionMenu, &QAction::triggered, this, [this]()
+        {
+            DialogoConfiguracion dialogo(this);
+            dialogo.exec();
+        });
+        connect(accionAcercaDe, &QAction::triggered, this, [this]()
+        {
+            QMessageBox::about(this, QStringLiteral("Acerca de Vesta"),
+                QStringLiteral("<h2>Vesta 0.1.0</h2><p>Gestor multimedia para organizar tu colección de anime.</p><p>Interfaz en desarrollo.</p>"));
+        });
+        auto* accionBuscarAtajo = new QAction(this);
+        accionBuscarAtajo->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_F));
+        addAction(accionBuscarAtajo);
+        connect(accionBuscarAtajo, &QAction::triggered, this, [this]()
+        {
+            CambiarPagina(Busqueda);
+            busquedaGlobal_->setFocus();
+        });
+        auto* accionAtrasAtajo = new QAction(this);
+        accionAtrasAtajo->setShortcut(QKeySequence(Qt::ALT | Qt::Key_Left));
+        addAction(accionAtrasAtajo);
+        connect(accionAtrasAtajo, &QAction::triggered, this, &VentanaPrincipal::IrAtras);
+        auto* accionAdelanteAtajo = new QAction(this);
+        accionAdelanteAtajo->setShortcut(QKeySequence(Qt::ALT | Qt::Key_Right));
+        addAction(accionAdelanteAtajo);
+        connect(accionAdelanteAtajo, &QAction::triggered, this, &VentanaPrincipal::IrAdelante);
 
         const int paginaGuardada = configuracion_.Obtener(QString::fromLatin1(ClavePagina), Inicio).toInt();
         const int estadoGuardado = configuracion_.Obtener(QString::fromLatin1(ClaveEstado), -1).toInt();
@@ -568,12 +725,13 @@ namespace Aplicacion
         filtros->addWidget(CrearFiltro(QStringLiteral("FiltroEstadoBusqueda"), QStringLiteral("Estado"), pagina));
         filtros->addWidget(CrearFiltro(QStringLiteral("FiltroListaBusqueda"), QStringLiteral("Mi lista"), pagina));
         filtros->addStretch();
-        auto* ordenar = new QPushButton(QStringLiteral("Ordenar"), pagina);
-        ordenar->setObjectName(QStringLiteral("OrdenarBusqueda"));
-        auto* vista = new QPushButton(QStringLiteral("Vista"), pagina);
-        vista->setObjectName(QStringLiteral("VistaBusqueda"));
-        filtros->addWidget(ordenar);
-        filtros->addWidget(vista);
+        filtros->addWidget(CrearBotonMenu(QStringLiteral("Ordenar"), QStringLiteral("OrdenarBusqueda"),
+            {QStringLiteral("Título"), QStringLiteral("Popularidad"), QStringLiteral("Puntuación"),
+             QStringLiteral("Fecha de inicio")}, pagina));
+        filtros->addWidget(CrearBotonMenu(QStringLiteral("Vista"), QStringLiteral("VistaBusqueda"),
+            {QStringLiteral("Lista"), QStringLiteral("Tarjetas")}, pagina));
+        filtros->addWidget(CrearBotonMenu(QStringLiteral("Más"), QStringLiteral("MasBusqueda"),
+            {QStringLiteral("Ocultar contenido adulto"), QStringLiteral("Restablecer filtros")}, pagina));
         layout->addLayout(filtros);
         auto* estado = new QLabel(QStringLiteral("Escribe un título en la barra superior para iniciar una búsqueda."), pagina);
         estado->setObjectName(QStringLiteral("EstadoBusqueda"));
@@ -597,13 +755,13 @@ namespace Aplicacion
         etiquetaEstadoLista_->setObjectName(QStringLiteral("EstadoFiltroLista"));
         layout->addWidget(etiquetaEstadoLista_);
         auto* acciones = new QHBoxLayout;
-        for (const auto& texto : {QStringLiteral("Ordenar"), QStringLiteral("Vista"), QStringLiteral("Más")})
-        {
-            auto* boton = new QPushButton(texto, pagina);
-            boton->setObjectName(texto == QStringLiteral("Ordenar") ? QStringLiteral("OrdenarListaAnime")
-                : texto == QStringLiteral("Vista") ? QStringLiteral("VistaListaAnime") : QStringLiteral("MasListaAnime"));
-            acciones->addWidget(boton);
-        }
+        acciones->addWidget(CrearBotonMenu(QStringLiteral("Ordenar"), QStringLiteral("OrdenarListaAnime"),
+            {QStringLiteral("Título"), QStringLiteral("Progreso"), QStringLiteral("Puntuación"),
+             QStringLiteral("Temporada"), QStringLiteral("Última actualización")}, pagina));
+        acciones->addWidget(CrearBotonMenu(QStringLiteral("Vista"), QStringLiteral("VistaListaAnime"),
+            {QStringLiteral("Lista"), QStringLiteral("Tarjetas")}, pagina));
+        acciones->addWidget(CrearBotonMenu(QStringLiteral("Más"), QStringLiteral("MasListaAnime"),
+            {QStringLiteral("Exportar como Markdown..."), QStringLiteral("Exportar como XML...")}, pagina));
         acciones->addStretch();
         layout->addLayout(acciones);
         auto* estado = new QLabel(QStringLiteral("La lista personal estará disponible al integrar un servicio de seguimiento."), pagina);
@@ -625,12 +783,10 @@ namespace Aplicacion
         layout->addWidget(CrearEncabezado(QStringLiteral("Historial"),
             QStringLiteral("Consulta los episodios y el contenido que has reproducido."), pagina));
         auto* acciones = new QHBoxLayout;
-        auto* exportar = new QPushButton(QStringLiteral("Exportar"), pagina);
-        exportar->setObjectName(QStringLiteral("ExportarHistorial"));
-        auto* mas = new QPushButton(QStringLiteral("Más"), pagina);
-        mas->setObjectName(QStringLiteral("MasHistorial"));
-        acciones->addWidget(exportar);
-        acciones->addWidget(mas);
+        acciones->addWidget(CrearBotonMenu(QStringLiteral("Exportar"), QStringLiteral("ExportarHistorial"),
+            {QStringLiteral("Exportar historial...")}, pagina));
+        acciones->addWidget(CrearBotonMenu(QStringLiteral("Más"), QStringLiteral("MasHistorial"),
+            {QStringLiteral("Limpiar historial..."), QStringLiteral("Limpiar cola de sincronización...")}, pagina));
         acciones->addStretch();
         layout->addLayout(acciones);
         auto* estado = new QLabel(QStringLiteral("El historial se poblará cuando Vesta incorpore el seguimiento de episodios."), pagina);

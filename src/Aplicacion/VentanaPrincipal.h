@@ -28,7 +28,7 @@ namespace Aplicacion
         void closeEvent(QCloseEvent* evento) override;
 
     private:
-        [[nodiscard]] QTreeWidgetItem* AgregarNavegacion(
+        QTreeWidgetItem* AgregarNavegacion(
             const QString& texto, const QString& identificador, int pagina,
             QTreeWidgetItem* padre = nullptr, int estadoLista = -1, bool disponible = true);
         [[nodiscard]] QTreeWidgetItem* BuscarNavegacion(int pagina, int estadoLista = -1) const;
