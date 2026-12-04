@@ -42,6 +42,7 @@ namespace Aplicacion
         [[nodiscard]] QWidget* CrearPaginaLista();
         [[nodiscard]] QWidget* CrearPaginaHistorial();
         [[nodiscard]] QWidget* CrearPaginaBiblioteca();
+        [[nodiscard]] QWidget* CrearPaginaPerfil();
         [[nodiscard]] QWidget* CrearPaginaActividad();
         [[nodiscard]] QWidget* CrearPaginaMarcador(const QString& nombre, const QString& titulo,
             const QString& descripcion, const QStringList& tarjetas);
@@ -66,6 +67,9 @@ namespace Aplicacion
         void ActualizarAccionesListaAnime();
         void SincronizarListaAniList();
         void ActualizarEstadoSincronizacion();
+        void ActualizarPerfilAniList();
+        void CompletarPerfilAniList(bool correcta, const Anime::PerfilAniList& perfil, const QString& error);
+        void AbrirPerfilAniList();
         void CompletarGuardadoAniList(
             const QString& identificadorLocal, bool correcta,
             int identificadorEntradaAniList, const QString& error);
@@ -78,6 +82,7 @@ namespace Aplicacion
 
         Base::Configuracion& configuracion_;
         Anime::ClienteAniList clienteAniList_;
+        Anime::PerfilAniList _perfilAniList_;
         Multimedia::MonitorMultimedia monitor_;
         Multimedia::HistorialMultimedia historial_;
         Anime::ListaAnime listaAnime_;
@@ -88,6 +93,17 @@ namespace Aplicacion
         QLabel* _etiquetaEstadoBusqueda{};
         QTableWidget* _tablaResultadosBusqueda{};
         QPushButton* _botonAgregarResultadoBusqueda{};
+        QPushButton* _botonPerfil_{};
+        QPushButton* _botonActualizarPerfilAniList_{};
+        QPushButton* _botonAbrirPerfilAniList_{};
+        QAction* _accionPerfilMenu_{};
+        QLabel* _avatarPerfilAniList_{};
+        QLabel* _usuarioPerfilAniList_{};
+        QLabel* _biografiaPerfilAniList_{};
+        QLabel* _animesPerfilAniList_{};
+        QLabel* _episodiosPerfilAniList_{};
+        QLabel* _tiempoPerfilAniList_{};
+        QLabel* _estadoPerfilAniList_{};
         QPushButton* botonAtras_{};
         QPushButton* botonAdelante_{};
         QLabel* etiquetaResumenBiblioteca_{};
@@ -122,6 +138,8 @@ namespace Aplicacion
         bool sincronizandoNavegacion_{};
         bool sincronizandoAniList_{};
         bool _buscandoAniList{};
+        bool _perfilCargadoAniList_{};
+        bool _descargandoPerfilAniList_{};
 
         enum class OperacionListaAniList : unsigned char
         {
