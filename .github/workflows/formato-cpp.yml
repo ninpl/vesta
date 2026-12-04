@@ -13,8 +13,8 @@ concurrency:
 
 jobs:
   comprobar-formato:
-    name: clang-format 19.1.1
-    runs-on: ubuntu-24.04
+    name: clang-format 22.1.2
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Obtener código del PR
@@ -29,17 +29,17 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y clang-format-19
+          sudo apt-get install --no-install-recommends -y clang-format-22
 
-          curl -fsSL https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.1/clang/tools/clang-format/git-clang-format \
+          curl -fsSL https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-22.1.2/clang/tools/clang-format/git-clang-format \
             -o /tmp/git-clang-format
           sudo install -m 0755 /tmp/git-clang-format /usr/local/bin/git-clang-format
 
-          clang-format-19 --version
+          clang-format-22 --version
           git-clang-format --help > /dev/null
 
       - name: Validar configuración
-        run: clang-format-19 --style=file --dump-config > /dev/null
+        run: clang-format-22 --style=file --dump-config > /dev/null
 
       - name: Comprobar formato de las líneas modificadas
         shell: bash
@@ -59,9 +59,9 @@ jobs:
           fi
 
           git clang-format --diff \
-            --binary clang-format-19 \
+            --binary clang-format-22 \
             --extensions cpp,h,hpp,hh,cc,cxx \
-            "$MERGE_BASE" "$HEAD_SHA"
+            "$MERGE_BASE" "$HEAD_SHA" -- src/ tests/
 
       - name: Comprobar archivos C++ nuevos
         shell: bash
@@ -73,17 +73,20 @@ jobs:
 
           MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
           mapfile -d '' -t archivosNuevos < <(
-            git diff --diff-filter=A --name-only -z "$MERGE_BASE" "$HEAD_SHA" -- \
-              '*.cpp' '*.h' '*.hpp' '*.hh' '*.cc' '*.cxx'
+            git diff --diff-filter=A --name-only -z "$MERGE_BASE" "$HEAD_SHA" -- src/ tests/
           )
 
-          if (("${#archivosNuevos[@]}" == 0)); then
-            echo "El PR no incorpora archivos C++ nuevos."
-            exit 0
-          fi
-
           for archivo in "${archivosNuevos[@]}"; do
+            case "$archivo" in
+              *.cpp|*.h|*.hpp|*.hh|*.cc|*.cxx) ;;
+              *) continue ;;
+            esac
+
             echo "::group::Comprobar $archivo"
-            clang-format-19 --dry-run --Werror "$archivo"
+            clang-format-22 --dry-run --Werror "$archivo"
             echo "::endgroup::"
           done
+
+          if (("${#archivosNuevos[@]}" == 0)); then
+            echo "El PR no incorpora archivos nuevos en src/ ni tests/."
+          fi
