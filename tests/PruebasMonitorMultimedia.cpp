@@ -227,7 +227,7 @@ int main(int argc, char* argv[])
                 auto resultado = CrearConsultaValida();
                 if (llamada == 3)
                     resultado.contenido.tituloContenido = QStringLiteral("Sousou no Frieren - Parte 2");
-                else if (llamada == 6)
+                else if (llamada >= 6)
                     resultado.contenido.error = QStringLiteral("Metadatos parciales");
 
                 if (llamada >= 4)
@@ -293,6 +293,51 @@ int main(int argc, char* argv[])
         correcto &= Comprobar(
             actualizaciones == 5,
             "Volver a publicar el mismo estado después de detener e iniciar"
+        );
+        monitor.Detener();
+    }
+
+    {
+        std::atomic_int llamadas{};
+        Multimedia::MonitorMultimedia monitor(
+            [&llamadas](const quintptr, const quint32)
+            {
+                const int llamada = ++llamadas;
+                auto resultado = CrearConsultaValida();
+                if (llamada == 1)
+                    resultado.contenido.error = QStringLiteral("Metadatos parciales");
+                return resultado;
+            }
+        );
+
+        int actualizaciones = 0;
+        QString ultimoError;
+        QObject::connect(
+            &monitor, &Multimedia::MonitorMultimedia::InstanciaActualizada,
+            [&actualizaciones, &ultimoError](
+                const QString&,
+                const QString&,
+                const QString& errorContenido)
+            {
+                ++actualizaciones;
+                ultimoError = errorContenido;
+            }
+        );
+
+        correcto &= Comprobar(monitor.Iniciar(1000), "Iniciar la prueba de resolución de errores de contenido");
+        correcto &= Comprobar(
+            Esperar(
+                [&llamadas, &monitor]()
+                {
+                    return llamadas.load() >= 3 && !monitor.ConsultaPendiente();
+                },
+                3500
+            ),
+            "Completar tres sondeos con error, resolución y estado idéntico"
+        );
+        correcto &= Comprobar(
+            actualizaciones == 2 && ultimoError.isEmpty(),
+            "Publicar la resolución del error y deduplicar el sondeo siguiente"
         );
         monitor.Detener();
     }
