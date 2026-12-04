@@ -18,8 +18,8 @@
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
-#include <QLabel>
 #include <QKeySequence>
+#include <QLabel>
 #include <QLineEdit>
 #include <QLocale>
 #include <QMenu>
@@ -27,12 +27,12 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSize>
+#include <QSpinBox>
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QToolButton>
-#include <QSpinBox>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include <QUrl>
@@ -1145,10 +1145,10 @@ namespace Aplicacion
         auto* layout = new QVBoxLayout(pagina);
         layout->setContentsMargins(30, 25, 30, 28);
         layout->setSpacing(16);
-        layout->addWidget(CrearEncabezado(
-            QStringLiteral("Perfil de AniList"),
-            QStringLiteral("Consulta tu cuenta vinculada y las estadísticas de tu actividad de anime."),
-            pagina));
+        layout->addWidget(
+            CrearEncabezado(QStringLiteral("Perfil de AniList"),
+                            QStringLiteral("Consulta tu cuenta vinculada y las estadísticas de tu actividad de anime."),
+                            pagina));
 
         auto* panel = CrearPanel(QStringLiteral("Cuenta vinculada"), pagina);
         auto* contenido = new QHBoxLayout(panel);
@@ -1166,8 +1166,7 @@ namespace Aplicacion
         _usuarioPerfilAniList_->setObjectName(QStringLiteral("UsuarioPerfilAniList"));
         _usuarioPerfilAniList_->setTextInteractionFlags(Qt::TextSelectableByMouse);
         _biografiaPerfilAniList_ = new QLabel(
-            QStringLiteral("Conecta tu cuenta de AniList desde Configuración para consultar tu perfil."),
-            panel);
+            QStringLiteral("Conecta tu cuenta de AniList desde Configuración para consultar tu perfil."), panel);
         _biografiaPerfilAniList_->setObjectName(QStringLiteral("BiografiaPerfilAniList"));
         _biografiaPerfilAniList_->setTextFormat(Qt::PlainText);
         _biografiaPerfilAniList_->setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -1194,30 +1193,33 @@ namespace Aplicacion
 
         auto* estadisticas = new QGridLayout;
         estadisticas->setSpacing(12);
-        estadisticas->addWidget(CrearTarjeta(
-            QStringLiteral("Animes"), _animesPerfilAniList_, QStringLiteral("Títulos registrados"), pagina), 0, 0);
-        estadisticas->addWidget(CrearTarjeta(
-            QStringLiteral("Episodios"), _episodiosPerfilAniList_, QStringLiteral("Episodios vistos"), pagina), 0, 1);
-        estadisticas->addWidget(CrearTarjeta(
-            QStringLiteral("Tiempo"), _tiempoPerfilAniList_, QStringLiteral("Tiempo total de visionado"), pagina), 0, 2);
+        estadisticas->addWidget(
+            CrearTarjeta(
+                QStringLiteral("Animes"), _animesPerfilAniList_, QStringLiteral("Títulos registrados"), pagina),
+            0,
+            0);
+        estadisticas->addWidget(
+            CrearTarjeta(
+                QStringLiteral("Episodios"), _episodiosPerfilAniList_, QStringLiteral("Episodios vistos"), pagina),
+            0,
+            1);
+        estadisticas->addWidget(
+            CrearTarjeta(
+                QStringLiteral("Tiempo"), _tiempoPerfilAniList_, QStringLiteral("Tiempo total de visionado"), pagina),
+            0,
+            2);
         layout->addLayout(estadisticas);
 
-        _estadoPerfilAniList_ = new QLabel(
-            QStringLiteral("Conecta una cuenta de AniList para consultar sus estadísticas."),
-            pagina);
+        _estadoPerfilAniList_ =
+            new QLabel(QStringLiteral("Conecta una cuenta de AniList para consultar sus estadísticas."), pagina);
         _estadoPerfilAniList_->setObjectName(QStringLiteral("EstadoPerfilAniList"));
         _estadoPerfilAniList_->setWordWrap(true);
         layout->addWidget(_estadoPerfilAniList_);
         layout->addStretch();
 
-        connect(_botonActualizarPerfilAniList_,
-                &QPushButton::clicked,
-                this,
-                &VentanaPrincipal::ActualizarPerfilAniList);
-        connect(_botonAbrirPerfilAniList_,
-                &QPushButton::clicked,
-                this,
-                &VentanaPrincipal::AbrirPerfilAniList);
+        connect(
+            _botonActualizarPerfilAniList_, &QPushButton::clicked, this, &VentanaPrincipal::ActualizarPerfilAniList);
+        connect(_botonAbrirPerfilAniList_, &QPushButton::clicked, this, &VentanaPrincipal::AbrirPerfilAniList);
         return pagina;
     }
 
@@ -1279,7 +1281,7 @@ namespace Aplicacion
             ActualizarTablaListaAnime();
         }
         else if (pagina == Perfil && clienteAniList_.EstaAutenticado() &&
-            (!_perfilCargadoAniList_ || _perfilAniList_.usuario != clienteAniList_.Usuario()))
+                 (!_perfilCargadoAniList_ || _perfilAniList_.usuario != clienteAniList_.Usuario()))
             ActualizarPerfilAniList();
         configuracion_.Establecer(QString::fromLatin1(ClavePagina), paginaActual_);
         configuracion_.Establecer(QString::fromLatin1(ClaveEstado), estadoListaActual_);
@@ -1367,7 +1369,8 @@ namespace Aplicacion
             if (_avatarPerfilAniList_) _avatarPerfilAniList_->setText(QStringLiteral("A"));
             if (_usuarioPerfilAniList_) _usuarioPerfilAniList_->setText(QStringLiteral("Sin cuenta conectada"));
             if (_biografiaPerfilAniList_)
-                _biografiaPerfilAniList_->setText(QStringLiteral("Conecta tu cuenta de AniList desde Configuración para consultar tu perfil."));
+                _biografiaPerfilAniList_->setText(
+                    QStringLiteral("Conecta tu cuenta de AniList desde Configuración para consultar tu perfil."));
             if (_animesPerfilAniList_) _animesPerfilAniList_->setText(QStringLiteral("—"));
             if (_episodiosPerfilAniList_) _episodiosPerfilAniList_->setText(QStringLiteral("—"));
             if (_tiempoPerfilAniList_) _tiempoPerfilAniList_->setText(QStringLiteral("—"));
@@ -1377,9 +1380,9 @@ namespace Aplicacion
         if (auto* itemPerfil = BuscarNavegacion(Perfil))
         {
             itemPerfil->setDisabled(!conectada);
-            itemPerfil->setToolTip(0, conectada
-                ? QStringLiteral("Consultar el perfil de AniList.")
-                : QStringLiteral("Conecta una cuenta de AniList desde Configuración."));
+            itemPerfil->setToolTip(0,
+                                   conectada ? QStringLiteral("Consultar el perfil de AniList.")
+                                             : QStringLiteral("Conecta una cuenta de AniList desde Configuración."));
         }
         if (_accionPerfilMenu_) _accionPerfilMenu_->setEnabled(conectada);
         if (_botonPerfil_)
@@ -1387,8 +1390,8 @@ namespace Aplicacion
             _botonPerfil_->setEnabled(conectada);
             _botonPerfil_->setText(conectada && !usuario.isEmpty() ? usuario.left(1).toUpper() : QStringLiteral("V"));
             _botonPerfil_->setToolTip(conectada
-                ? QStringLiteral("Perfil de %1").arg(usuario)
-                : QStringLiteral("Conecta una cuenta de AniList para abrir el perfil."));
+                                          ? QStringLiteral("Perfil de %1").arg(usuario)
+                                          : QStringLiteral("Conecta una cuenta de AniList para abrir el perfil."));
         }
         if (_botonActualizarPerfilAniList_)
             _botonActualizarPerfilAniList_->setEnabled(conectada && !_descargandoPerfilAniList_);
@@ -1429,12 +1432,14 @@ namespace Aplicacion
 
         _descargandoPerfilAniList_ = true;
         if (_botonActualizarPerfilAniList_) _botonActualizarPerfilAniList_->setEnabled(false);
-        if (_estadoPerfilAniList_) _estadoPerfilAniList_->setText(QStringLiteral("Consultando tu perfil de AniList..."));
+        if (_estadoPerfilAniList_)
+            _estadoPerfilAniList_->setText(QStringLiteral("Consultando tu perfil de AniList..."));
         clienteAniList_.DescargarPerfil();
     }
 
-    void VentanaPrincipal::CompletarPerfilAniList(
-        const bool correcta, const Anime::PerfilAniList& perfil, const QString& error)
+    void VentanaPrincipal::CompletarPerfilAniList(const bool correcta,
+                                                  const Anime::PerfilAniList& perfil,
+                                                  const QString& error)
     {
         _descargandoPerfilAniList_ = false;
         if (!clienteAniList_.EstaAutenticado())
@@ -1454,7 +1459,8 @@ namespace Aplicacion
         if (perfil.usuario != clienteAniList_.Usuario())
         {
             if (_estadoPerfilAniList_)
-                _estadoPerfilAniList_->setText(QStringLiteral("La respuesta recibida no pertenece a la cuenta conectada."));
+                _estadoPerfilAniList_->setText(
+                    QStringLiteral("La respuesta recibida no pertenece a la cuenta conectada."));
             if (_botonActualizarPerfilAniList_) _botonActualizarPerfilAniList_->setEnabled(true);
             return;
         }
@@ -1469,21 +1475,20 @@ namespace Aplicacion
         if (_usuarioPerfilAniList_) _usuarioPerfilAniList_->setText(perfil.usuario);
         if (_biografiaPerfilAniList_)
             _biografiaPerfilAniList_->setText(perfil.biografia.isEmpty()
-                ? QStringLiteral("Este usuario no ha añadido una biografía.")
-                : perfil.biografia);
+                                                  ? QStringLiteral("Este usuario no ha añadido una biografía.")
+                                                  : perfil.biografia);
         if (_animesPerfilAniList_) _animesPerfilAniList_->setText(QLocale().toString(perfil.animesRegistrados));
         if (_episodiosPerfilAniList_) _episodiosPerfilAniList_->setText(QLocale().toString(perfil.episodiosVistos));
         if (_tiempoPerfilAniList_)
-            _tiempoPerfilAniList_->setText(QStringLiteral("%1 h %2 min")
-                .arg(perfil.minutosVistos / 60).arg(perfil.minutosVistos % 60));
+            _tiempoPerfilAniList_->setText(
+                QStringLiteral("%1 h %2 min").arg(perfil.minutosVistos / 60).arg(perfil.minutosVistos % 60));
         if (_estadoPerfilAniList_) _estadoPerfilAniList_->setText(QStringLiteral("Perfil actualizado desde AniList."));
         if (_botonActualizarPerfilAniList_) _botonActualizarPerfilAniList_->setEnabled(true);
         if (_botonAbrirPerfilAniList_)
         {
             const QUrl url(perfil.url);
-            _botonAbrirPerfilAniList_->setEnabled(
-                url.isValid() && url.scheme() == QStringLiteral("https") &&
-                url.host() == QStringLiteral("anilist.co"));
+            _botonAbrirPerfilAniList_->setEnabled(url.isValid() && url.scheme() == QStringLiteral("https") &&
+                                                  url.host() == QStringLiteral("anilist.co"));
         }
         if (_botonPerfil_) _botonPerfil_->setText(perfil.usuario.left(1).toUpper());
         statusBar()->showMessage(QStringLiteral("Perfil de AniList actualizado."), 5000);
@@ -1493,8 +1498,7 @@ namespace Aplicacion
     {
         if (!_perfilCargadoAniList_) return;
         const QUrl url(_perfilAniList_.url);
-        if (!url.isValid() || url.scheme() != QStringLiteral("https") ||
-            url.host() != QStringLiteral("anilist.co"))
+        if (!url.isValid() || url.scheme() != QStringLiteral("https") || url.host() != QStringLiteral("anilist.co"))
         {
             statusBar()->showMessage(QStringLiteral("AniList no devolvió una dirección de perfil válida."), 5000);
             return;
