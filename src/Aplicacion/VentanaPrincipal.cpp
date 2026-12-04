@@ -63,6 +63,59 @@ namespace
         }
     }
 
+    QString NombreFormatoAniList(const QString& formato)
+    {
+        if (formato == QStringLiteral("TV")) return QStringLiteral("Serie");
+        if (formato == QStringLiteral("TV_SHORT")) return QStringLiteral("Serie corta");
+        if (formato == QStringLiteral("MOVIE")) return QStringLiteral("Película");
+        if (formato == QStringLiteral("SPECIAL")) return QStringLiteral("Especial");
+        if (formato == QStringLiteral("OVA")) return QStringLiteral("OVA");
+        if (formato == QStringLiteral("ONA")) return QStringLiteral("ONA");
+        if (formato == QStringLiteral("MUSIC")) return QStringLiteral("Música");
+        return formato.isEmpty() ? QStringLiteral("—") : formato;
+    }
+
+    QString NombreTemporadaAniList(const QString& temporada, const int anio)
+    {
+        QString nombre;
+        if (temporada == QStringLiteral("WINTER")) nombre = QStringLiteral("Invierno");
+        else if (temporada == QStringLiteral("SPRING")) nombre = QStringLiteral("Primavera");
+        else if (temporada == QStringLiteral("SUMMER")) nombre = QStringLiteral("Verano");
+        else if (temporada == QStringLiteral("FALL")) nombre = QStringLiteral("Otoño");
+        else nombre = temporada;
+
+        if (anio > 0)
+            return nombre.isEmpty() ? QString::number(anio)
+                : QStringLiteral("%1 %2").arg(nombre).arg(anio);
+        return nombre.isEmpty() ? QStringLiteral("—") : nombre;
+    }
+
+    QString NombreEstadoAniList(const QString& estado)
+    {
+        if (estado == QStringLiteral("FINISHED")) return QStringLiteral("Finalizado");
+        if (estado == QStringLiteral("RELEASING")) return QStringLiteral("En emisión");
+        if (estado == QStringLiteral("NOT_YET_RELEASED")) return QStringLiteral("Próximamente");
+        if (estado == QStringLiteral("CANCELLED")) return QStringLiteral("Cancelado");
+        if (estado == QStringLiteral("HIATUS")) return QStringLiteral("En pausa");
+        return estado.isEmpty() ? QStringLiteral("—") : estado;
+    }
+
+    bool YaEstaEnLista(const QVector<Anime::EntradaListaAnime>& entradas,
+        const int identificadorAniList, const QString& titulo)
+    {
+        const QString claveTitulo = titulo.trimmed()
+            .normalized(QString::NormalizationForm_C).toCaseFolded();
+        for (const Anime::EntradaListaAnime& entrada : entradas)
+        {
+            if (identificadorAniList > 0 && entrada.identificadorAniList == identificadorAniList)
+                return true;
+            if (entrada.titulo.trimmed().normalized(QString::NormalizationForm_C).toCaseFolded() ==
+                claveTitulo)
+                return true;
+        }
+        return false;
+    }
+
     QWidget* CrearEncabezado(const QString& titulo, const QString& descripcion, QWidget* padre)
     {
         auto* widget = new QWidget(padre);
@@ -596,7 +649,8 @@ namespace Aplicacion
             });
         connect(botonAtras_, &QPushButton::clicked, this, &VentanaPrincipal::IrAtras);
         connect(botonAdelante_, &QPushButton::clicked, this, &VentanaPrincipal::IrAdelante);
-        connect(busquedaGlobal_, &QLineEdit::returnPressed, this, [this]() { CambiarPagina(Busqueda); });
+        connect(busquedaGlobal_, &QLineEdit::returnPressed,
+            this, &VentanaPrincipal::BuscarAnimeAniList);
         connect(ajustes, &QPushButton::clicked, this, [this]()
         {
             DialogoConfiguracion dialogo(configuracion_, this);
@@ -642,6 +696,8 @@ namespace Aplicacion
             this, &VentanaPrincipal::CompletarGuardadoAniList);
         connect(&clienteAniList_, &Anime::ClienteAniList::EntradaEliminada,
             this, &VentanaPrincipal::CompletarEliminacionAniList);
+        connect(&clienteAniList_, &Anime::ClienteAniList::BusquedaTerminada,
+            this, &VentanaPrincipal::CompletarBusquedaAniList);
         connect(accionInicio, &QAction::triggered, this, [this]() { CambiarPagina(Inicio); });
         connect(accionBusqueda, &QAction::triggered, this, [this]()
         {
@@ -902,12 +958,27 @@ namespace Aplicacion
         filtros->addWidget(CrearBotonMenu(QStringLiteral("Más"), QStringLiteral("MasBusqueda"),
             {QStringLiteral("Ocultar contenido adulto"), QStringLiteral("Restablecer filtros")}, pagina));
         layout->addLayout(filtros);
-        auto* estado = new QLabel(QStringLiteral("Escribe un título en la barra superior para iniciar una búsqueda."), pagina);
-        estado->setObjectName(QStringLiteral("EstadoBusqueda"));
-        layout->addWidget(estado);
-        layout->addWidget(CrearTabla(QStringLiteral("ResultadosBusqueda"),
+        auto* accionesBusqueda = new QHBoxLayout;
+        _etiquetaEstadoBusqueda = new QLabel(
+            QStringLiteral("Escribe un título en la barra superior para iniciar una búsqueda."), pagina);
+        _etiquetaEstadoBusqueda->setObjectName(QStringLiteral("EstadoBusqueda"));
+        accionesBusqueda->addWidget(_etiquetaEstadoBusqueda, 1);
+        _botonAgregarResultadoBusqueda = new QPushButton(QStringLiteral("Añadir a mi lista"), pagina);
+        _botonAgregarResultadoBusqueda->setObjectName(QStringLiteral("AgregarResultadoBusqueda"));
+        _botonAgregarResultadoBusqueda->setEnabled(false);
+        accionesBusqueda->addWidget(_botonAgregarResultadoBusqueda);
+        layout->addLayout(accionesBusqueda);
+
+        _tablaResultadosBusqueda = CrearTabla(QStringLiteral("ResultadosBusqueda"),
             {QStringLiteral("Título"), QStringLiteral("Tipo"), QStringLiteral("Temporada"),
-             QStringLiteral("Puntuación"), QStringLiteral("Estado")}, pagina), 1);
+             QStringLiteral("Episodios"), QStringLiteral("Puntuación"), QStringLiteral("Estado")}, pagina);
+        layout->addWidget(_tablaResultadosBusqueda, 1);
+        connect(_botonAgregarResultadoBusqueda, &QPushButton::clicked,
+            this, &VentanaPrincipal::AgregarResultadoBusqueda);
+        connect(_tablaResultadosBusqueda, &QTableWidget::currentCellChanged, this,
+            [this]() { ActualizarAccionesBusqueda(); });
+        connect(_tablaResultadosBusqueda, &QTableWidget::cellDoubleClicked, this,
+            [this](int, int) { AgregarResultadoBusqueda(); });
         return pagina;
     }
 
@@ -1205,13 +1276,16 @@ namespace Aplicacion
                 sincronizandoAniList_ ? QStringLiteral("Sincronizando...") : QStringLiteral("Sincronizar"));
         }
         ActualizarAccionesListaAnime();
+        ActualizarAccionesBusqueda();
     }
 
     void VentanaPrincipal::CompletarGuardadoAniList(
         const QString& identificadorLocal, const bool correcta,
         const int identificadorEntradaAniList, const QString& error)
     {
-        if (_operacionListaAniList != OperacionListaAniList::Guardar ||
+        const OperacionListaAniList operacion = _operacionListaAniList;
+        if ((operacion != OperacionListaAniList::Guardar &&
+            operacion != OperacionListaAniList::Alta) ||
             _entradaPendienteAniList.identificador != identificadorLocal)
             return;
 
@@ -1223,23 +1297,31 @@ namespace Aplicacion
 
         if (!correcta)
         {
-            statusBar()->showMessage(QStringLiteral("No se pudieron guardar los cambios en AniList."));
+            statusBar()->showMessage(operacion == OperacionListaAniList::Alta
+                ? QStringLiteral("No se pudo añadir el anime a AniList.")
+                : QStringLiteral("No se pudieron guardar los cambios en AniList."));
             QMessageBox::warning(this, QStringLiteral("AniList"), error);
             return;
         }
 
         entrada.identificadorEntradaAniList = identificadorEntradaAniList;
         QString errorLocal;
-        if (!listaAnime_.Actualizar(std::move(entrada), &errorLocal))
+        const bool guardada = operacion == OperacionListaAniList::Alta
+            ? listaAnime_.Agregar(std::move(entrada), &errorLocal)
+            : listaAnime_.Actualizar(std::move(entrada), &errorLocal);
+        if (!guardada)
         {
             QMessageBox::warning(this, QStringLiteral("AniList"),
-                QStringLiteral("AniList guardó los cambios, pero Vesta no pudo actualizar la lista local: %1")
+                QStringLiteral("AniList guardó la entrada, pero Vesta no pudo actualizar la lista local: %1")
                     .arg(errorLocal));
             return;
         }
 
         ActualizarTablaListaAnime();
-        statusBar()->showMessage(QStringLiteral("Cambios guardados en Vesta y AniList."), 5000);
+        ActualizarAccionesBusqueda();
+        statusBar()->showMessage(operacion == OperacionListaAniList::Alta
+            ? QStringLiteral("Anime añadido a Vesta y AniList.")
+            : QStringLiteral("Cambios guardados en Vesta y AniList."), 5000);
     }
 
     void VentanaPrincipal::CompletarEliminacionAniList(
@@ -1272,6 +1354,170 @@ namespace Aplicacion
 
         ActualizarTablaListaAnime();
         statusBar()->showMessage(QStringLiteral("Anime eliminado de Vesta y AniList."), 5000);
+    }
+
+    void VentanaPrincipal::BuscarAnimeAniList()
+    {
+        if (!busquedaGlobal_ || _buscandoAniList)
+            return;
+
+        const QString consulta = busquedaGlobal_->text().trimmed();
+        CambiarPagina(Busqueda);
+        _buscandoAniList = true;
+        busquedaGlobal_->setEnabled(false);
+        if (_tablaResultadosBusqueda)
+        {
+            _tablaResultadosBusqueda->setUpdatesEnabled(false);
+            _tablaResultadosBusqueda->setRowCount(0);
+            _tablaResultadosBusqueda->setUpdatesEnabled(true);
+        }
+        if (_etiquetaEstadoBusqueda)
+            _etiquetaEstadoBusqueda->setText(QStringLiteral("Buscando en el catálogo de AniList..."));
+        ActualizarAccionesBusqueda();
+        clienteAniList_.BuscarAnime(consulta);
+    }
+
+    void VentanaPrincipal::CompletarBusquedaAniList(
+        const bool correcta, const QString& consulta,
+        const QVector<Anime::ResultadoBusquedaAniList>& resultados, const QString& error)
+    {
+        _buscandoAniList = false;
+        if (busquedaGlobal_)
+            busquedaGlobal_->setEnabled(true);
+
+        if (!_tablaResultadosBusqueda || !_etiquetaEstadoBusqueda)
+            return;
+
+        _tablaResultadosBusqueda->setUpdatesEnabled(false);
+        _tablaResultadosBusqueda->setRowCount(0);
+        if (!correcta)
+        {
+            _etiquetaEstadoBusqueda->setText(error);
+            _tablaResultadosBusqueda->setUpdatesEnabled(true);
+            ActualizarAccionesBusqueda();
+            return;
+        }
+
+        for (const Anime::ResultadoBusquedaAniList& resultado : resultados)
+        {
+            const int fila = _tablaResultadosBusqueda->rowCount();
+            _tablaResultadosBusqueda->insertRow(fila);
+
+            auto* titulo = new QTableWidgetItem(resultado.titulo);
+            titulo->setData(Qt::UserRole, resultado.identificador);
+            titulo->setData(Qt::UserRole + 1, resultado.episodios);
+            _tablaResultadosBusqueda->setItem(fila, 0, titulo);
+
+            auto* formato = new QTableWidgetItem(NombreFormatoAniList(resultado.formato));
+            formato->setTextAlignment(Qt::AlignCenter);
+            _tablaResultadosBusqueda->setItem(fila, 1, formato);
+
+            auto* temporada = new QTableWidgetItem(
+                NombreTemporadaAniList(resultado.temporada, resultado.anio));
+            temporada->setTextAlignment(Qt::AlignCenter);
+            _tablaResultadosBusqueda->setItem(fila, 2, temporada);
+
+            auto* episodios = new QTableWidgetItem(resultado.episodios > 0
+                ? QString::number(resultado.episodios) : QStringLiteral("—"));
+            episodios->setTextAlignment(Qt::AlignCenter);
+            _tablaResultadosBusqueda->setItem(fila, 3, episodios);
+
+            auto* puntuacion = new QTableWidgetItem(resultado.puntuacionMedia >= 0
+                ? QStringLiteral("%1/100").arg(resultado.puntuacionMedia) : QStringLiteral("—"));
+            puntuacion->setTextAlignment(Qt::AlignCenter);
+            _tablaResultadosBusqueda->setItem(fila, 4, puntuacion);
+
+            auto* estado = new QTableWidgetItem(NombreEstadoAniList(resultado.estado));
+            estado->setTextAlignment(Qt::AlignCenter);
+            _tablaResultadosBusqueda->setItem(fila, 5, estado);
+        }
+        _tablaResultadosBusqueda->setUpdatesEnabled(true);
+
+        _etiquetaEstadoBusqueda->setText(resultados.isEmpty()
+            ? QStringLiteral("No se encontraron animes para «%1».").arg(consulta)
+            : QStringLiteral("%1 resultados para «%2».").arg(resultados.size()).arg(consulta));
+        ActualizarAccionesBusqueda();
+    }
+
+    void VentanaPrincipal::AgregarResultadoBusqueda()
+    {
+        if (!_tablaResultadosBusqueda || _buscandoAniList || sincronizandoAniList_ ||
+            _tablaResultadosBusqueda->currentRow() < 0)
+            return;
+
+        const QTableWidgetItem* titulo = _tablaResultadosBusqueda->item(
+            _tablaResultadosBusqueda->currentRow(), 0);
+        if (!titulo)
+            return;
+
+        bool identificadorValido = false;
+        const int identificadorAniList = titulo->data(Qt::UserRole).toInt(&identificadorValido);
+        if (!identificadorValido || identificadorAniList <= 0)
+            return;
+
+        Anime::EntradaListaAnime entrada;
+        entrada.titulo = titulo->text();
+        entrada.episodiosTotales = titulo->data(Qt::UserRole + 1).toInt();
+        if (YaEstaEnLista(listaAnime_.Entradas(), identificadorAniList, entrada.titulo))
+        {
+            ActualizarAccionesBusqueda();
+            statusBar()->showMessage(QStringLiteral("Ese anime ya está en tu lista."), 4000);
+            return;
+        }
+
+        if (!EditarEntradaListaAnime(this, entrada, true))
+            return;
+
+        if (YaEstaEnLista(listaAnime_.Entradas(), identificadorAniList, entrada.titulo))
+        {
+            QMessageBox::information(this, QStringLiteral("Añadir anime"),
+                QStringLiteral("Ese anime ya forma parte de tu lista."));
+            ActualizarAccionesBusqueda();
+            return;
+        }
+
+        if (clienteAniList_.EstaAutenticado())
+        {
+            entrada.identificador = QStringLiteral("catalogo-%1").arg(identificadorAniList);
+            entrada.identificadorAniList = identificadorAniList;
+            _entradaPendienteAniList = entrada;
+            _operacionListaAniList = OperacionListaAniList::Alta;
+            sincronizandoAniList_ = true;
+            ActualizarEstadoSincronizacion();
+            statusBar()->showMessage(QStringLiteral("Añadiendo anime a AniList..."));
+            clienteAniList_.GuardarEntrada(_entradaPendienteAniList);
+            return;
+        }
+
+        QString error;
+        if (!listaAnime_.Agregar(std::move(entrada), &error))
+        {
+            QMessageBox::warning(this, QStringLiteral("Añadir anime"), error);
+            return;
+        }
+
+        ActualizarTablaListaAnime();
+        ActualizarAccionesBusqueda();
+        statusBar()->showMessage(QStringLiteral("Anime añadido a tu lista local."), 4000);
+    }
+
+    void VentanaPrincipal::ActualizarAccionesBusqueda()
+    {
+        if (!_botonAgregarResultadoBusqueda)
+            return;
+
+        const int fila = _tablaResultadosBusqueda ? _tablaResultadosBusqueda->currentRow() : -1;
+        const QTableWidgetItem* titulo = fila >= 0 ? _tablaResultadosBusqueda->item(fila, 0) : nullptr;
+        bool idValido = false;
+        const int identificadorAniList = titulo
+            ? titulo->data(Qt::UserRole).toInt(&idValido) : 0;
+        const bool duplicado = titulo && idValido &&
+            YaEstaEnLista(listaAnime_.Entradas(), identificadorAniList, titulo->text());
+        const bool disponible = titulo && idValido && identificadorAniList > 0 &&
+            !_buscandoAniList && !sincronizandoAniList_ && !duplicado;
+        _botonAgregarResultadoBusqueda->setEnabled(disponible);
+        _botonAgregarResultadoBusqueda->setText(duplicado
+            ? QStringLiteral("Ya está en tu lista") : QStringLiteral("Añadir a mi lista"));
     }
 
     void VentanaPrincipal::AgregarAnimeLista()
@@ -1484,6 +1730,7 @@ namespace Aplicacion
         }
 
         ActualizarAccionesListaAnime();
+        ActualizarAccionesBusqueda();
     }
 
     void VentanaPrincipal::ActualizarAccionesListaAnime()

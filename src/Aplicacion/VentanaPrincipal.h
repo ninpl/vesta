@@ -53,6 +53,12 @@ namespace Aplicacion
         void ExportarHistorial();
         void LimpiarHistorial();
         void AgregarAnimeLista();
+        void BuscarAnimeAniList();
+        void CompletarBusquedaAniList(
+            bool correcta, const QString& consulta,
+            const QVector<Anime::ResultadoBusquedaAniList>& resultados, const QString& error);
+        void AgregarResultadoBusqueda();
+        void ActualizarAccionesBusqueda();
         void EditarAnimeLista();
         void EliminarAnimeLista();
         void ActualizarTablaListaAnime();
@@ -78,6 +84,9 @@ namespace Aplicacion
         QStackedWidget* paginas_{};
         VistaBiblioteca* vistaBiblioteca_{};
         QLineEdit* busquedaGlobal_{};
+        QLabel* _etiquetaEstadoBusqueda{};
+        QTableWidget* _tablaResultadosBusqueda{};
+        QPushButton* _botonAgregarResultadoBusqueda{};
         QPushButton* botonAtras_{};
         QPushButton* botonAdelante_{};
         QLabel* etiquetaResumenBiblioteca_{};
@@ -111,10 +120,12 @@ namespace Aplicacion
         int cantidadVideosBiblioteca_{-1};
         bool sincronizandoNavegacion_{};
         bool sincronizandoAniList_{};
+        bool _buscandoAniList{};
 
         enum class OperacionListaAniList : unsigned char
         {
             Ninguna,
+            Alta,
             Guardar,
             Eliminar
         };
