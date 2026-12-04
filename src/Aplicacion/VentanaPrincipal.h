@@ -3,14 +3,17 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include "Multimedia/HistorialMultimedia.h"
 #include "Multimedia/MonitorMultimedia.h"
 
 namespace Base { class Configuracion; }
+class QAction;
 class QCloseEvent;
 class QLabel;
 class QLineEdit;
 class QPushButton;
 class QStackedWidget;
+class QTableWidget;
 class QTreeWidget;
 class QTreeWidgetItem;
 class QWidget;
@@ -44,6 +47,9 @@ namespace Aplicacion
         void IrAtras();
         void IrAdelante();
         void ActualizarHistorial();
+        void ActualizarTablaHistorial();
+        void ExportarHistorial();
+        void LimpiarHistorial();
         void ActualizarResumenBiblioteca(const QStringList& directorios);
         void ActualizarInstancia(const QString& aplicacion, const QString& contenido, const QString& errorContenido);
         void ActualizarSinInstancias();
@@ -51,6 +57,7 @@ namespace Aplicacion
 
         Base::Configuracion& configuracion_;
         Multimedia::MonitorMultimedia monitor_;
+        Multimedia::HistorialMultimedia historial_;
         QTreeWidget* navegacion_{};
         QStackedWidget* paginas_{};
         VistaBiblioteca* vistaBiblioteca_{};
@@ -70,6 +77,10 @@ namespace Aplicacion
         QLabel* etiquetaEstadoReproduccion_{};
         QLabel* etiquetaContenidoReproduccion_{};
         QLabel* etiquetaEstadoLista_{};
+        QLabel* etiquetaEstadoHistorial_{};
+        QTableWidget* tablaHistorial_{};
+        QAction* accionExportarHistorial_{};
+        QAction* accionLimpiarHistorial_{};
         QVector<int> historialPaginas_;
         int indiceHistorial_{-1};
         int paginaActual_{};

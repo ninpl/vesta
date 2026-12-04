@@ -6,6 +6,7 @@
 #include <QAction>
 #include <QCloseEvent>
 #include <QComboBox>
+#include <QDateTime>
 #include <QDebug>
 #include <QFileDialog>
 #include <QFormLayout>
@@ -165,7 +166,7 @@ namespace
 namespace Aplicacion
 {
     VentanaPrincipal::VentanaPrincipal(Base::Configuracion& configuracion, QWidget* padre)
-        : QMainWindow(padre), configuracion_(configuracion), monitor_()
+        : QMainWindow(padre), configuracion_(configuracion), monitor_(), historial_(configuracion)
     {
         setWindowTitle(QStringLiteral("Vesta"));
         setMinimumSize(1040, 660);
@@ -480,6 +481,21 @@ namespace Aplicacion
             #ContenidoReproduccionActual { color:#66748a; }
         )"));
 
+        if (auto* boton = findChild<QToolButton*>(QStringLiteral("ExportarHistorial"));
+            boton && boton->menu() && !boton->menu()->actions().isEmpty())
+        {
+            accionExportarHistorial_ = boton->menu()->actions().front();
+            accionExportarHistorial_->setObjectName(QStringLiteral("AccionExportarHistorial"));
+            accionExportarHistorial_->setEnabled(true);
+        }
+        if (auto* boton = findChild<QToolButton*>(QStringLiteral("MasHistorial"));
+            boton && boton->menu() && !boton->menu()->actions().isEmpty())
+        {
+            accionLimpiarHistorial_ = boton->menu()->actions().front();
+            accionLimpiarHistorial_->setObjectName(QStringLiteral("AccionLimpiarHistorial"));
+            accionLimpiarHistorial_->setEnabled(true);
+        }
+
         connect(navegacion_, &QTreeWidget::currentItemChanged, this,
             [this](QTreeWidgetItem* actual, QTreeWidgetItem*)
             {
@@ -533,6 +549,10 @@ namespace Aplicacion
             QMessageBox::about(this, QStringLiteral("Acerca de Vesta"),
                 QStringLiteral("<h2>Vesta 0.1.0</h2><p>Gestor multimedia para organizar tu colección de anime.</p><p>Interfaz en desarrollo.</p>"));
         });
+        if (accionExportarHistorial_)
+            connect(accionExportarHistorial_, &QAction::triggered, this, &VentanaPrincipal::ExportarHistorial);
+        if (accionLimpiarHistorial_)
+            connect(accionLimpiarHistorial_, &QAction::triggered, this, &VentanaPrincipal::LimpiarHistorial);
         auto* accionBuscarAtajo = new QAction(this);
         accionBuscarAtajo->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_F));
         addAction(accionBuscarAtajo);
@@ -576,6 +596,23 @@ namespace Aplicacion
             &VentanaPrincipal::ActualizarSinInstancias);
         connect(&monitor_, &Multimedia::MonitorMultimedia::ErrorDeteccion, this,
             &VentanaPrincipal::ActualizarError);
+        connect(&monitor_, &Multimedia::MonitorMultimedia::InstanciaActualizada, this,
+            [this](const QString& aplicacion, const QString& contenido, const QString&)
+            {
+                const QString contenidoLimpio = contenido.trimmed();
+                if (contenidoLimpio.isEmpty() ||
+                    contenidoLimpio == QStringLiteral("Contenido no identificado"))
+                    return;
+
+                QString error;
+                if (!historial_.Registrar(aplicacion, contenidoLimpio, QDateTime::currentDateTime(), &error))
+                {
+                    statusBar()->showMessage(QStringLiteral("No se pudo guardar la detección: %1").arg(error));
+                    return;
+                }
+                ActualizarTablaHistorial();
+            });
+        ActualizarTablaHistorial();
         QString error;
         if (monitor_.Iniciar(2000, &error))
             statusBar()->showMessage(QStringLiteral("Buscando reproductores multimedia..."));
@@ -781,7 +818,8 @@ namespace Aplicacion
         layout->setContentsMargins(30, 25, 30, 28);
         layout->setSpacing(14);
         layout->addWidget(CrearEncabezado(QStringLiteral("Historial"),
-            QStringLiteral("Consulta los episodios y el contenido que has reproducido."), pagina));
+            QStringLiteral("Registro local de las notificaciones del monitor multimedia: reproductor, contenido o instancia detectada. "
+                "Una detección no confirma que el vídeo haya terminado de reproducirse."), pagina));
         auto* acciones = new QHBoxLayout;
         acciones->addWidget(CrearBotonMenu(QStringLiteral("Exportar"), QStringLiteral("ExportarHistorial"),
             {QStringLiteral("Exportar historial...")}, pagina));
@@ -789,12 +827,13 @@ namespace Aplicacion
             {QStringLiteral("Limpiar historial..."), QStringLiteral("Limpiar cola de sincronización...")}, pagina));
         acciones->addStretch();
         layout->addLayout(acciones);
-        auto* estado = new QLabel(QStringLiteral("El historial se poblará cuando Vesta incorpore el seguimiento de episodios."), pagina);
-        estado->setObjectName(QStringLiteral("EstadoHistorial"));
-        layout->addWidget(estado);
-        layout->addWidget(CrearTabla(QStringLiteral("TablaHistorial"),
-            {QStringLiteral("Anime"), QStringLiteral("Episodio"), QStringLiteral("Reproductor"),
-             QStringLiteral("Fecha")}, pagina), 1);
+        etiquetaEstadoHistorial_ = new QLabel(pagina);
+        etiquetaEstadoHistorial_->setObjectName(QStringLiteral("EstadoHistorial"));
+        etiquetaEstadoHistorial_->setWordWrap(true);
+        layout->addWidget(etiquetaEstadoHistorial_);
+        tablaHistorial_ = CrearTabla(QStringLiteral("TablaHistorial"),
+            {QStringLiteral("Contenido"), QStringLiteral("Aplicación"), QStringLiteral("Detectado")}, pagina);
+        layout->addWidget(tablaHistorial_, 1);
         return pagina;
     }
 
@@ -924,6 +963,84 @@ namespace Aplicacion
     {
         botonAtras_->setEnabled(indiceHistorial_ > 0);
         botonAdelante_->setEnabled(indiceHistorial_ >= 0 && indiceHistorial_ + 1 < historialPaginas_.size());
+    }
+
+    void VentanaPrincipal::ActualizarTablaHistorial()
+    {
+        if (!tablaHistorial_ || !etiquetaEstadoHistorial_)
+            return;
+
+        const auto& entradas = historial_.Entradas();
+        tablaHistorial_->setUpdatesEnabled(false);
+        tablaHistorial_->setRowCount(static_cast<int>(entradas.size()));
+        for (qsizetype indice = 0; indice < entradas.size(); ++indice)
+        {
+            const Multimedia::EntradaHistorialMultimedia& entrada = entradas.at(indice);
+            tablaHistorial_->setItem(static_cast<int>(indice), 0, new QTableWidgetItem(entrada.contenido));
+            tablaHistorial_->setItem(static_cast<int>(indice), 1, new QTableWidgetItem(entrada.aplicacion));
+            auto* fecha = new QTableWidgetItem(entrada.fecha.toString(QStringLiteral("dd/MM/yyyy HH:mm:ss")));
+            fecha->setTextAlignment(Qt::AlignCenter);
+            fecha->setToolTip(entrada.fecha.toString(Qt::ISODateWithMs));
+            tablaHistorial_->setItem(static_cast<int>(indice), 2, fecha);
+        }
+        tablaHistorial_->setUpdatesEnabled(true);
+
+        const int cantidad = static_cast<int>(entradas.size());
+        etiquetaEstadoHistorial_->setText(cantidad == 0
+            ? QStringLiteral("Todavía no hay detecciones guardadas. Se mostrarán cuando el monitor identifique un contenido.")
+            : QStringLiteral("%1 detecciones guardadas localmente. El historial conserva los cambios notificados por el monitor.")
+                .arg(cantidad));
+        if (accionExportarHistorial_)
+            accionExportarHistorial_->setEnabled(cantidad > 0);
+        if (accionLimpiarHistorial_)
+            accionLimpiarHistorial_->setEnabled(cantidad > 0);
+    }
+
+    void VentanaPrincipal::ExportarHistorial()
+    {
+        if (historial_.Entradas().isEmpty())
+            return;
+
+        QString archivo = QFileDialog::getSaveFileName(
+            this, QStringLiteral("Exportar historial multimedia"),
+            QStringLiteral("historial-multimedia.csv"),
+            QStringLiteral("Archivos CSV (*.csv)")
+        );
+        if (archivo.isEmpty())
+            return;
+        if (!archivo.endsWith(QStringLiteral(".csv"), Qt::CaseInsensitive))
+            archivo += QStringLiteral(".csv");
+
+        QString error;
+        if (!historial_.ExportarCsv(archivo, &error))
+        {
+            QMessageBox::warning(this, QStringLiteral("Exportar historial"), error);
+            return;
+        }
+        statusBar()->showMessage(QStringLiteral("Historial exportado correctamente."), 5000);
+    }
+
+    void VentanaPrincipal::LimpiarHistorial()
+    {
+        if (historial_.Entradas().isEmpty())
+            return;
+
+        const auto respuesta = QMessageBox::question(
+            this, QStringLiteral("Limpiar historial"),
+            QStringLiteral("¿Quieres eliminar todas las detecciones guardadas? Esta acción no se puede deshacer."),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No
+        );
+        if (respuesta != QMessageBox::Yes)
+            return;
+
+        QString error;
+        if (!historial_.Limpiar(&error))
+        {
+            QMessageBox::warning(this, QStringLiteral("Limpiar historial"), error);
+            return;
+        }
+        ActualizarTablaHistorial();
+        statusBar()->showMessage(QStringLiteral("Historial multimedia eliminado."), 5000);
     }
 
     void VentanaPrincipal::ActualizarResumenBiblioteca(const QStringList& directorios)

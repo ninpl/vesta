@@ -34,6 +34,8 @@ add_executable(Vesta
     src/Multimedia/DeteccionMultimedia.h
     src/Multimedia/MonitorMultimedia.cpp
     src/Multimedia/MonitorMultimedia.h
+    src/Multimedia/HistorialMultimedia.cpp
+    src/Multimedia/HistorialMultimedia.h
     src/Multimedia/IndexadorBiblioteca.cpp
     src/Multimedia/IndexadorBiblioteca.h
     src/Anime/RelacionesAnime.cpp
@@ -317,6 +319,8 @@ if(BUILD_TESTING)
         src/Base/Configuracion.h
         src/Multimedia/MonitorMultimedia.cpp
         src/Multimedia/MonitorMultimedia.h
+        src/Multimedia/HistorialMultimedia.cpp
+        src/Multimedia/HistorialMultimedia.h
         src/Multimedia/DeteccionMultimedia.cpp
         src/Multimedia/DeteccionMultimedia.h
         src/Texto/AnalizadorNombres.cpp
@@ -437,6 +441,38 @@ if(BUILD_TESTING)
     endif()
 
     add_test(NAME PruebasIndexadorBiblioteca COMMAND PruebasIndexadorBiblioteca)
+
+    add_executable(PruebasHistorialMultimedia
+        tests/PruebasHistorialMultimedia.cpp
+        src/Multimedia/HistorialMultimedia.cpp
+        src/Multimedia/HistorialMultimedia.h
+        src/Base/Configuracion.cpp
+        src/Base/Configuracion.h
+    )
+
+    target_include_directories(PruebasHistorialMultimedia PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasHistorialMultimedia PRIVATE Qt6::Core)
+    target_compile_features(PruebasHistorialMultimedia PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasHistorialMultimedia PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasHistorialMultimedia PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasHistorialMultimedia COMMAND PruebasHistorialMultimedia)
 endif()
 
 if(BUILD_TESTING)

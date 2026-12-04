@@ -20,6 +20,7 @@
 #include "Aplicacion/VentanaPrincipal.h"
 #include "Aplicacion/VistaBiblioteca.h"
 #include "Base/Configuracion.h"
+#include "Multimedia/HistorialMultimedia.h"
 
 namespace
 {
@@ -90,6 +91,9 @@ int main(int argc, char* argv[])
 
     Base::Configuracion configuracion(temporal.filePath(QStringLiteral("configuracion.ini")));
     bool correcto = true;
+    Multimedia::HistorialMultimedia historialPruebas(configuracion);
+    correcto &= Comprobar(historialPruebas.Registrar(QStringLiteral("VLC"), QStringLiteral("Frieren - S01E01")),
+        "Preparar una detección persistida para la interfaz");
     {
         Aplicacion::VentanaPrincipal ventana(configuracion);
         auto* paginas = ventana.findChild<QStackedWidget*>(QStringLiteral("PaginasPrincipales"));
@@ -104,6 +108,9 @@ int main(int argc, char* argv[])
         auto* sincronizar = ventana.findChild<QPushButton*>(QStringLiteral("SincronizarCuenta"));
         auto* resumen = ventana.findChild<QLabel*>(QStringLiteral("ResumenBiblioteca"));
         auto* estadoBiblioteca = ventana.findChild<QLabel*>(QStringLiteral("EstadoBiblioteca"));
+        auto* tablaHistorial = ventana.findChild<QTableWidget*>(QStringLiteral("TablaHistorial"));
+        auto* botonExportarHistorial = ventana.findChild<QToolButton*>(QStringLiteral("ExportarHistorial"));
+        auto* botonMasHistorial = ventana.findChild<QToolButton*>(QStringLiteral("MasHistorial"));
         correcto &= Comprobar(paginas && paginas->count() == 8,
             "Crear las páginas principales de Taiga y el monitor de Vesta");
         correcto &= Comprobar(navegacion && busqueda && configuracionBoton && sincronizar && resumen && estadoBiblioteca,
@@ -115,6 +122,32 @@ int main(int argc, char* argv[])
             ordenarLista && ordenarLista->menu() && vistaLista && vistaLista->menu() &&
             masLista && masLista->menu() && abrirMonitorReproduccion,
             "Crear menú global, menús desplegables de lista y pie de reproducción actual");
+        bool contieneDeteccionPreparada = false;
+        if (tablaHistorial)
+        {
+            for (int fila = 0; fila < tablaHistorial->rowCount(); ++fila)
+            {
+                const auto* elemento = tablaHistorial->item(fila, 0);
+                if (elemento && elemento->text() == QStringLiteral("Frieren - S01E01"))
+                {
+                    contieneDeteccionPreparada = true;
+                    break;
+                }
+            }
+        }
+        correcto &= Comprobar(
+            tablaHistorial && tablaHistorial->columnCount() == 3 &&
+            tablaHistorial->horizontalHeaderItem(0) &&
+            tablaHistorial->horizontalHeaderItem(0)->text() == QStringLiteral("Contenido") &&
+            tablaHistorial->rowCount() >= 1 && contieneDeteccionPreparada &&
+            botonExportarHistorial && botonExportarHistorial->menu() &&
+            !botonExportarHistorial->menu()->actions().isEmpty() &&
+            botonExportarHistorial->menu()->actions().front()->isEnabled() &&
+            botonMasHistorial && botonMasHistorial->menu() &&
+            botonMasHistorial->menu()->actions().size() >= 2 &&
+            botonMasHistorial->menu()->actions().front()->isEnabled() &&
+            !botonMasHistorial->menu()->actions().at(1)->isEnabled(),
+            "Mostrar el historial local y activar exportación y limpieza cuando hay detecciones");
 
         auto* torrents = BuscarItem(navegacion, QStringLiteral("NavegacionTorrents"));
         auto* perfil = BuscarItem(navegacion, QStringLiteral("NavegacionPerfil"));
@@ -168,8 +201,8 @@ int main(int argc, char* argv[])
             }
 
             navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionHistorial")));
-            correcto &= Comprobar(paginas->currentIndex() == 3 &&
-                ventana.findChild<QTableWidget*>(QStringLiteral("TablaHistorial")), "Navegar a Historial");
+            correcto &= Comprobar(paginas->currentIndex() == 3 && tablaHistorial &&
+                tablaHistorial->rowCount() >= 1, "Navegar a Historial con las detecciones persistidas");
             navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionBiblioteca")));
             correcto &= Comprobar(paginas->currentIndex() == 4, "Navegar a Biblioteca");
 

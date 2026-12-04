@@ -1,0 +1,136 @@
+#include <cstdio>
+
+#include <QCoreApplication>
+#include <QChar>
+#include <QDateTime>
+#include <QFile>
+#include <QTemporaryDir>
+#include <QVariantList>
+
+#include "Base/Configuracion.h"
+#include "Multimedia/HistorialMultimedia.h"
+
+namespace
+{
+    bool Comprobar(const bool condicion, const char* nombre)
+    {
+        std::fprintf(condicion ? stdout : stderr, "[%s] %s\n", condicion ? "OK" : "ERROR", nombre);
+        return condicion;
+    }
+}
+
+int main(int argc, char* argv[])
+{
+    QCoreApplication aplicacion(argc, argv);
+    QTemporaryDir temporal;
+    if (!temporal.isValid())
+    {
+        std::fprintf(stderr, "[ERROR] No se pudo crear el directorio temporal.\n");
+        return 1;
+    }
+
+    const QString archivoConfiguracion = temporal.filePath(QStringLiteral("configuracion.ini"));
+    Base::Configuracion configuracion(archivoConfiguracion);
+    Multimedia::HistorialMultimedia historial(configuracion);
+    const QDateTime fecha = QDateTime::fromString(
+        QStringLiteral("2026-12-04T10:15:30.000+01:00"), Qt::ISODateWithMs);
+    bool correcto = true;
+    QString error;
+
+    correcto &= Comprobar(historial.Entradas().isEmpty(), "Iniciar con el historial vacío");
+    correcto &= Comprobar(
+        !historial.Registrar(QStringLiteral(""), QStringLiteral("Frieren"), fecha, &error) &&
+        !error.isEmpty() && historial.Entradas().isEmpty(),
+        "Rechazar detecciones incompletas sin alterar el historial"
+    );
+    correcto &= Comprobar(
+        !historial.Registrar(QStringLiteral("VLC"), QStringLiteral("Frieren"), QDateTime{}, &error) &&
+        !error.isEmpty() && historial.Entradas().isEmpty(),
+        "Rechazar fechas inválidas sin crear entradas"
+    );
+    correcto &= Comprobar(
+        historial.Registrar(QStringLiteral("VLC"), QStringLiteral("Anime, \"Especial\""), fecha, &error) &&
+        historial.Entradas().size() == 1 && error.isEmpty(),
+        "Registrar y persistir una detección con metadatos completos"
+    );
+    correcto &= Comprobar(
+        historial.Registrar(QStringLiteral("mpv"), QStringLiteral("Sousou no Frieren"),
+            fecha.addSecs(60), &error) &&
+        historial.Entradas().size() == 2 &&
+        historial.Entradas().front().contenido == QStringLiteral("Sousou no Frieren"),
+        "Insertar las detecciones nuevas al principio del historial"
+    );
+
+    const QString archivoCsv = temporal.filePath(QStringLiteral("historial.csv"));
+    correcto &= Comprobar(historial.ExportarCsv(archivoCsv, &error) && error.isEmpty(),
+        "Exportar el historial en CSV UTF-8");
+    QFile csv(archivoCsv);
+    QString textoCsv;
+    if (csv.open(QIODevice::ReadOnly))
+        textoCsv = QString::fromUtf8(csv.readAll());
+    correcto &= Comprobar(
+        textoCsv.startsWith(QChar(0xFEFF)) &&
+        textoCsv.contains(QStringLiteral("\"Contenido\",\"Aplicación\",\"Detectado\"")),
+        "Incluir encabezados en UTF-8 con marca BOM"
+    );
+    correcto &= Comprobar(
+        textoCsv.contains(QStringLiteral("\"Anime, \"\"Especial\"\"\",\"VLC\"")) &&
+        textoCsv.contains(QStringLiteral("\"Sousou no Frieren\",\"mpv\"")),
+        "Escapar comas y comillas en los campos CSV"
+    );
+    correcto &= Comprobar(
+        !historial.ExportarCsv(QString{}, &error) && !error.isEmpty(),
+        "Rechazar una ruta de exportación vacía"
+    );
+
+    {
+        Base::Configuracion configuracionRestaurada(archivoConfiguracion);
+        Multimedia::HistorialMultimedia restaurado(configuracionRestaurada);
+        correcto &= Comprobar(
+            restaurado.Entradas().size() == 2 &&
+            restaurado.Entradas().front().aplicacion == QStringLiteral("mpv") &&
+            restaurado.Entradas().back().contenido == QStringLiteral("Anime, \"Especial\""),
+            "Restaurar las detecciones guardadas desde la configuración"
+        );
+    }
+
+    for (int indice = 0; indice < 255; ++indice)
+    {
+        const QString contenido = QStringLiteral("Elemento %1").arg(indice);
+        correcto &= historial.Registrar(QStringLiteral("Reproductor"), contenido, fecha.addSecs(120 + indice), &error);
+    }
+    correcto &= Comprobar(
+        historial.Entradas().size() == Multimedia::HistorialMultimedia::MaximoEntradas &&
+        historial.Entradas().front().contenido == QStringLiteral("Elemento 254") &&
+        historial.Entradas().back().contenido == QStringLiteral("Elemento 5"),
+        "Limitar el historial a 250 entradas y descartar primero las más antiguas"
+    );
+
+    correcto &= Comprobar(historial.Limpiar(&error) && historial.Entradas().isEmpty(),
+        "Limpiar el historial y persistir el cambio");
+    {
+        Base::Configuracion configuracionRestaurada(archivoConfiguracion);
+        Multimedia::HistorialMultimedia restaurado(configuracionRestaurada);
+        correcto &= Comprobar(restaurado.Entradas().isEmpty(),
+            "Conservar el historial vacío después de reconstruir el componente");
+    }
+
+    configuracion.Establecer(QStringLiteral("Historial/DeteccionesMultimedia"),
+        QVariantList{QStringLiteral("registro dañado")});
+    correcto &= Comprobar(configuracion.Sincronizar(&error),
+        "Preparar datos de historial persistidos no válidos");
+    {
+        Base::Configuracion configuracionRestaurada(archivoConfiguracion);
+        Multimedia::HistorialMultimedia restaurado(configuracionRestaurada);
+        correcto &= Comprobar(restaurado.Entradas().isEmpty(),
+            "Ignorar registros persistidos con formato incorrecto");
+        correcto &= Comprobar(restaurado.Limpiar(&error),
+            "Permitir limpiar el almacenamiento cuando no hay entradas válidas");
+    }
+    Base::Configuracion configuracionFinal(archivoConfiguracion);
+    correcto &= Comprobar(
+        configuracionFinal.Obtener(QStringLiteral("Historial/DeteccionesMultimedia")).toList().isEmpty(),
+        "Eliminar también los datos persistidos dañados al limpiar"
+    );
+    return correcto ? 0 : 1;
+}
