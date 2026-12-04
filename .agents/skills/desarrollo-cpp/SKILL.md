@@ -26,6 +26,7 @@ description: Convenciones para desarrollar Vesta en español, archivo por archiv
 - Registrar en `docs/ORIGEN_TAIGA.md` cualquier archivo de terceros que se incorpore realmente; el código nuevo de Vesta no se etiqueta como código de Taiga.
 - Aplicar obligatoriamente `docs/CONVENCIONES_CODIGO.md` a todo código nuevo y a las partes modificadas.
 - Aplicar `.clang-format` al formato C++; no reformatear archivos completos ajenos al cambio.
+- Para formatear únicamente líneas modificadas, utilizar `git clang-format <rama-base> -- '*.cpp' '*.h'` con el script oficial de LLVM disponible en el `PATH`.
 - Los miembros privados y protegidos utilizan prefijo `_` seguido de `camelCase`; no utilizar el sufijo `_`.
 
 ## Implementación
