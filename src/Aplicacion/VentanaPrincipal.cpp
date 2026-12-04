@@ -1198,16 +1198,19 @@ namespace Aplicacion
                 QStringLiteral("Animes"), _animesPerfilAniList_, QStringLiteral("Títulos registrados"), pagina),
             0,
             0);
+        _animesPerfilAniList_->setObjectName(QStringLiteral("AnimesPerfilAniList"));
         estadisticas->addWidget(
             CrearTarjeta(
                 QStringLiteral("Episodios"), _episodiosPerfilAniList_, QStringLiteral("Episodios vistos"), pagina),
             0,
             1);
+        _episodiosPerfilAniList_->setObjectName(QStringLiteral("EpisodiosPerfilAniList"));
         estadisticas->addWidget(
             CrearTarjeta(
                 QStringLiteral("Tiempo"), _tiempoPerfilAniList_, QStringLiteral("Tiempo total de visionado"), pagina),
             0,
             2);
+        _tiempoPerfilAniList_->setObjectName(QStringLiteral("TiempoPerfilAniList"));
         layout->addLayout(estadisticas);
 
         _estadoPerfilAniList_ =
