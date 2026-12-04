@@ -86,6 +86,30 @@ Ejemplo de separador:
 - No sacrificar legibilidad, depuración o seguridad de flujo para reducir líneas.
 - El formateo automático debe seguir `.clang-format`; las decisiones que el formateador no pueda representar se rigen por este documento.
 
+### Uso del formateador
+
+La versión de referencia es **clang-format 19.1.1**, la misma que utiliza la comprobación de CI.
+
+- Formatear archivos completos nuevos o que se estén adaptando expresamente:
+
+```bash
+clang-format-19 -i archivo.cpp archivo.h
+```
+
+- Formatear únicamente las líneas modificadas respecto a `main`:
+
+```bash
+git clang-format main
+```
+
+- Previsualizar el resultado sin modificar los archivos:
+
+```bash
+git clang-format --diff main
+```
+
+En archivos existentes, utilizar el formateo por líneas modificadas. No ejecutar el formateador sobre todo `src/` para normalizar código heredado.
+
 ## Propiedades y acceso a datos
 
 C++ no dispone de propiedades nativas equivalentes a las de C#. Para mantener la misma organización conceptual:
