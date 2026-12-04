@@ -866,6 +866,42 @@ namespace Multimedia
         return resultado;
     }
 
+    ResultadoSeleccionInstanciaMultimedia DeteccionMultimedia::SeleccionarInstancia(
+        const ResultadoDeteccionMultimedia& deteccion,
+        const quintptr identificadorVentanaAnterior)
+    {
+        ResultadoSeleccionInstanciaMultimedia resultado;
+        if (!deteccion.soportado || !deteccion.correcto)
+        {
+            resultado.error = deteccion.error.isEmpty()
+                ? QStringLiteral("No hay una detección válida de aplicaciones multimedia.")
+                : deteccion.error;
+            return resultado;
+        }
+
+        resultado.correcto = true;
+        if (deteccion.instancias.isEmpty())
+            return resultado;
+
+        if (identificadorVentanaAnterior != 0)
+        {
+            for (const InstanciaMultimedia& instancia : deteccion.instancias)
+            {
+                if (instancia.identificadorVentana != identificadorVentanaAnterior)
+                    continue;
+
+                resultado.instancia = instancia;
+                resultado.seleccionada = true;
+                resultado.conservada = true;
+                return resultado;
+            }
+        }
+
+        resultado.instancia = deteccion.instancias.front();
+        resultado.seleccionada = true;
+        return resultado;
+    }
+
     ResultadoArchivosAbiertos DeteccionMultimedia::EnumerarArchivosAbiertos(
         const quint32 idProceso) const
     {

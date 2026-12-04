@@ -41,6 +41,60 @@ int main()
         "La deteccion indica que la plataforma no esta soportada");
 #endif
 
+    Multimedia::ResultadoDeteccionMultimedia candidatos;
+    candidatos.soportado = true;
+    candidatos.correcto = true;
+    Multimedia::InstanciaMultimedia primeraInstancia;
+    primeraInstancia.nombre = QStringLiteral("VLC media player");
+    primeraInstancia.identificadorVentana = 101;
+    Multimedia::InstanciaMultimedia segundaInstancia;
+    segundaInstancia.nombre = QStringLiteral("MPC-HC");
+    segundaInstancia.identificadorVentana = 202;
+    candidatos.instancias = {primeraInstancia, segundaInstancia};
+
+    const auto primeraSeleccion = DeteccionMultimedia::SeleccionarInstancia(candidatos);
+    correcto &= Comprobar(
+        primeraSeleccion.correcto && primeraSeleccion.seleccionada &&
+        !primeraSeleccion.conservada &&
+        primeraSeleccion.instancia.identificadorVentana == 101,
+        "Seleccionar la primera instancia detectada al iniciar el seguimiento"
+    );
+
+    const auto seleccionConservada = DeteccionMultimedia::SeleccionarInstancia(candidatos, 202);
+    correcto &= Comprobar(
+        seleccionConservada.correcto && seleccionConservada.seleccionada &&
+        seleccionConservada.conservada &&
+        seleccionConservada.instancia.nombre == QStringLiteral("MPC-HC"),
+        "Conservar la instancia seguida mientras siga detectada"
+    );
+
+    const auto seleccionAlternativa = DeteccionMultimedia::SeleccionarInstancia(candidatos, 303);
+    correcto &= Comprobar(
+        seleccionAlternativa.correcto && seleccionAlternativa.seleccionada &&
+        !seleccionAlternativa.conservada &&
+        seleccionAlternativa.instancia.identificadorVentana == 101,
+        "Volver a la primera instancia cuando desaparece la anterior"
+    );
+
+    Multimedia::ResultadoDeteccionMultimedia sinCandidatos;
+    sinCandidatos.soportado = true;
+    sinCandidatos.correcto = true;
+    const auto seleccionVacia = DeteccionMultimedia::SeleccionarInstancia(sinCandidatos, 101);
+    correcto &= Comprobar(
+        seleccionVacia.correcto && !seleccionVacia.seleccionada,
+        "Aceptar una detección válida sin instancias"
+    );
+
+    Multimedia::ResultadoDeteccionMultimedia deteccionFallida;
+    deteccionFallida.soportado = true;
+    deteccionFallida.error = QStringLiteral("Error de enumeración");
+    const auto seleccionFallida = DeteccionMultimedia::SeleccionarInstancia(deteccionFallida, 101);
+    correcto &= Comprobar(
+        !seleccionFallida.correcto && !seleccionFallida.seleccionada &&
+        seleccionFallida.error == deteccionFallida.error,
+        "Propagar errores de detección sin seleccionar una instancia"
+    );
+
 #ifdef Q_OS_WIN
     QTemporaryDir directorioTemporal;
     const QString rutaArchivoPrueba = directorioTemporal.filePath(QStringLiteral("Vesta_ArchivoAbierto_Prueba.mkv"));

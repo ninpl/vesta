@@ -55,6 +55,15 @@ namespace Multimedia
         QString error;
     };
 
+    struct ResultadoSeleccionInstanciaMultimedia
+    {
+        bool correcto{};
+        bool seleccionada{};
+        bool conservada{};
+        InstanciaMultimedia instancia;
+        QString error;
+    };
+
 
     struct PestanaNavegador
     {
@@ -166,6 +175,13 @@ namespace Multimedia
         /// Enumera las ventanas visibles y localiza las aplicaciones del catálogo.
         /// </summary>
         [[nodiscard]] ResultadoDeteccionMultimedia Detectar() const;
+
+        /// <summary>
+        /// Conserva la instancia anterior si sigue detectada; en caso contrario elige la primera.
+        /// </summary>
+        [[nodiscard]] static ResultadoSeleccionInstanciaMultimedia SeleccionarInstancia(
+            const ResultadoDeteccionMultimedia& deteccion,
+            quintptr identificadorVentanaAnterior = 0);
 
         /// <summary>
         /// Comprueba la pareja de ejecutable y clase de ventana de un perfil.
