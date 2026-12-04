@@ -2,6 +2,8 @@
 
 #include <QMainWindow>
 
+#include "Multimedia/MonitorMultimedia.h"
+
 namespace Base
 {
     class Configuracion;
@@ -21,5 +23,6 @@ namespace Aplicacion
 
     private:
         Base::Configuracion& configuracion_;
+        Multimedia::MonitorMultimedia monitor_;
     };
 }

@@ -12,7 +12,7 @@
 namespace Aplicacion
 {
     VentanaPrincipal::VentanaPrincipal(Base::Configuracion& configuracion, QWidget* padre)
-        : QMainWindow(padre), configuracion_(configuracion)
+        : QMainWindow(padre), configuracion_(configuracion), monitor_()
     {
         setWindowTitle(QStringLiteral("Vesta"));
         setMinimumSize(800, 500);
@@ -44,11 +44,49 @@ namespace Aplicacion
         disposicion->addStretch();
 
         setCentralWidget(contenedor);
-        statusBar()->showMessage(QStringLiteral("Proyecto inicializado"));
+
+        connect(
+            &monitor_, &Multimedia::MonitorMultimedia::InstanciaActualizada, this,
+            [this](const QString& aplicacion, const QString& contenido, const QString& errorContenido)
+            {
+                QString detalle = contenido;
+                if (!errorContenido.isEmpty())
+                    detalle = QStringLiteral("%1 (%2)").arg(contenido, errorContenido);
+
+                statusBar()->showMessage(
+                    QStringLiteral("%1 — %2").arg(aplicacion, detalle)
+                );
+            }
+        );
+        connect(
+            &monitor_, &Multimedia::MonitorMultimedia::SinInstanciasDetectadas, this,
+            [this]()
+            {
+                statusBar()->showMessage(QStringLiteral("No se detectan reproductores multimedia."));
+            }
+        );
+        connect(
+            &monitor_, &Multimedia::MonitorMultimedia::ErrorDeteccion, this,
+            [this](const QString& error)
+            {
+                qWarning().noquote() << error;
+                statusBar()->showMessage(
+                    QStringLiteral("Monitor multimedia: %1").arg(error)
+                );
+            }
+        );
+
+        QString error;
+        if (monitor_.Iniciar(2000, &error))
+            statusBar()->showMessage(QStringLiteral("Buscando reproductores multimedia..."));
+        else
+            statusBar()->showMessage(QStringLiteral("No se pudo iniciar el monitor: %1").arg(error));
     }
 
     void VentanaPrincipal::closeEvent(QCloseEvent* evento)
     {
+        monitor_.Detener();
+
         configuracion_.Establecer(
             QStringLiteral("Interfaz/VentanaPrincipal/Geometria"),
             saveGeometry()

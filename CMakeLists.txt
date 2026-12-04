@@ -32,6 +32,8 @@ add_executable(Vesta
     src/main.cpp
     src/Multimedia/DeteccionMultimedia.cpp
     src/Multimedia/DeteccionMultimedia.h
+    src/Multimedia/MonitorMultimedia.cpp
+    src/Multimedia/MonitorMultimedia.h
     src/Anime/RelacionesAnime.cpp
     src/Anime/RelacionesAnime.h
     res/Recursos.qrc
@@ -251,4 +253,47 @@ if(BUILD_TESTING)
     endif()
 
     add_test(NAME PruebasDeteccionMultimedia COMMAND PruebasDeteccionMultimedia)
+
+    add_executable(PruebasMonitorMultimedia
+        tests/PruebasMonitorMultimedia.cpp
+        src/Multimedia/MonitorMultimedia.cpp
+        src/Multimedia/MonitorMultimedia.h
+        src/Multimedia/DeteccionMultimedia.cpp
+        src/Multimedia/DeteccionMultimedia.h
+        src/Texto/AnalizadorNombres.cpp
+        src/Texto/AnalizadorNombres.h
+        res/Recursos.qrc
+    )
+
+    target_include_directories(PruebasMonitorMultimedia PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+    target_link_libraries(PruebasMonitorMultimedia PRIVATE
+        Qt6::Concurrent
+        Qt6::Core
+    )
+
+    if(WIN32)
+        target_link_libraries(PruebasMonitorMultimedia PRIVATE user32 uiautomationcore ole32 oleaut32)
+    endif()
+
+    target_compile_features(PruebasMonitorMultimedia PRIVATE cxx_std_23)
+
+    if(MSVC)
+        target_compile_options(PruebasMonitorMultimedia PRIVATE
+            /W4
+            /permissive-
+            /Zc:__cplusplus
+            /utf-8
+        )
+    else()
+        target_compile_options(PruebasMonitorMultimedia PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+    add_test(NAME PruebasMonitorMultimedia COMMAND PruebasMonitorMultimedia)
 endif()
