@@ -31,6 +31,18 @@ namespace Anime
         int puntuacionMedia{-1};
     };
 
+    struct PerfilAniList
+    {
+        int identificador{};
+        QString usuario;
+        QString avatar;
+        QString biografia;
+        QString url;
+        int animesRegistrados{};
+        int episodiosVistos{};
+        int minutosVistos{};
+    };
+
     class ClienteAniList final : public QObject
     {
         Q_OBJECT
@@ -61,6 +73,14 @@ namespace Anime
         [[nodiscard]] static bool AnalizarBusqueda(
             const QByteArray& respuesta, QVector<ResultadoBusquedaAniList>& resultados,
             QString* error = nullptr);
+
+        /// <summary>
+        /// <para>Descarga la identidad y las estadísticas de anime del usuario autenticado.</para>
+        /// </summary>
+        void DescargarPerfil();
+
+        [[nodiscard]] static bool AnalizarPerfil(
+            const QByteArray& respuesta, PerfilAniList& perfil, QString* error = nullptr);
 
         /// <summary>
         /// Descarga todos los bloques de la lista de anime, incluidas las listas personalizadas.
@@ -103,6 +123,7 @@ namespace Anime
         void CuentaCambiada();
         void BusquedaTerminada(bool correcta, const QString& consulta,
             const QVector<ResultadoBusquedaAniList>& resultados, const QString& error);
+        void PerfilDescargado(bool correcta, const PerfilAniList& perfil, const QString& error);
         void ListaDescargada(bool correcta, const QVector<EntradaListaAnime>& entradas, const QString& error);
         void EntradaGuardada(const QString& identificadorLocal, bool correcta,
             int identificadorEntradaAniList, const QString& error);
