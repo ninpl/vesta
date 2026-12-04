@@ -34,10 +34,10 @@ SpaceBeforeParens: ControlStatements
 Cpp11BracedListStyle: true
 
 # Inclusiones: biblioteca estándar, Qt y código propio
-IncludeBlocks: Regroup
+IncludeBlocks: Preserve
 SortIncludes: CaseSensitive
 IncludeCategories:
-  - Regex: '^<(Q|q|Qt)[^>]*>$'
+  - Regex: '^<Q[^>]*>$'
     Priority: 2
   - Regex: '^<[^>]+>$'
     Priority: 1
