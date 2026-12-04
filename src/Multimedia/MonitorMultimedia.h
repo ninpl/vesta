@@ -1,5 +1,8 @@
 #pragma once
 
+#include <functional>
+#include <memory>
+
 #include <QFutureWatcher>
 #include <QObject>
 #include <QString>
@@ -9,12 +12,32 @@
 
 namespace Multimedia
 {
+    struct ResultadoConsultaMonitorMultimedia
+    {
+        ResultadoDeteccionMultimedia deteccion;
+        ResultadoAnalisisInstanciaMultimedia contenido;
+        QString error;
+    };
+
+    using FuncionConsultaMonitorMultimedia = std::function<
+        ResultadoConsultaMonitorMultimedia(quintptr identificadorVentanaAnterior, quint32 idProcesoAnterior)
+    >;
+
     class MonitorMultimedia final : public QObject
     {
         Q_OBJECT
 
     public:
         explicit MonitorMultimedia(QObject* padre = nullptr);
+        /// <summary>
+        /// Permite sustituir la consulta del sistema; la función se ejecuta en un hilo de trabajo.
+        /// Sus capturas deben permanecer válidas hasta que termine cada consulta.
+        /// El monitor no ejecuta dos consultas simultáneas de la misma instancia.
+        /// </summary>
+        explicit MonitorMultimedia(
+            FuncionConsultaMonitorMultimedia funcionConsulta,
+            QObject* padre = nullptr
+        );
         ~MonitorMultimedia() override;
 
         /// <summary>
@@ -24,6 +47,7 @@ namespace Multimedia
 
         /// <summary>
         /// Detiene los sondeos y descarta los resultados de trabajos anteriores.
+        /// Las consultas ya iniciadas terminan en segundo plano; no se cancelan.
         /// </summary>
         void Detener();
 
@@ -49,18 +73,15 @@ namespace Multimedia
         struct ResultadoConsulta
         {
             quint64 generacion{};
-            ResultadoDeteccionMultimedia deteccion;
-            ResultadoAnalisisInstanciaMultimedia contenido;
-            QString error;
+            ResultadoConsultaMonitorMultimedia resultado;
         };
 
         void Consultar();
         void ProcesarConsulta();
         void NotificarError(const QString& error);
 
-        [[nodiscard]] static ResultadoConsulta EjecutarConsulta(
-            DeteccionMultimedia detector,
-            quint64 generacion,
+        [[nodiscard]] static ResultadoConsultaMonitorMultimedia EjecutarConsulta(
+            const DeteccionMultimedia& detector,
             quintptr identificadorVentanaAnterior,
             quint32 idProcesoAnterior
         );
@@ -69,6 +90,7 @@ namespace Multimedia
         QFutureWatcher<ResultadoConsulta> observador_;
         DeteccionMultimedia detector_;
         SeguimientoMultimedia seguimiento_;
+        std::shared_ptr<FuncionConsultaMonitorMultimedia> funcionConsulta_;
         quint64 generacion_{};
         int intervaloMs_{};
         bool activo_{};

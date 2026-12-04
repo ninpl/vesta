@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <exception>
+#include <memory>
 #include <utility>
 
 #include <QtConcurrentRun>
@@ -19,8 +20,20 @@ namespace Multimedia
     }
 
     MonitorMultimedia::MonitorMultimedia(QObject* padre)
+        : MonitorMultimedia(FuncionConsultaMonitorMultimedia{}, padre)
+    {
+    }
+
+    MonitorMultimedia::MonitorMultimedia(
+        FuncionConsultaMonitorMultimedia funcionConsulta,
+        QObject* padre)
         : QObject(padre)
     {
+        if (funcionConsulta)
+            funcionConsulta_ = std::make_shared<FuncionConsultaMonitorMultimedia>(
+                std::move(funcionConsulta)
+            );
+
         connect(&temporizador_, &QTimer::timeout, this, &MonitorMultimedia::Consultar);
         connect(
             &observador_, &QFutureWatcher<ResultadoConsulta>::finished,
@@ -48,13 +61,45 @@ namespace Multimedia
         if (activo_)
             return true;
 
-        if (detector_.Perfiles().isEmpty())
+        if (!funcionConsulta_)
         {
-            const ResultadoCargaCatalogo carga = detector_.CargarDesdeRecurso();
-            if (!carga.correcto)
+            if (detector_.Perfiles().isEmpty())
+            {
+                const ResultadoCargaCatalogo carga = detector_.CargarDesdeRecurso();
+                if (!carga.correcto)
+                {
+                    if (error)
+                        *error = carga.error;
+                    return false;
+                }
+            }
+
+            try
+            {
+                DeteccionMultimedia detector = detector_;
+                funcionConsulta_ = std::make_shared<FuncionConsultaMonitorMultimedia>(
+                    [detector = std::move(detector)](
+                        const quintptr ventanaAnterior,
+                        const quint32 procesoAnterior)
+                    {
+                        return MonitorMultimedia::EjecutarConsulta(
+                            detector,
+                            ventanaAnterior,
+                            procesoAnterior
+                        );
+                    }
+                );
+            }
+            catch (const std::exception& excepcion)
             {
                 if (error)
-                    *error = carga.error;
+                    *error = QString::fromLocal8Bit(excepcion.what());
+                return false;
+            }
+            catch (...)
+            {
+                if (error)
+                    *error = QStringLiteral("No se pudo preparar la consulta multimedia.");
                 return false;
             }
         }
@@ -113,16 +158,32 @@ namespace Multimedia
 
         try
         {
+            const auto funcion = funcionConsulta_;
             consultaPendiente_ = true;
             observador_.setFuture(QtConcurrent::run(
-                [detector = detector_, generacion, identificadorVentanaAnterior, idProcesoAnterior]() mutable
+                [funcion, generacion,
+                    identificadorVentanaAnterior, idProcesoAnterior]()
                 {
-                    return MonitorMultimedia::EjecutarConsulta(
-                        std::move(detector),
-                        generacion,
-                        identificadorVentanaAnterior,
-                        idProcesoAnterior
-                    );
+                    ResultadoConsulta resultado;
+                    resultado.generacion = generacion;
+                    try
+                    {
+                        resultado.resultado = (*funcion)(
+                            identificadorVentanaAnterior,
+                            idProcesoAnterior
+                        );
+                    }
+                    catch (const std::exception& excepcion)
+                    {
+                        resultado.resultado.error = QString::fromLocal8Bit(excepcion.what());
+                    }
+                    catch (...)
+                    {
+                        resultado.resultado.error = QStringLiteral(
+                            "Error inesperado durante la consulta multimedia."
+                        );
+                    }
+                    return resultado;
                 }
             ));
         }
@@ -138,14 +199,12 @@ namespace Multimedia
         }
     }
 
-    MonitorMultimedia::ResultadoConsulta MonitorMultimedia::EjecutarConsulta(
-        DeteccionMultimedia detector,
-        const quint64 generacion,
+    ResultadoConsultaMonitorMultimedia MonitorMultimedia::EjecutarConsulta(
+        const DeteccionMultimedia& detector,
         const quintptr identificadorVentanaAnterior,
         const quint32 idProcesoAnterior)
     {
-        ResultadoConsulta resultado;
-        resultado.generacion = generacion;
+        ResultadoConsultaMonitorMultimedia resultado;
 
         try
         {
@@ -205,36 +264,37 @@ namespace Multimedia
         if (consulta.generacion != generacion_)
             return;
 
-        if (!consulta.error.isEmpty())
+        const ResultadoConsultaMonitorMultimedia& resultado = consulta.resultado;
+        if (!resultado.error.isEmpty())
         {
-            NotificarError(consulta.error);
+            NotificarError(resultado.error);
             return;
         }
 
-        if (!consulta.deteccion.soportado)
+        if (!resultado.deteccion.soportado)
         {
             activo_ = false;
             temporizador_.stop();
             seguimiento_.Reiniciar();
             ++generacion_;
             NotificarError(ErrorGenerico(
-                consulta.deteccion.error,
+                resultado.deteccion.error,
                 QStringLiteral("La detección multimedia no está disponible en esta plataforma.")
             ));
             return;
         }
 
-        if (!consulta.deteccion.correcto)
+        if (!resultado.deteccion.correcto)
         {
             NotificarError(ErrorGenerico(
-                consulta.deteccion.error,
+                resultado.deteccion.error,
                 QStringLiteral("No se pudo completar la detección multimedia.")
             ));
             return;
         }
 
         const ResultadoSeguimientoMultimedia seguimiento = seguimiento_.Actualizar(
-            consulta.deteccion
+            resultado.deteccion
         );
         if (!seguimiento.correcto)
         {
@@ -258,9 +318,9 @@ namespace Multimedia
         if (!instancia)
             return;
 
-        QString contenido = consulta.contenido.tituloContenido.trimmed();
+        QString contenido = resultado.contenido.tituloContenido.trimmed();
         if (contenido.isEmpty())
-            contenido = consulta.contenido.nombre.titulo.trimmed();
+            contenido = resultado.contenido.nombre.titulo.trimmed();
         if (contenido.isEmpty())
             contenido = instancia->tituloMultimedia.trimmed();
         if (contenido.isEmpty())
@@ -271,7 +331,7 @@ namespace Multimedia
         emit InstanciaActualizada(
             instancia->nombre,
             contenido,
-            consulta.contenido.error
+            resultado.contenido.error
         );
     }
 
