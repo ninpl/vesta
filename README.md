@@ -10,7 +10,7 @@ Vesta es un gestor multimedia de escritorio desarrollado en C++23 y Qt 6. Taiga 
 
 Los archivos \`src/Base/Tiempo.h\` y \`src/Base/Tiempo.cpp\` ya estaban presentes como adaptaciones heredadas y mantienen su procedencia registrada. No son el punto de partida para desarrollar el resto del proyecto.
 
-> **Estado actual:** navegación de escritorio con Qt, detección en segundo plano de reproductores y contenido, historial local exportable a CSV, biblioteca de vídeos indexada y lista personal de anime con cinco estados, progreso, puntuación y persistencia INI. La conexión OAuth, la importación de listas y la sincronización remota de edición y eliminación para entradas previamente vinculadas a AniList están implementadas; las búsquedas, las altas desde el catálogo y las secciones Torrents y Perfil siguen pendientes.
+> **Estado actual:** navegación de escritorio con Qt, detección en segundo plano de reproductores y contenido, historial local exportable a CSV, biblioteca de vídeos indexada y lista personal de anime con cinco estados, progreso, puntuación y persistencia INI. La conexión OAuth, la importación de listas, la búsqueda del catálogo y las altas desde los resultados están implementadas; la edición y eliminación remotas de entradas vinculadas también están integradas. Las secciones Torrents y Perfil siguen pendientes.
 
 ## Referencia y licencia
 

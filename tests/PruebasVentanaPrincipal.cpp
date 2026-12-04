@@ -2,6 +2,8 @@
 #include <QApplication>
 #include <QAction>
 #include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
@@ -200,6 +202,8 @@ int main(int argc, char* argv[])
             correcto &= Comprobar(paginas->currentIndex() == 1, "Navegar a Buscar");
             correcto &= Comprobar(
                 ventana.findChild<QTableWidget*>(QStringLiteral("ResultadosBusqueda")) &&
+                ventana.findChild<QPushButton*>(QStringLiteral("AgregarResultadoBusqueda")) &&
+                ventana.findChild<QLabel*>(QStringLiteral("EstadoBusqueda")) &&
                 ventana.findChild<QToolButton*>(QStringLiteral("OrdenarBusqueda")) &&
                 ventana.findChild<QToolButton*>(QStringLiteral("VistaBusqueda")) &&
                 ventana.findChild<QToolButton*>(QStringLiteral("MasBusqueda")) &&
@@ -257,8 +261,9 @@ int main(int argc, char* argv[])
             correcto &= Comprobar(paginas->currentIndex() == 4, "Navegar a Biblioteca");
 
             busqueda->setText(QStringLiteral("Frieren"));
-            busqueda->returnPressed();
-            correcto &= Comprobar(paginas->currentIndex() == 1, "Abrir Buscar desde la búsqueda global");
+            navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionBusqueda")));
+            correcto &= Comprobar(paginas->currentIndex() == 1 && busqueda->text() == QStringLiteral("Frieren"),
+                "Mantener la consulta global al abrir la página Buscar sin iniciar peticiones de red en las pruebas");
             auto* atras = ventana.findChild<QPushButton*>(QStringLiteral("NavegarAtras"));
             auto* adelante = ventana.findChild<QPushButton*>(QStringLiteral("NavegarAdelante"));
             correcto &= Comprobar(atras && atras->isEnabled(), "Habilitar navegación hacia atrás");
@@ -351,6 +356,55 @@ int main(int argc, char* argv[])
             Anime::ListaAnime restauradaEliminacion(configuracionVinculada);
             correcto &= Comprobar(restauradaEliminacion.Buscar(identificadorVinculado).has_value(),
                 "Conservar la entrada vinculada si AniList no está conectado al intentar eliminarla");
+        }
+        ventana.close();
+    }
+
+    Base::Configuracion configuracionBusqueda(
+        temporal.filePath(QStringLiteral("configuracion-busqueda.ini")));
+    {
+        Aplicacion::VentanaPrincipal ventana(configuracionBusqueda);
+        auto* navegacion = ventana.findChild<QTreeWidget*>(QStringLiteral("NavegacionPrincipal"));
+        auto* tabla = ventana.findChild<QTableWidget*>(QStringLiteral("ResultadosBusqueda"));
+        auto* agregar = ventana.findChild<QPushButton*>(QStringLiteral("AgregarResultadoBusqueda"));
+        correcto &= Comprobar(tabla && agregar && !agregar->isEnabled(),
+            "Mantener desactivada el alta de catálogo sin un resultado seleccionado");
+        if (navegacion && tabla && agregar)
+        {
+            navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionBusqueda")));
+            tabla->insertRow(0);
+            auto* titulo = new QTableWidgetItem(QStringLiteral("Anime de catálogo"));
+            titulo->setData(Qt::UserRole, 99001);
+            titulo->setData(Qt::UserRole + 1, 24);
+            tabla->setItem(0, 0, titulo);
+            tabla->setCurrentCell(0, 0);
+            correcto &= Comprobar(agregar->isEnabled(),
+                "Habilitar el alta local al seleccionar un resultado del catálogo");
+            QTimer::singleShot(0, []()
+            {
+                if (auto* dialogo = qobject_cast<QDialog*>(QApplication::activeModalWidget()))
+                {
+                    if (auto* botones = dialogo->findChild<QDialogButtonBox*>(
+                        QStringLiteral("BotonesEntradaListaAnime")))
+                    {
+                        if (auto* aceptar = botones->button(QDialogButtonBox::Ok))
+                            aceptar->click();
+                    }
+                }
+            });
+            agregar->click();
+
+            Anime::ListaAnime listaBusqueda(configuracionBusqueda);
+            const auto& entradasBusqueda = listaBusqueda.Entradas();
+            correcto &= Comprobar(entradasBusqueda.size() == 1 &&
+                entradasBusqueda.front().titulo == QStringLiteral("Anime de catálogo") &&
+                entradasBusqueda.front().episodiosTotales == 24 &&
+                entradasBusqueda.front().identificadorAniList == 0 &&
+                entradasBusqueda.front().identificadorEntradaAniList == 0,
+                "Añadir desde el catálogo a la lista local sin enlazar una cuenta AniList");
+            correcto &= Comprobar(!agregar->isEnabled() &&
+                agregar->text() == QStringLiteral("Ya está en tu lista"),
+                "Impedir añadir de nuevo un anime que ya está en la lista");
         }
         ventana.close();
     }
