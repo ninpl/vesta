@@ -43,7 +43,7 @@ int main(int argc, char* argv[])
     auto* opciones = dialogo.findChild<QTableWidget*>(QStringLiteral("OpcionesAvanzadas"));
     bool correcto = true;
     correcto &= Comprobar(categorias && paginas, "Crear navegación y páginas de configuración");
-    correcto &= Comprobar(paginas && paginas->count() == 9, "Crear las nueve páginas de configuración");
+    correcto &= Comprobar(paginas && paginas->count() == 13, "Crear las trece páginas de configuración, incluidos los marcadores pendientes");
     correcto &= Comprobar(dialogo.findChild<QComboBox*>(QStringLiteral("ServicioPredeterminado")) &&
                               dialogo.findChild<QLineEdit*>(QStringLiteral("UsuarioAniList")) &&
                               dialogo.findChild<QLineEdit*>(QStringLiteral("IdentificadorAplicacionAniList")) &&
@@ -163,6 +163,19 @@ int main(int argc, char* argv[])
                           "Habilitar la selección de tema e idioma de la interfaz");
     correcto &= Comprobar(opciones && opciones->verticalHeader()->isHidden(),
         "Ocultar los encabezados verticales de la tabla de opciones avanzadas");
+    auto* ordenLista = dialogo.findChild<QComboBox*>(QStringLiteral("OrdenListaAnime"));
+    auto* directorioDescargas = dialogo.findChild<QLineEdit*>(QStringLiteral("DirectorioDescargasTorrents"));
+    auto* descargasSimultaneas = dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteDescargasSimultaneas"));
+    auto* incluirTorrents = dialogo.findChild<QLineEdit*>(QStringLiteral("IncluirTorrents"));
+    auto* semillasTorrents = dialogo.findChild<QSpinBox*>(QStringLiteral("SemillasMinimasTorrents"));
+    auto* seleccionarCliente = dialogo.findChild<QPushButton*>(QStringLiteral("SeleccionarClienteBitTorrent"));
+    correcto &= Comprobar(ordenLista && !ordenLista->isEnabled() &&
+                              directorioDescargas && !directorioDescargas->isEnabled() &&
+                              descargasSimultaneas && !descargasSimultaneas->isEnabled() &&
+                              incluirTorrents && !incluirTorrents->isEnabled() &&
+                              semillasTorrents && !semillasTorrents->isEnabled() &&
+                              seleccionarCliente && !seleccionarCliente->isEnabled(),
+                          "Mostrar controles de Lista y Torrents como placeholders sin acciones activas");
     if (categorias)
     {
         const auto buscar = [](QTreeWidget* arbol, const QString& nombre)
@@ -191,13 +204,24 @@ int main(int argc, char* argv[])
             "Reproducir la jerarquía de configuración de Taiga");
         const auto* listaAnime = buscar(categorias, QStringLiteral("Lista de anime"));
         const auto* torrents = buscar(categorias, QStringLiteral("Torrents"));
-        correcto &= Comprobar(listaAnime && listaAnime->isDisabled() && torrents && torrents->isDisabled(),
-            "Mantener deshabilitados los apartados que Taiga deja como marcadores");
+        const auto* descargas = buscar(categorias, QStringLiteral("Descargas"));
+        const auto* filtros = buscar(categorias, QStringLiteral("Filtros"));
+        correcto &= Comprobar(listaAnime && !listaAnime->isDisabled() &&
+                                  torrents && !torrents->isDisabled() &&
+                                  descargas && !descargas->isDisabled() &&
+                                  filtros && !filtros->isDisabled(),
+                              "Permitir navegar por los apartados con paneles pendientes");
         if (auto* streaming = buscar(categorias, QStringLiteral("Streaming")))
         {
             categorias->setCurrentItem(streaming);
-            correcto &= Comprobar(paginas && paginas->currentIndex() == 5,
+            correcto &= Comprobar(paginas && paginas->currentIndex() == 6,
                 "Cambiar la página al seleccionar una subcategoría");
+        }
+        if (descargas)
+        {
+            categorias->setCurrentItem(const_cast<QTreeWidgetItem*>(descargas));
+            correcto &= Comprobar(paginas && paginas->currentIndex() == 9,
+                "Abrir el panel de descargas desde la jerarquía de Torrents");
         }
     }
     return correcto ? 0 : 1;
