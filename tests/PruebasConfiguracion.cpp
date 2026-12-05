@@ -115,8 +115,11 @@ int main(int argc, char* argv[])
                 Aplicacion::Localizacion::Texto(QStringLiteral("%1 · %2")) == QStringLiteral("%1 · %2"),
             "Traducir categorías y controles de apariencia");
         correcto &= Comprobar(
-            Aplicacion::Localizacion::Texto(QStringLiteral("Registro local de las notificaciones del monitor multimedia: reproductor, contenido o instancia detectada. Una detección no confirma que el vídeo haya terminado de reproducirse.")) ==
-                    QStringLiteral("Local record of media monitor notifications: detected player, content, or instance. A detection does not confirm that the video has finished playing.") &&
+            Aplicacion::Localizacion::Texto(QStringLiteral(
+                "Registro local de las notificaciones del monitor multimedia: reproductor, contenido o instancia "
+                "detectada. Una detección no confirma que el vídeo haya terminado de reproducirse.")) ==
+                    QStringLiteral("Local record of media monitor notifications: detected player, content, or "
+                                   "instance. A detection does not confirm that the video has finished playing.") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("Exportar")) == QStringLiteral("Export") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("Aplicación")) == QStringLiteral("Application") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("Episodios")) == QStringLiteral("Episodes") &&
