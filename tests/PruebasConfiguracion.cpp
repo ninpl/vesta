@@ -99,7 +99,7 @@ int main(int argc, char* argv[])
                                       QStringLiteral("Synchronization"),
                               "Instalar el idioma inglés y resolver textos traducidos");
         {
-            DialogoConfiguracion dialogoIngles(configuracion);
+            Aplicacion::DialogoConfiguracion dialogoIngles(configuracion);
             auto* categoriasIngles = dialogoIngles.findChild<QTreeWidget*>(QStringLiteral("CategoriasConfiguracion"));
             auto* temaBase = dialogoIngles.findChild<QLabel*>(QStringLiteral("TemaBaseVesta"));
             auto* esquemaIngles = dialogoIngles.findChild<QComboBox*>(QStringLiteral("EsquemaColor"));

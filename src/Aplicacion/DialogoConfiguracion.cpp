@@ -112,7 +112,7 @@ namespace
             layoutCuentas->addRow(QString{},estadoCuenta);
             auto* ayudaAniList = new QLabel(
                 T(QStringLiteral("Registra Vesta en AniList Developers con la URI de redirección "
-                    "https://anilist.co/api/v2/oauth/pin."), cuentas);
+                    "https://anilist.co/api/v2/oauth/pin.")), cuentas);
             ayudaAniList->setWordWrap(true);
             layoutCuentas->addRow(QString{},ayudaAniList);
 
@@ -132,7 +132,7 @@ namespace
         {
             auto* interfaz = new QGroupBox(T(QStringLiteral("Interfaz")), contenedor);
             auto* formulario=new QFormLayout(interfaz);
-            auto* temaBase = new QLabel(Tema::Nombre(), interfaz);
+            auto* temaBase = new QLabel(Aplicacion::Tema::Nombre(), interfaz);
             temaBase->setObjectName(QStringLiteral("TemaBaseVesta"));
             formulario->addRow(T(QStringLiteral("Tema base:")), temaBase);
             auto* esquema=new QComboBox(interfaz);
