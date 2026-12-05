@@ -130,8 +130,8 @@ int main(int argc, char* argv[])
         auto* barraHerramientas = ventana.findChild<QToolBar*>(QStringLiteral("toolbar"));
         auto* divisor = ventana.findChild<QSplitter*>(QStringLiteral("splitter"));
         auto* paginaLista = ventana.findChild<QWidget*>(QStringLiteral("PaginaListaAnime"));
-        auto* barraPaginaLista = paginaLista ? paginaLista->findChild<QWidget*>(QStringLiteral("BarraPaginaListaAnime"))
-                                             : nullptr;
+        auto* barraPaginaLista =
+            paginaLista ? paginaLista->findChild<QWidget*>(QStringLiteral("BarraPaginaListaAnime")) : nullptr;
         auto* separadorPaginaLista =
             paginaLista ? paginaLista->findChild<QFrame*>(QStringLiteral("pageSeparator")) : nullptr;
         auto* contenidoPaginaLista =
@@ -143,16 +143,15 @@ int main(int argc, char* argv[])
         auto* masLista = ventana.findChild<QToolButton*>(QStringLiteral("MasListaAnime"));
         auto* contenidoVistasLista = ventana.findChild<QStackedWidget*>(QStringLiteral("ContenidoListaAnime"));
         auto* vistaTarjetasLista = ventana.findChild<QFrame*>(QStringLiteral("VistaTarjetasListaAnime"));
-        auto* avisoTarjetasLista =
-            ventana.findChild<QLabel*>(QStringLiteral("EstadoPlaceholderTarjetasListaAnime"));
-        auto* accionVistaLista = vistaLista && vistaLista->menu()
-                                     ? vistaLista->menu()->findChild<QAction*>(
-                                           QStringLiteral("AccionVistaListaAnimeLista"))
-                                     : nullptr;
-        auto* accionVistaTarjetas = vistaLista && vistaLista->menu()
-                                        ? vistaLista->menu()->findChild<QAction*>(
-                                              QStringLiteral("AccionVistaTarjetasAnimeLista"))
-                                        : nullptr;
+        auto* avisoTarjetasLista = ventana.findChild<QLabel*>(QStringLiteral("EstadoPlaceholderTarjetasListaAnime"));
+        auto* accionVistaLista =
+            vistaLista && vistaLista->menu()
+                ? vistaLista->menu()->findChild<QAction*>(QStringLiteral("AccionVistaListaAnimeLista"))
+                : nullptr;
+        auto* accionVistaTarjetas =
+            vistaLista && vistaLista->menu()
+                ? vistaLista->menu()->findChild<QAction*>(QStringLiteral("AccionVistaTarjetasAnimeLista"))
+                : nullptr;
         auto* exportarMarkdown = masLista && masLista->menu()
                                      ? masLista->menu()->findChild<QAction*>(QStringLiteral("ExportarListaMarkdown"))
                                      : nullptr;
@@ -207,14 +206,15 @@ int main(int argc, char* argv[])
             Comprobar(accionCarpeta && !accionCarpeta->icon().isNull(), "Cargar el icono SVG de añadir carpeta");
         correcto &= Comprobar(
             paginaLista && barraPaginaLista && separadorPaginaLista && contenidoPaginaLista && barraAccionesLista &&
-                ordenarLista && ordenarLista->menu() && vistaLista && vistaLista->menu() && masLista && masLista->menu() &&
-                contenidoVistasLista && contenidoVistasLista->count() == 2 && contenidoVistasLista->currentIndex() == 0 &&
-                vistaTarjetasLista && avisoTarjetasLista && accionVistaLista && accionVistaLista->isEnabled() &&
-                accionVistaLista->isCheckable() && accionVistaLista->isChecked() && accionVistaTarjetas &&
-                accionVistaTarjetas->isEnabled() && exportarMarkdown && exportarMarkdown->isEnabled() &&
-                exportarXml && exportarXml->isEnabled() && abrirMonitorReproduccion && tablaListaAnime &&
-                tablaListaAnime->property("themed").toBool() && filtroListaAnime && agregarAnime && editarAnime &&
-                eliminarAnime && barraPaginaLista->layout()->contentsMargins() == QMargins(16, 8, 16, 8),
+                ordenarLista && ordenarLista->menu() && vistaLista && vistaLista->menu() && masLista &&
+                masLista->menu() && contenidoVistasLista && contenidoVistasLista->count() == 2 &&
+                contenidoVistasLista->currentIndex() == 0 && vistaTarjetasLista && avisoTarjetasLista &&
+                accionVistaLista && accionVistaLista->isEnabled() && accionVistaLista->isCheckable() &&
+                accionVistaLista->isChecked() && accionVistaTarjetas && accionVistaTarjetas->isEnabled() &&
+                exportarMarkdown && exportarMarkdown->isEnabled() && exportarXml && exportarXml->isEnabled() &&
+                abrirMonitorReproduccion && tablaListaAnime && tablaListaAnime->property("themed").toBool() &&
+                filtroListaAnime && agregarAnime && editarAnime && eliminarAnime &&
+                barraPaginaLista->layout()->contentsMargins() == QMargins(16, 8, 16, 8),
             "Reproducir la barra contextual de Taiga y preparar las vistas de lista y tarjetas");
         bool contieneDeteccionPreparada = false;
         if (tablaHistorial)
@@ -233,8 +233,8 @@ int main(int argc, char* argv[])
         correcto &= Comprobar(contenidoVistasLista && contenidoVistasLista->currentIndex() == 1,
                               "Abrir el placeholder de la vista de tarjetas");
         if (accionVistaLista) accionVistaLista->trigger();
-        correcto &= Comprobar(contenidoVistasLista && contenidoVistasLista->currentIndex() == 0,
-                              "Volver a la vista de lista");
+        correcto &=
+            Comprobar(contenidoVistasLista && contenidoVistasLista->currentIndex() == 0, "Volver a la vista de lista");
 
         correcto &= Comprobar(
             tablaHistorial && tablaHistorial->columnCount() == 3 &&
