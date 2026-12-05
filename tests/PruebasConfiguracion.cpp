@@ -130,7 +130,8 @@ int main(int argc, char* argv[])
                 Aplicacion::Localizacion::Texto(QStringLiteral("Descargas")) == QStringLiteral("Downloads") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("Filtros")) == QStringLiteral("Filters") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("Torrents")) == QStringLiteral("Torrents") &&
-                Aplicacion::Localizacion::Texto(QStringLiteral("La lista local no contiene información de temporada.")) ==
+                Aplicacion::Localizacion::Texto(
+                    QStringLiteral("La lista local no contiene información de temporada.")) ==
                     QStringLiteral("Season information is not available in the local list.") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("Cola y estado de las descargas.")) ==
                     QStringLiteral("Download queue and status.") &&
