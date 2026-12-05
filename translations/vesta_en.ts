@@ -482,5 +482,48 @@ Your progress. Your space.</translation></message>
     <message><source>Descarga: —</source><translation>Download: —</translation></message>
     <message><source>Subida: —</source><translation>Upload: —</translation></message>
     <message><source>Conexiones: —</source><translation>Connections: —</translation></message>
+    <message><source>Preferencias de presentación y seguimiento de la lista personal.</source><translation>Display and tracking preferences for the personal list.</translation></message>
+    <message><source>Presentación de la lista</source><translation>List appearance</translation></message>
+    <message><source>Actualización reciente</source><translation>Recently updated</translation></message>
+    <message><source>Modo de visualización:</source><translation>View mode:</translation></message>
+    <message><source>Mostrar portadas en la lista</source><translation>Show covers in the list</translation></message>
+    <message><source>Mostrar puntuación y progreso</source><translation>Show score and progress</translation></message>
+    <message><source>Seguimiento del progreso</source><translation>Progress tracking</translation></message>
+    <message><source>Actualizar el progreso al detectar un episodio</source><translation>Update progress when an episode is detected</translation></message>
+    <message><source>Confirmar los cambios antes de sincronizar</source><translation>Confirm changes before synchronizing</translation></message>
+    <message><source>Avisar cuando se detecte un episodio nuevo</source><translation>Notify when a new episode is detected</translation></message>
+    <message><source>Estas preferencias están pendientes. La lista local y su progreso sí están disponibles.</source><translation>These preferences are pending. The local list and its progress are available.</translation></message>
+    <message><source>El motor BitTorrent todavía no está integrado. Los valores de esta página son orientativos.</source><translation>The BitTorrent engine is not integrated yet. Values on this page are placeholders.</translation></message>
+    <message><source>Motor de descargas</source><translation>Download engine</translation></message>
+    <message><source>Sin cliente conectado</source><translation>No client connected</translation></message>
+    <message><source>Selecciona una carpeta de descargas</source><translation>Select a download folder</translation></message>
+    <message><source>Seleccionar cliente...</source><translation>Select client...</translation></message>
+    <message><source>Iniciar las descargas al añadir una publicación</source><translation>Start downloads when a release is added</translation></message>
+    <message><source>Estado del servicio</source><translation>Service status</translation></message>
+    <message><source>La conexión, el estado del cliente y las carpetas supervisadas aparecerán aquí cuando exista una integración.</source><translation>Connection, client status, and monitored folders will appear here once an integration is available.</translation></message>
+    <message><source>Límites de transferencia</source><translation>Transfer limits</translation></message>
+    <message><source>Descargas simultáneas:</source><translation>Simultaneous downloads:</translation></message>
+    <message><source>Velocidad de descarga:</source><translation>Download speed:</translation></message>
+    <message><source>Velocidad de subida:</source><translation>Upload speed:</translation></message>
+    <message><source>Sin límite</source><translation>Unlimited</translation></message>
+    <message><source>Al completar una descarga</source><translation>When a download completes</translation></message>
+    <message><source>Abrir la carpeta al finalizar</source><translation>Open folder when complete</translation></message>
+    <message><source>Eliminar archivos temporales al completar</source><translation>Remove temporary files when complete</translation></message>
+    <message><source>Reglas de búsqueda</source><translation>Search rules</translation></message>
+    <message><source>Palabras o grupos que quieres incluir</source><translation>Words or groups to include</translation></message>
+    <message><source>Palabras o grupos que quieres excluir</source><translation>Words or groups to exclude</translation></message>
+    <message><source>Incluir:</source><translation>Include:</translation></message>
+    <message><source>Excluir:</source><translation>Exclude:</translation></message>
+    <message><source>Semillas mínimas:</source><translation>Minimum seeds:</translation></message>
+    <message><source>Calidad y duplicados</source><translation>Quality and duplicates</translation></message>
+    <message><source>Preferir publicaciones de grupos verificados</source><translation>Prefer releases from verified groups</translation></message>
+    <message><source>Excluir publicaciones duplicadas</source><translation>Exclude duplicate releases</translation></message>
+    <message><source>Priorizar resoluciones de alta definición</source><translation>Prioritize high-definition resolutions</translation></message>
+    <message><source>Los filtros no se aplicarán hasta que Vesta incorpore un proveedor de búsqueda.</source><translation>Filters will not be applied until Vesta includes a search provider.</translation></message>
+    <message><source>Configuración prevista para el cliente y los proveedores de torrents.</source><translation>Settings planned for the torrent client and providers.</translation></message>
+    <message><source>Límites, ubicación y comportamiento de las transferencias.</source><translation>Transfer limits, location, and transfer behavior.</translation></message>
+    <message><source>Reglas para localizar publicaciones y priorizar sus características.</source><translation>Rules for finding releases and prioritizing their characteristics.</translation></message>
+    <message><source>Torrents / Descargas</source><translation>Torrents / Downloads</translation></message>
+    <message><source>Torrents / Filtros</source><translation>Torrents / Filters</translation></message>
 </context>
 </TS>
