@@ -265,10 +265,10 @@ namespace
         {
             auto* grupo = new QGroupBox(T(QStringLiteral("Compartir actividad")), contenedor);
             auto* formulario=new QFormLayout(grupo);
-            formulario->addRow(CrearOpcion(
-                QStringLiteral("Activar el uso compartido"), QStringLiteral("CompartirActividad"), grupo));
-            formulario->addRow(CrearOpcion(
-                QStringLiteral("Mostrar actividad en Discord"), QStringLiteral("CompartirDiscord"), grupo));
+            formulario->addRow(
+                CrearOpcion(QStringLiteral("Activar el uso compartido"), QStringLiteral("CompartirActividad"), grupo));
+            formulario->addRow(
+                CrearOpcion(QStringLiteral("Mostrar actividad en Discord"), QStringLiteral("CompartirDiscord"), grupo));
             formulario->addRow(CrearOpcion(
                 QStringLiteral("Enviar actividad a una dirección web"), QStringLiteral("CompartirHttp"), grupo));
             auto* url=new QLineEdit(grupo);
