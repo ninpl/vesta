@@ -64,6 +64,7 @@ namespace Aplicacion
         void EditarAnimeLista();
         void EliminarAnimeLista();
         void ActualizarTablaListaAnime();
+        void ActualizarContadoresNavegacion();
         void ActualizarAccionesListaAnime();
         void SincronizarListaAniList();
         void ActualizarEstadoSincronizacion();

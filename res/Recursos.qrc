@@ -17,6 +17,7 @@
         <file alias="icons/arrow_forward.svg">Iconos/arrow_forward.svg</file>
         <file alias="icons/sync.svg">Iconos/sync.svg</file>
         <file alias="icons/settings.svg">Iconos/settings.svg</file>
+        <file alias="icons/create_new_folder.svg">Iconos/create_new_folder.svg</file>
         <file alias="icons/empty.svg">Iconos/empty.svg</file>
     </qresource>
 </RCC>

@@ -21,7 +21,7 @@ namespace Aplicacion
             case QIcon::Active:
             case QIcon::Selected: return paleta.color(QPalette::Active, QPalette::Text);
             default: return paleta.color(QPalette::Normal, QPalette::Text);
-            } // namespace Aplicacion
+            }
         }
     }
 
@@ -81,4 +81,4 @@ namespace Aplicacion
         const qreal escala = pintor->device()->devicePixelRatioF();
         pintor->drawPixmap(rectangulo, scaledPixmap(rectangulo.size(), modo, estado, escala));
     }
-}
+} // namespace Aplicacion

@@ -853,10 +853,7 @@ namespace Aplicacion
             item->setIcon(0, Tema::Icono(QStringLiteral("empty")));
             item->setData(0, RolHijo, true);
             item->setData(0, RolUltimoHijo, estadoLista == 4);
-            int contador = 0;
-            for (const auto& entrada : listaAnime_.Entradas())
-                if (static_cast<int>(entrada.estado) == estadoLista) ++contador;
-            item->setData(0, RolContador, contador);
+            item->setData(0, RolContador, 0);
         }
         else
         {
@@ -2075,8 +2072,39 @@ namespace Aplicacion
                                                     .arg(cantidadTotal));
         }
 
+        ActualizarContadoresNavegacion();
         ActualizarAccionesListaAnime();
         ActualizarAccionesBusqueda();
+    }
+
+    void VentanaPrincipal::ActualizarContadoresNavegacion()
+    {
+        if (!navegacion_) return;
+
+        int cantidades[5]{};
+        for (const Anime::EntradaListaAnime& entrada : listaAnime_.Entradas())
+        {
+            const int estado = static_cast<int>(entrada.estado);
+            if (estado >= 0 && estado < 5) ++cantidades[estado];
+        }
+
+        for (int indice = 0; indice < navegacion_->topLevelItemCount(); ++indice)
+        {
+            auto* grupo = navegacion_->topLevelItem(indice);
+            if (grupo->data(0, RolIdentificador).toString() != QStringLiteral("NavegacionListaAnime"))
+                continue;
+
+            for (int hijo = 0; hijo < grupo->childCount(); ++hijo)
+            {
+                auto* item = grupo->child(hijo);
+                const int estado = item->data(0, RolEstado).toInt();
+                if (estado >= 0 && estado < 5)
+                    item->setData(0, RolContador, cantidades[estado]);
+            }
+            break;
+        }
+
+        navegacion_->viewport()->update();
     }
 
     void VentanaPrincipal::ActualizarAccionesListaAnime()
