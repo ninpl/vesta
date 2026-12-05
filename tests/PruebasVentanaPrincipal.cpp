@@ -462,7 +462,8 @@ int main(int argc, char* argv[])
                                   !filtroTemporada->isEnabled() && !filtroTipo->isEnabled() &&
                                   !filtroEstado->isEnabled() && !filtroMiLista->isEnabled(),
                               "Crear los filtros de catálogo y mantenerlos inactivos hasta recibir resultados");
-        if (navegacion && tabla && agregar && filtroAnio && filtroTemporada && filtroTipo && filtroEstado && filtroMiLista)
+        if (navegacion && tabla && agregar && filtroAnio && filtroTemporada && filtroTipo && filtroEstado &&
+            filtroMiLista)
         {
             navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionBusqueda")));
             const auto insertarResultado = [tabla](const int fila,
