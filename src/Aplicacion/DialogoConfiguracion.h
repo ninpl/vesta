@@ -3,8 +3,10 @@
 #include <QDialog>
 #include "Anime/ClienteAniList.h"
 #include <QString>
+#include <QString>
 #include <QStringList>
 
+class QComboBox;
 class QLabel;
 class QLineEdit;
 class QPushButton;
@@ -40,7 +42,10 @@ namespace Aplicacion
         void ActualizarEstadoAniList();
         [[nodiscard]] bool GuardarConfiguracion();
 
+        Base::Configuracion& configuracion_;
         Anime::ClienteAniList clienteAniList_;
+        QComboBox* esquemaColor_{};
+        QComboBox* idiomaInterfaz_{};
         QLineEdit* identificadorAniList_{};
         QLineEdit* usuarioAniList_{};
         QPushButton* botonAutorizarAniList_{};

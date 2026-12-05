@@ -50,6 +50,10 @@ add_executable(Vesta
     src/Texto/AnalizadorNombres.cpp
     src/Texto/AnalizadorNombres.h
     src/Aplicacion/Aplicacion.cpp
+    src/Aplicacion/Tema.cpp
+    src/Aplicacion/Tema.h
+    src/Aplicacion/Localizacion.cpp
+    src/Aplicacion/Localizacion.h
     src/Aplicacion/DialogoConfiguracion.cpp
     src/Aplicacion/DialogoConfiguracion.h
     src/Aplicacion/Aplicacion.h
@@ -79,6 +83,11 @@ target_link_libraries(Vesta PRIVATE
     Qt6::Sql
     Qt6::Svg
     Qt6::Widgets
+)
+
+qt_add_translations(Vesta
+    TS_FILES translations/vesta_en.ts
+    RESOURCE_PREFIX "/i18n"
 )
 
 if(WIN32)
@@ -489,6 +498,11 @@ if(BUILD_TESTING)
         tests/PruebasConfiguracion.cpp
         src/Aplicacion/DialogoConfiguracion.cpp
         src/Aplicacion/DialogoConfiguracion.h
+        src/Aplicacion/Tema.cpp
+        src/Aplicacion/Tema.h
+        src/Aplicacion/Localizacion.cpp
+        src/Aplicacion/Localizacion.h
+        res/Recursos.qrc
         src/Anime/ClienteAniList.cpp
         src/Anime/ClienteAniList.h
         src/Base/Configuracion.cpp
@@ -522,6 +536,11 @@ if(BUILD_TESTING)
             -Wpedantic
         )
     endif()
+
+    qt_add_translations(PruebasConfiguracion
+        TS_FILES translations/vesta_en.ts
+        RESOURCE_PREFIX "/i18n"
+    )
 
     add_test(NAME PruebasConfiguracion COMMAND PruebasConfiguracion)
     set_tests_properties(PruebasConfiguracion PROPERTIES

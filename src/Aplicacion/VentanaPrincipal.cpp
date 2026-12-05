@@ -567,58 +567,7 @@ namespace Aplicacion
         layoutRaiz->addWidget(zona, 1);
         setCentralWidget(raiz);
 
-        setStyleSheet(QStringLiteral(R"(
-            #ContenedorPrincipal { background:#f3f5f9; color:#273246; font-family:"Segoe UI"; font-size:13px; }
-            #BarraNavegacion { background:#182235; }
-            #IconoMarca { background:#6278e8; color:#fff; border-radius:10px; font-size:21px; font-weight:700; }
-            #MarcaVesta { color:#f5f7fc; font-size:22px; font-weight:700; }
-            #SubtituloMarca { color:#8e9bb2; font-size:9px; font-weight:700; }
-            #EtiquetaGrupoNavegacion { color:#8492aa; font-size:10px; font-weight:700; }
-            QTreeWidget#NavegacionPrincipal { background:transparent; color:#aeb9cc; border:0; outline:0; }
-            QTreeWidget#NavegacionPrincipal::item { height:33px; padding-left:8px; border-radius:7px; }
-            QTreeWidget#NavegacionPrincipal::item:hover { background:#26334b; color:#fff; }
-            QTreeWidget#NavegacionPrincipal::item:selected { background:#354768; color:#fff; font-weight:600; }
-            QTreeWidget#NavegacionPrincipal::item:disabled { color:#657187; }
-            #TarjetaPerfilLateral { background:#222f46; border-radius:9px; }
-            #AvatarLateral { background:#5269bd; color:#fff; border-radius:17px; font-weight:700; }
-            #NombrePerfilLateral { color:#f1f4fa; font-weight:600; }
-            #DetallePerfilLateral, #VersionAplicacion { color:#8290a7; font-size:10px; }
-            #BarraSuperior { background:#fff; border-bottom:1px solid #e5e9f1; }
-            QToolButton#MenuPrincipal { background:#edf0fb; color:#5267bd; border:0; border-radius:8px; font-size:17px; font-weight:700; }
-            QToolButton#MenuPrincipal:hover { background:#e2e7fb; }
-            QToolButton { background:#edf0fb; color:#5368c0; border:0; border-radius:7px; padding:7px 12px; font-weight:600; }
-            QLineEdit#BusquedaGlobal { background:#f3f5f9; color:#273246; border:1px solid #e6eaf1; border-radius:8px; padding:8px 11px; }
-            QPushButton#NavegarAtras, QPushButton#NavegarAdelante { background:#f2f4f8; color:#59677e; border:0; border-radius:7px; font-size:22px; }
-            QPushButton#NavegarAtras:disabled, QPushButton#NavegarAdelante:disabled { color:#b6bfcd; }
-            QPushButton#AbrirConfiguracion { background:#edf0fb; color:#5267bd; border:0; border-radius:8px; font-size:17px; font-weight:700; }
-            QPushButton#AbrirPerfil { background:#6278e8; color:#fff; border:0; border-radius:18px; font-weight:700; }
-            QPushButton#SincronizarCuenta { background:#edf0fb; color:#9ba6c7; border:0; border-radius:7px; padding:8px 12px; }
-            QLabel#TituloPagina { color:#202b3d; font-size:25px; font-weight:700; }
-            QLabel#DescripcionPagina { color:#778398; font-size:13px; }
-            QGroupBox { background:#fff; border:1px solid #e4e9f1; border-radius:11px; margin-top:12px; padding:15px; color:#354158; font-weight:600; }
-            QGroupBox::title { subcontrol-origin:margin; left:12px; padding:0 6px; }
-            QGroupBox QLabel { color:#4d5a70; font-weight:normal; }
-            QGroupBox QPushButton { background:#edf0fb; color:#5368c0; border:0; border-radius:7px; padding:8px 12px; font-weight:600; }
-            QComboBox { background:#fff; color:#43516a; border:1px solid #e0e6ef; border-radius:6px; padding:7px; }
-            QTableWidget { background:#fff; alternate-background-color:#f8f9fc; border:1px solid #e4e9f1; border-radius:9px; gridline-color:transparent; }
-            QHeaderView::section { background:#f7f8fb; color:#78859a; border:0; border-bottom:1px solid #e5e9f1; padding:9px; font-weight:600; }
-            QFrame#HeroInicio { background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #202e49,stop:1 #354c78); border-radius:15px; }
-            QLabel#EtiquetaHero { color:#aebde4; font-size:10px; font-weight:700; }
-            QLabel#TituloHero { color:#fff; font-size:27px; font-weight:700; }
-            QLabel#TextoHero { color:#d1d9e9; font-size:13px; }
-            QPushButton#AbrirBibliotecaHero { background:#fff; color:#354b85; border:0; border-radius:8px; padding:10px 15px; font-weight:700; }
-            QFrame#TarjetaIndicador, QFrame#TarjetaMarcador { background:#fff; border:1px solid #e4e9f1; border-radius:11px; }
-            QLabel#EtiquetaIndicador { color:#8893a6; font-size:10px; font-weight:700; }
-            QLabel#ValorIndicador { color:#27344a; font-size:24px; font-weight:700; }
-            QLabel#DetalleIndicador, QLabel#TextoTarjetaMarcador { color:#8a95a8; font-size:10px; }
-            QLabel#TituloTarjetaMarcador { color:#34425a; font-size:14px; font-weight:700; }
-            QLabel#EstadoTarjetaMarcador { color:#7484bc; font-size:9px; font-weight:700; }
-            #PanelReproduccionActual { background:#fff; border-top:1px solid #e5e9f1; }
-            #PosterReproduccionActual { background:#edf0fb; color:#6278c8; border:1px solid #e2e7f2; border-radius:6px; font-size:18px; }
-            #RotuloReproduccion { color:#8a95a8; font-size:9px; font-weight:700; }
-            #EstadoReproduccionActual { color:#596fbe; font-weight:600; }
-            #ContenidoReproduccionActual { color:#66748a; }
-        )"));
+
 
         if (auto* boton = findChild<QToolButton*>(QStringLiteral("ExportarHistorial"));
             boton && boton->menu() && !boton->menu()->actions().isEmpty())
@@ -879,7 +828,7 @@ namespace Aplicacion
         biblioteca->setObjectName(QStringLiteral("AbrirBibliotecaHero"));
         auto* buscar = new QPushButton(QStringLiteral("Buscar anime"), hero);
         buscar->setObjectName(QStringLiteral("AbrirBusquedaHero"));
-        buscar->setStyleSheet(QStringLiteral("background:#425984;color:white;border:1px solid #6b80a8;border-radius:8px;padding:9px 14px;"));
+
         acciones->addWidget(biblioteca);
         acciones->addWidget(buscar);
         acciones->addStretch();
@@ -1123,7 +1072,7 @@ namespace Aplicacion
         etiquetaEstado_->setWordWrap(true);
         etiquetaError_->setTextInteractionFlags(Qt::TextSelectableByMouse);
         etiquetaError_->setWordWrap(true);
-        etiquetaError_->setStyleSheet(QStringLiteral("color:#c0392b;"));
+        etiquetaError_->setProperty("estado", QStringLiteral("error"));
         etiquetaError_->hide();
         formulario->addRow(QStringLiteral("Aplicación"), etiquetaAplicacion_);
         formulario->addRow(QStringLiteral("Contenido"), etiquetaContenido_);

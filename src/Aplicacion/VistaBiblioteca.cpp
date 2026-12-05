@@ -63,7 +63,7 @@ namespace Aplicacion
         disposicion->setSpacing(18);
 
         auto* titulo = new QLabel(QStringLiteral("Biblioteca"), this);
-        titulo->setStyleSheet(QStringLiteral("font-size: 26px; font-weight: 600;"));
+        titulo->setObjectName(QStringLiteral("TituloBiblioteca"));
 
         auto* descripcion = new QLabel(
             QStringLiteral("Añade las carpetas donde guardas tu colección multimedia. Vesta conservará sus ubicaciones para futuras sesiones."),
@@ -371,7 +371,7 @@ namespace Aplicacion
     void VistaBiblioteca::MostrarError(const QString& error)
     {
         estado_->setText(error);
-        estado_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+        estado_->setProperty("estado", QStringLiteral("error"));
     }
 
     void VistaBiblioteca::SolicitarIndexacion()
@@ -411,14 +411,14 @@ namespace Aplicacion
             botonActualizar_->setEnabled(true);
             estadoContenido_->setText(QStringLiteral("No se pudo iniciar la indexación: %1")
                 .arg(QString::fromLocal8Bit(excepcion.what())));
-            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+            estadoContenido_->setProperty("estado", QStringLiteral("error"));
         }
         catch (...)
         {
             indexacionEnCurso_ = false;
             botonActualizar_->setEnabled(true);
             estadoContenido_->setText(QStringLiteral("No se pudo iniciar la indexación."));
-            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+            estadoContenido_->setProperty("estado", QStringLiteral("error"));
         }
     }
 
@@ -443,13 +443,13 @@ namespace Aplicacion
         {
             estadoContenido_->setText(QStringLiteral("No se pudo completar la indexación: %1")
                 .arg(QString::fromLocal8Bit(excepcion.what())));
-            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+            estadoContenido_->setProperty("estado", QStringLiteral("error"));
             botonActualizar_->setEnabled(true);
         }
         catch (...)
         {
             estadoContenido_->setText(QStringLiteral("No se pudo completar la indexación."));
-            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+            estadoContenido_->setProperty("estado", QStringLiteral("error"));
             botonActualizar_->setEnabled(true);
         }
 
@@ -589,7 +589,7 @@ namespace Aplicacion
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(ruta)))
         {
             estadoContenido_->setText(QStringLiteral("No se pudo abrir el vídeo con la aplicación predeterminada."));
-            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+            estadoContenido_->setProperty("estado", QStringLiteral("error"));
         }
     }
 
@@ -602,7 +602,7 @@ namespace Aplicacion
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(directorio)))
         {
             estadoContenido_->setText(QStringLiteral("No se pudo abrir la carpeta del vídeo."));
-            estadoContenido_->setStyleSheet(QStringLiteral("color: #c0392b;"));
+            estadoContenido_->setProperty("estado", QStringLiteral("error"));
         }
     }
 

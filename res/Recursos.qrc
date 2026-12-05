@@ -2,5 +2,7 @@
     <qresource prefix="/">
         <file alias="Datos/RelacionesAnime.txt">Datos/RelacionesAnime.txt</file>
         <file alias="Datos/ReproductoresMultimedia.json">Datos/ReproductoresMultimedia.json</file>
+        <file alias="Estilos/main.qss">Estilos/main.qss</file>
+        <file alias="Estilos/theme.qss">Estilos/theme.qss</file>
     </qresource>
 </RCC>

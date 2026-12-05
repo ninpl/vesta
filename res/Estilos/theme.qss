@@ -1,0 +1,80 @@
+/*
+ * Valores adaptativos del tema Vesta.
+ * Coinciden con los colores claro y oscuro de Taiga 2.0.
+ */
+
+QMainWindow > QToolBar { border-bottom-color: @border; }
+QWidget#BarraNavegacion { border-right-color: @border; }
+
+QWidget#ContenedorPrincipal,
+QWidget#BarraSuperior,
+QWidget#BarraNavegacion,
+QWidget#PanelReproduccionActual { background-color: @background; }
+
+QTreeWidget#NavegacionPrincipal::item:hover:!selected { background-color: @itemHover; }
+QTreeWidget#NavegacionPrincipal::item:selected:active { background-color: @itemSelected; }
+QTreeWidget#NavegacionPrincipal::item:selected:!active { background-color: @itemSelectedInactive; }
+
+QTreeWidget#NavegacionPrincipal::item:selected {
+    color: palette(text);
+    font-weight: 600;
+}
+
+QFrame#HeroInicio,
+QFrame#TarjetaIndicador,
+QFrame#TarjetaMarcador,
+QGroupBox,
+QTableWidget,
+QListWidget,
+QTreeWidget,
+QComboBox,
+QLineEdit,
+QSpinBox,
+QPlainTextEdit,
+QTextEdit {
+    background-color: @background;
+    border-color: @border;
+}
+
+QTableWidget {
+    alternate-background-color: @itemAlternate;
+    gridline-color: @gridLine;
+}
+
+QTableWidget::item:hover:!selected,
+QListWidget::item:hover:!selected { background-color: @itemHover; }
+
+QTableWidget::item:selected:active,
+QListWidget::item:selected:active { background-color: @itemSelected; }
+
+QTableWidget::item:selected:!active,
+QListWidget::item:selected:!active { background-color: @itemSelectedInactive; }
+
+QLabel#DescripcionPagina,
+QLabel#DescripcionConfiguracion,
+QLabel#EstadoConfiguracion,
+QLabel#DetalleIndicador,
+QLabel#TextoTarjetaMarcador,
+QLabel#DetallePerfilLateral,
+QLabel#VersionAplicacion { color: @secondaryText; }
+
+QLabel#ValorIndicador,
+QLabel#TituloTarjetaMarcador,
+QLabel#TituloBiblioteca { color: palette(text); }
+
+QLabel[estado="error"] { color: #e53935; }
+QProgressBar::chunk { background-color: @progress; }
+
+QWidget#TarjetaPerfilLateral {
+    background-color: @itemAlternate;
+    border-color: @border;
+}
+
+QLabel#AvatarLateral,
+QLabel#IconoMarca {
+    background-color: palette(highlight);
+    color: palette(highlighted-text);
+}
+
+QLabel#EstadoReproduccionActual { color: @success; }
+QLabel#EstadoTarjetaMarcador { color: @secondaryText; }

@@ -16,6 +16,8 @@
 #include <QTreeWidgetItem>
 #include "Aplicacion/DialogoConfiguracion.h"
 #include "Base/Configuracion.h"
+#include "Aplicacion/Localizacion.h"
+#include "Aplicacion/Tema.h"
 
 namespace
 {
@@ -47,6 +49,7 @@ int main(int argc, char* argv[])
         dialogo.findChild<QLineEdit*>(QStringLiteral("IdentificadorAplicacionAniList")) &&
         dialogo.findChild<QLabel*>(QStringLiteral("EstadoCuentaAniList")) &&
         dialogo.findChild<QComboBox*>(QStringLiteral("EsquemaColor")) &&
+        dialogo.findChild<QComboBox*>(QStringLiteral("IdiomaInterfaz")) &&
         dialogo.findChild<QCheckBox*>(QStringLiteral("OcultarContenidoAdulto")) &&
         dialogo.findChild<QListWidget*>(QStringLiteral("DirectoriosConfiguracion")) &&
         dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionActivada")) &&
@@ -63,6 +66,8 @@ int main(int argc, char* argv[])
     auto* desconectar = dialogo.findChild<QPushButton*>(QStringLiteral("DesconectarCuentaAniList"));
     auto* deteccion = dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionActivada"));
     auto* limpiar = dialogo.findChild<QPushButton*>(QStringLiteral("LimpiarCache"));
+    auto* esquema = dialogo.findChild<QComboBox*>(QStringLiteral("EsquemaColor"));
+    auto* idioma = dialogo.findChild<QComboBox*>(QStringLiteral("IdiomaInterfaz"));
     correcto &= Comprobar(autorizar && !autorizar->isEnabled() && desconectar && !desconectar->isEnabled() &&
         identificador && deteccion && !deteccion->isEnabled() && limpiar && !limpiar->isEnabled(),
         "Habilitar la autorización de AniList solo con un ID de aplicación válido");
@@ -72,13 +77,30 @@ int main(int argc, char* argv[])
         correcto &= Comprobar(!autorizar->isEnabled(), "Rechazar IDs de aplicación no numéricos");
         identificador->setText(QStringLiteral("98765"));
         correcto &= Comprobar(autorizar->isEnabled(), "Habilitar la autorización con un ID válido");
+        if (esquema) esquema->setCurrentIndex(esquema->findData(QStringLiteral("oscuro")));
+        if (idioma) idioma->setCurrentIndex(idioma->findData(QStringLiteral("en")));
         if (auto* botones = dialogo.findChild<QDialogButtonBox*>(QStringLiteral("BotonesConfiguracion")))
             botones->button(QDialogButtonBox::Apply)->click();
         correcto &= Comprobar(
             configuracion.Obtener(QStringLiteral("Cuentas/AniList/IdentificadorAplicacion")).toString() ==
                 QStringLiteral("98765"),
             "Persistir el ID de aplicación de AniList");
+        correcto &= Comprobar(
+            configuracion.Obtener(QStringLiteral("Aplicacion/EsquemaColor")).toString() ==
+                QStringLiteral("oscuro") &&
+            configuracion.Obtener(QStringLiteral("Aplicacion/Idioma")).toString() ==
+                QStringLiteral("en"),
+            "Persistir las preferencias de tema e idioma");
+        correcto &= Comprobar(
+            Aplicacion::Tema::Nombre() == QStringLiteral("Vesta") &&
+            Aplicacion::Tema::Esquema() == QStringLiteral("oscuro") &&
+            qApp->styleSheet().contains(QStringLiteral("rgba(28, 28, 28, 255)")),
+            "Aplicar el tema oscuro Vesta con la paleta de Taiga");
+        correcto &= Comprobar(Aplicacion::Localizacion::Idioma() == QStringLiteral("en"),
+            "Instalar el idioma inglés seleccionado");
     }
+    correcto &= Comprobar(esquema && esquema->isEnabled() && idioma && idioma->isEnabled(),
+        "Habilitar la selección de tema e idioma de la interfaz");
     correcto &= Comprobar(opciones && opciones->verticalHeader()->isHidden(),
         "Ocultar los encabezados verticales de la tabla de opciones avanzadas");
     if (categorias)
