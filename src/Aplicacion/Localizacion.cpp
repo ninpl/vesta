@@ -28,8 +28,6 @@ namespace Aplicacion
             aplicacion->removeTranslator(&traductor);
             traductorInstalado = false;
         }
-        traductor.clear();
-
         if (idiomaResuelto == QStringLiteral("en"))
         {
             if (!traductor.load(QStringLiteral(":/i18n/vesta_en.qm")))

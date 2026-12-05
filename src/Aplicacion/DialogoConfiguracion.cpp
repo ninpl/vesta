@@ -128,20 +128,20 @@ namespace
             auto* formulario=new QFormLayout(interfaz);
             auto* esquema=new QComboBox(interfaz);
             esquema->setObjectName(QStringLiteral("EsquemaColor"));
-            esquema->addItem(Localizacion::Texto("Sistema"), QStringLiteral("sistema"));
-            esquema->addItem(Localizacion::Texto("Claro"), QStringLiteral("claro"));
-            esquema->addItem(Localizacion::Texto("Oscuro"), QStringLiteral("oscuro"));
+            esquema->addItem(Aplicacion::Localizacion::Texto("Sistema"), QStringLiteral("sistema"));
+            esquema->addItem(Aplicacion::Localizacion::Texto("Claro"), QStringLiteral("claro"));
+            esquema->addItem(Aplicacion::Localizacion::Texto("Oscuro"), QStringLiteral("oscuro"));
             auto* idiomaInterfaz = new QComboBox(interfaz);
             idiomaInterfaz->setObjectName(QStringLiteral("IdiomaInterfaz"));
-            idiomaInterfaz->addItem(Localizacion::Texto("Sistema"), QStringLiteral("sistema"));
-            idiomaInterfaz->addItem(Localizacion::Texto("Español"), QStringLiteral("es"));
-            idiomaInterfaz->addItem(Localizacion::Texto("Inglés"), QStringLiteral("en"));
+            idiomaInterfaz->addItem(Aplicacion::Localizacion::Texto("Sistema"), QStringLiteral("sistema"));
+            idiomaInterfaz->addItem(Aplicacion::Localizacion::Texto("Español"), QStringLiteral("es"));
+            idiomaInterfaz->addItem(Aplicacion::Localizacion::Texto("Inglés"), QStringLiteral("en"));
             auto* idioma=new QComboBox(interfaz);
             idioma->setObjectName(QStringLiteral("IdiomaTitulos"));
             idioma->addItems({QStringLiteral("Romaji"),QStringLiteral("Inglés"),QStringLiteral("Nativo")});
             idioma->setEnabled(false);
-            formulario->addRow(Localizacion::Texto("Esquema de color:"), esquema);
-            formulario->addRow(Localizacion::Texto("Idioma de la interfaz:"), idiomaInterfaz);
+            formulario->addRow(Aplicacion::Localizacion::Texto("Esquema de color:"), esquema);
+            formulario->addRow(Aplicacion::Localizacion::Texto("Idioma de la interfaz:"), idiomaInterfaz);
             formulario->addRow(QStringLiteral("Idioma de los títulos:"),idioma);
             formulario->addRow(CrearOpcion(QStringLiteral("Ocultar contenido para adultos en las búsquedas"),
                 QStringLiteral("OcultarContenidoAdulto"),interfaz));
@@ -638,7 +638,7 @@ namespace Aplicacion
         {
             QMessageBox::warning(this,
                                  QStringLiteral("Vesta"),
-                                 Localizacion::Texto("No se pudo guardar la configuración: %1").arg(error));
+                                 Aplicacion::Localizacion::Texto("No se pudo guardar la configuración: %1").arg(error));
             return false;
         }
 
@@ -653,8 +653,8 @@ namespace Aplicacion
         if (estado_)
         {
             estado_->setText(idiomaAnterior != Localizacion::Idioma()
-                                 ? Localizacion::Texto("Idioma guardado. Reinicia Vesta para aplicar todos los textos.")
-                                 : Localizacion::Texto("Configuración guardada."));
+                                 ? Aplicacion::Localizacion::Texto("Idioma guardado. Reinicia Vesta para aplicar todos los textos.")
+                                 : Aplicacion::Localizacion::Texto("Configuración guardada."));
         }
         return true;
     }

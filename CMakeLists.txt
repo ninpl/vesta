@@ -322,6 +322,10 @@ if(BUILD_TESTING)
         tests/PruebasVentanaPrincipal.cpp
         src/Aplicacion/DialogoConfiguracion.cpp
         src/Aplicacion/DialogoConfiguracion.h
+        src/Aplicacion/Tema.cpp
+        src/Aplicacion/Tema.h
+        src/Aplicacion/Localizacion.cpp
+        src/Aplicacion/Localizacion.h
         src/Anime/ClienteAniList.cpp
         src/Anime/ClienteAniList.h
         src/Aplicacion/VentanaPrincipal.cpp
@@ -355,6 +359,11 @@ if(BUILD_TESTING)
         Qt6::Gui
         Qt6::Network
         Qt6::Widgets
+    )
+
+    qt_add_translations(PruebasVentanaPrincipal
+        TS_FILES translations/vesta_en.ts
+        RESOURCE_PREFIX "/i18n"
     )
 
     if(WIN32)

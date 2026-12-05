@@ -181,7 +181,7 @@ namespace Aplicacion
             (esquemaActual == QStringLiteral("sistema") &&
              aplicacion->styleHints()->colorScheme() == Qt::ColorScheme::Dark);
         const ColoresTema colores = ObtenerColores(oscuro);
-        const QString principal = LeerEstilo(QStringLiteral(":/Estilos/main.qss"));
+        const QString principal = SustituirColores(LeerEstilo(QStringLiteral(":/Estilos/main.qss")), colores);
         const QString dinamico = SustituirColores(LeerEstilo(QStringLiteral(":/Estilos/theme.qss")), colores);
         aplicacion->setStyleSheet(principal + dinamico);
     }
