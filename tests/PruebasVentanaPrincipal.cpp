@@ -15,9 +15,9 @@
 #include <QStackedWidget>
 #include <QSplitter>
 #include <QTableWidget>
-#include <QToolBar>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QToolBar>
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
@@ -147,25 +147,23 @@ int main(int argc, char* argv[])
             "Crear las páginas principales de Taiga y el monitor de Vesta");
         auto* inicio = BuscarItem(navegacion, QStringLiteral("NavegacionInicio"));
         auto* busquedaNavegacion = BuscarItem(navegacion, QStringLiteral("NavegacionBusqueda"));
-        correcto &= Comprobar(barraHerramientas && !barraHerramientas->isMovable() &&
-                                  divisor && divisor->count() == 2 && navegacion &&
-                                  navegacion->property("themed").toBool() && navegacion->width() == 200 &&
-                                  navegacion->indentation() == 0 && inicio &&
-                                  inicio->text(0) == QStringLiteral("Inicio") && !inicio->icon(0).isNull() &&
-                                  busquedaNavegacion && !busquedaNavegacion->icon(0).isNull(),
-                              "Reproducir la estructura Taiga: barra de herramientas, separador e iconos adaptativos");
+        correcto &=
+            Comprobar(barraHerramientas && !barraHerramientas->isMovable() && divisor && divisor->count() == 2 &&
+                          navegacion && navegacion->property("themed").toBool() && navegacion->width() == 200 &&
+                          navegacion->indentation() == 0 && inicio && inicio->text(0) == QStringLiteral("Inicio") &&
+                          !inicio->icon(0).isNull() && busquedaNavegacion && !busquedaNavegacion->icon(0).isNull(),
+                      "Reproducir la estructura Taiga: barra de herramientas, separador e iconos adaptativos");
         correcto &= Comprobar(navegacion && busqueda && configuracionBoton && sincronizar &&
             accionSincronizar && !sincronizar->isEnabled() && !accionSincronizar->isEnabled() &&
             resumen && estadoBiblioteca,
             "Crear las acciones de sincronización de AniList y mantenerlas desactivadas sin una cuenta conectada");
         correcto &= Comprobar(
             menuPrincipal && menuPrincipal->menu() &&
-            menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAgregarCarpeta")) &&
-            menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAcercaDe")) &&
-            ordenarLista && ordenarLista->menu() && vistaLista && vistaLista->menu() &&
-            masLista && masLista->menu() && abrirMonitorReproduccion &&
-            tablaListaAnime && tablaListaAnime->property("themed").toBool() && filtroListaAnime &&
-            agregarAnime && editarAnime && eliminarAnime,
+                menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAgregarCarpeta")) &&
+                menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAcercaDe")) && ordenarLista &&
+                ordenarLista->menu() && vistaLista && vistaLista->menu() && masLista && masLista->menu() &&
+                abrirMonitorReproduccion && tablaListaAnime && tablaListaAnime->property("themed").toBool() &&
+                filtroListaAnime && agregarAnime && editarAnime && eliminarAnime,
             "Crear menú global, menús desplegables, controles de lista personal y pie de reproducción actual");
         bool contieneDeteccionPreparada = false;
         if (tablaHistorial)

@@ -26,18 +26,18 @@
 #include <QLocale>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPainter>
 #include <QPushButton>
 #include <QScrollArea>
-#include <QSplitter>
-#include <QStyledItemDelegate>
-#include <QPainter>
-#include <QToolBar>
 #include <QSize>
 #include <QSpinBox>
+#include <QSplitter>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QStyledItemDelegate>
 #include <QTableWidget>
 #include <QTableWidgetItem>
+#include <QToolBar>
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
@@ -85,10 +85,8 @@ namespace
                 rama.setWidth(16);
                 const QPoint centro = rama.center();
                 pintor->setPen(opcion.palette.color(QPalette::Mid));
-                if (indice.data(RolUltimoHijo).toBool())
-                    pintor->drawLine(QPoint(centro.x(), rama.top()), centro);
-                else
-                    pintor->drawLine(centro.x(), rama.top(), centro.x(), rama.bottom());
+                if (indice.data(RolUltimoHijo).toBool()) pintor->drawLine(QPoint(centro.x(), rama.top()), centro);
+                else pintor->drawLine(centro.x(), rama.top(), centro.x(), rama.bottom());
                 pintor->drawLine(centro.x(), centro.y(), rama.right(), centro.y());
             }
 
@@ -98,10 +96,8 @@ namespace
                 const QString texto = QString::number(contador);
                 const QFontMetrics metricas(opcion.font);
                 const int ancho = metricas.horizontalAdvance(texto) + 10;
-                const QRect insignia(opcion.rect.right() - ancho - 8,
-                                     opcion.rect.top() + 7,
-                                     ancho,
-                                     opcion.rect.height() - 14);
+                const QRect insignia(
+                    opcion.rect.right() - ancho - 8, opcion.rect.top() + 7, ancho, opcion.rect.height() - 14);
                 pintor->setPen(Qt::NoPen);
                 pintor->setBrush(opcion.palette.color(QPalette::Mid));
                 pintor->drawRoundedRect(insignia, 8, 8);
@@ -446,12 +442,9 @@ namespace Aplicacion
         auto* lista = navegacion_->topLevelItem(navegacion_->topLevelItemCount() - 1);
         lista->setExpanded(true);
         AgregarNavegacion(QStringLiteral("Viendo"), QStringLiteral("NavegacionListaViendo"), Lista, lista, 0);
-        AgregarNavegacion(
-            QStringLiteral("Completado"), QStringLiteral("NavegacionListaCompletado"), Lista, lista, 1);
-        AgregarNavegacion(
-            QStringLiteral("En espera"), QStringLiteral("NavegacionListaEnEspera"), Lista, lista, 2);
-        AgregarNavegacion(
-            QStringLiteral("Abandonado"), QStringLiteral("NavegacionListaAbandonado"), Lista, lista, 3);
+        AgregarNavegacion(QStringLiteral("Completado"), QStringLiteral("NavegacionListaCompletado"), Lista, lista, 1);
+        AgregarNavegacion(QStringLiteral("En espera"), QStringLiteral("NavegacionListaEnEspera"), Lista, lista, 2);
+        AgregarNavegacion(QStringLiteral("Abandonado"), QStringLiteral("NavegacionListaAbandonado"), Lista, lista, 3);
         AgregarNavegacion(QStringLiteral("Por ver"), QStringLiteral("NavegacionListaPorVer"), Lista, lista, 4);
         AgregarNavegacion(QStringLiteral("Historial"), QStringLiteral("NavegacionHistorial"), Historial);
         agregarSeparadorNavegacion();
@@ -460,8 +453,7 @@ namespace Aplicacion
             QStringLiteral("Torrents"), QStringLiteral("NavegacionTorrents"), Torrents, nullptr, -1, false);
         AgregarNavegacion(QStringLiteral("Perfil"), QStringLiteral("NavegacionPerfil"), Perfil);
         agregarSeparadorNavegacion();
-        AgregarNavegacion(
-            QStringLiteral("Monitor multimedia"), QStringLiteral("NavegacionActividad"), Actividad);
+        AgregarNavegacion(QStringLiteral("Monitor multimedia"), QStringLiteral("NavegacionActividad"), Actividad);
 
         auto* zona = new QWidget(divisor);
         auto* layoutZona = new QVBoxLayout(zona);
@@ -501,9 +493,10 @@ namespace Aplicacion
             connect(accion, &QAction::triggered, this, [this, indice]() { CambiarPagina(Lista, indice); });
         }
         auto* accionHistorial = agregarAccionNavegacion(QStringLiteral("Historial"), QStringLiteral("AccionHistorial"));
-        auto* accionBiblioteca = agregarAccionNavegacion(QStringLiteral("Biblioteca"), QStringLiteral("AccionBiblioteca"));
-        auto* accionMonitor = agregarAccionNavegacion(
-            QStringLiteral("Monitor multimedia"), QStringLiteral("AccionMonitor"));
+        auto* accionBiblioteca =
+            agregarAccionNavegacion(QStringLiteral("Biblioteca"), QStringLiteral("AccionBiblioteca"));
+        auto* accionMonitor =
+            agregarAccionNavegacion(QStringLiteral("Monitor multimedia"), QStringLiteral("AccionMonitor"));
 
         auto* menuHerramientas = menuAplicacion->addMenu(T(QStringLiteral("Herramientas")));
         menuHerramientas->setObjectName(QStringLiteral("MenuHerramientas"));
