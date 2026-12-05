@@ -31,6 +31,7 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSignalBlocker>
 #include <QSize>
 #include <QSpinBox>
 #include <QSplitter>
@@ -118,6 +119,11 @@ namespace
             pintor->restore();
         }
     };
+
+    constexpr int RolBusquedaAnio = Qt::UserRole + 2;
+    constexpr int RolBusquedaTemporada = Qt::UserRole + 3;
+    constexpr int RolBusquedaFormato = Qt::UserRole + 4;
+    constexpr int RolBusquedaEstado = Qt::UserRole + 5;
 
     constexpr auto ClavePagina = "Interfaz/VentanaPrincipal/Pagina";
     constexpr auto ClaveEstado = "Interfaz/VentanaPrincipal/EstadoLista";
@@ -1015,12 +1021,31 @@ namespace Aplicacion
                             T(QStringLiteral("Encuentra series y películas por título, temporada, tipo y estado.")),
                             pagina));
         auto* filtros = new QHBoxLayout;
-        filtros->addWidget(CrearFiltro(QStringLiteral("FiltroAnioBusqueda"), T(QStringLiteral("Año")), pagina));
-        filtros->addWidget(
-            CrearFiltro(QStringLiteral("FiltroTemporadaBusqueda"), T(QStringLiteral("Temporada")), pagina));
-        filtros->addWidget(CrearFiltro(QStringLiteral("FiltroTipoBusqueda"), T(QStringLiteral("Tipo")), pagina));
-        filtros->addWidget(CrearFiltro(QStringLiteral("FiltroEstadoBusqueda"), T(QStringLiteral("Estado")), pagina));
-        filtros->addWidget(CrearFiltro(QStringLiteral("FiltroListaBusqueda"), T(QStringLiteral("Mi lista")), pagina));
+        _filtroAnioBusqueda_ = CrearFiltro(QStringLiteral("FiltroAnioBusqueda"), T(QStringLiteral("Año")), pagina);
+        _filtroAnioBusqueda_->setItemData(0, -1);
+        _filtroTemporadaBusqueda_ =
+            CrearFiltro(QStringLiteral("FiltroTemporadaBusqueda"), T(QStringLiteral("Temporada")), pagina);
+        _filtroTemporadaBusqueda_->setItemData(0, QString{});
+        _filtroTipoBusqueda_ = CrearFiltro(QStringLiteral("FiltroTipoBusqueda"), T(QStringLiteral("Tipo")), pagina);
+        _filtroTipoBusqueda_->setItemData(0, QString{});
+        _filtroEstadoBusqueda_ =
+            CrearFiltro(QStringLiteral("FiltroEstadoBusqueda"), T(QStringLiteral("Estado")), pagina);
+        _filtroEstadoBusqueda_->setItemData(0, QString{});
+        _filtroListaBusqueda_ =
+            CrearFiltro(QStringLiteral("FiltroListaBusqueda"), T(QStringLiteral("Mi lista")), pagina);
+        _filtroListaBusqueda_->setItemData(0, 0);
+        _filtroListaBusqueda_->addItem(T(QStringLiteral("En mi lista")), 1);
+        _filtroListaBusqueda_->addItem(T(QStringLiteral("Fuera de mi lista")), 2);
+        for (QComboBox* filtro : {_filtroAnioBusqueda_,
+                                  _filtroTemporadaBusqueda_,
+                                  _filtroTipoBusqueda_,
+                                  _filtroEstadoBusqueda_,
+                                  _filtroListaBusqueda_})
+        {
+            filtro->setEnabled(false);
+            connect(filtro, &QComboBox::currentIndexChanged, this, [this](int) { AplicarFiltrosBusqueda(); });
+            filtros->addWidget(filtro);
+        }
         filtros->addStretch();
         filtros->addWidget(CrearBotonMenu(T(QStringLiteral("Ordenar")),
                                           QStringLiteral("OrdenarBusqueda"),
@@ -1738,6 +1763,7 @@ namespace Aplicacion
 
         const QString consulta = busquedaGlobal_->text().trimmed();
         CambiarPagina(Busqueda);
+        _consultaBusqueda_ = consulta;
         _buscandoAniList = true;
         busquedaGlobal_->setEnabled(false);
         if (_tablaResultadosBusqueda)
@@ -1746,6 +1772,7 @@ namespace Aplicacion
             _tablaResultadosBusqueda->setRowCount(0);
             _tablaResultadosBusqueda->setUpdatesEnabled(true);
         }
+        ActualizarFiltrosBusqueda({});
         if (_etiquetaEstadoBusqueda)
             _etiquetaEstadoBusqueda->setText(T(QStringLiteral("Buscando en el catálogo de AniList...")));
         ActualizarAccionesBusqueda();
@@ -1766,9 +1793,10 @@ namespace Aplicacion
         _tablaResultadosBusqueda->setRowCount(0);
         if (!correcta)
         {
-            _etiquetaEstadoBusqueda->setText(error);
-            _tablaResultadosBusqueda->setUpdatesEnabled(true);
-            ActualizarAccionesBusqueda();
+            ActualizarFiltrosBusqueda({});
+            _consultaBusqueda_ = consulta;
+        ActualizarFiltrosBusqueda(resultados);
+        AplicarFiltrosBusqueda();
             return;
         }
 
@@ -1780,6 +1808,10 @@ namespace Aplicacion
             auto* titulo = new QTableWidgetItem(resultado.titulo);
             titulo->setData(Qt::UserRole, resultado.identificador);
             titulo->setData(Qt::UserRole + 1, resultado.episodios);
+            titulo->setData(RolBusquedaAnio, resultado.anio);
+            titulo->setData(RolBusquedaTemporada, resultado.temporada);
+            titulo->setData(RolBusquedaFormato, resultado.formato);
+            titulo->setData(RolBusquedaEstado, resultado.estado);
             _tablaResultadosBusqueda->setItem(fila, 0, titulo);
 
             auto* formato = new QTableWidgetItem(NombreFormatoAniList(resultado.formato));
@@ -1816,7 +1848,8 @@ namespace Aplicacion
     void VentanaPrincipal::AgregarResultadoBusqueda()
     {
         if (!_tablaResultadosBusqueda || _buscandoAniList || sincronizandoAniList_ ||
-            _tablaResultadosBusqueda->currentRow() < 0)
+            _tablaResultadosBusqueda->currentRow() < 0 ||
+            _tablaResultadosBusqueda->isRowHidden(_tablaResultadosBusqueda->currentRow()))
             return;
 
         const QTableWidgetItem* titulo = _tablaResultadosBusqueda->item(_tablaResultadosBusqueda->currentRow(), 0);
@@ -1871,12 +1904,164 @@ namespace Aplicacion
         statusBar()->showMessage(T(QStringLiteral("Anime añadido a tu lista local.")), 4000);
     }
 
+    void VentanaPrincipal::ActualizarFiltrosBusqueda(
+        const QVector<Anime::ResultadoBusquedaAniList>& resultados)
+    {
+        if (!_filtroAnioBusqueda_ || !_filtroTemporadaBusqueda_ || !_filtroTipoBusqueda_ ||
+            !_filtroEstadoBusqueda_ || !_filtroListaBusqueda_)
+            return;
+
+        const QSignalBlocker bloqueoAnio(_filtroAnioBusqueda_);
+        const QSignalBlocker bloqueoTemporada(_filtroTemporadaBusqueda_);
+        const QSignalBlocker bloqueoTipo(_filtroTipoBusqueda_);
+        const QSignalBlocker bloqueoEstado(_filtroEstadoBusqueda_);
+        const QSignalBlocker bloqueoLista(_filtroListaBusqueda_);
+
+        _filtroAnioBusqueda_->clear();
+        _filtroAnioBusqueda_->addItem(T(QStringLiteral("Año")), -1);
+        _filtroTemporadaBusqueda_->clear();
+        _filtroTemporadaBusqueda_->addItem(T(QStringLiteral("Temporada")), QString{});
+        _filtroTipoBusqueda_->clear();
+        _filtroTipoBusqueda_->addItem(T(QStringLiteral("Tipo")), QString{});
+        _filtroEstadoBusqueda_->clear();
+        _filtroEstadoBusqueda_->addItem(T(QStringLiteral("Estado")), QString{});
+        _filtroListaBusqueda_->clear();
+        _filtroListaBusqueda_->addItem(T(QStringLiteral("Mi lista")), 0);
+        _filtroListaBusqueda_->addItem(T(QStringLiteral("En mi lista")), 1);
+        _filtroListaBusqueda_->addItem(T(QStringLiteral("Fuera de mi lista")), 2);
+
+        QVector<int> anios;
+        QStringList temporadas;
+        QStringList formatos;
+        QStringList estados;
+        for (const Anime::ResultadoBusquedaAniList& resultado : resultados)
+        {
+            if (resultado.anio > 0 && !anios.contains(resultado.anio)) anios.append(resultado.anio);
+            if (!resultado.temporada.isEmpty() && !temporadas.contains(resultado.temporada))
+                temporadas.append(resultado.temporada);
+            if (!resultado.formato.isEmpty() && !formatos.contains(resultado.formato))
+                formatos.append(resultado.formato);
+            if (!resultado.estado.isEmpty() && !estados.contains(resultado.estado))
+                estados.append(resultado.estado);
+        }
+
+        std::sort(anios.begin(), anios.end(), [](const int izquierda, const int derecha)
+        {
+            return izquierda > derecha;
+        });
+        for (const int anio : anios) _filtroAnioBusqueda_->addItem(QString::number(anio), anio);
+
+        const QStringList ordenTemporadas{QStringLiteral("WINTER"),
+                                          QStringLiteral("SPRING"),
+                                          QStringLiteral("SUMMER"),
+                                          QStringLiteral("FALL")};
+        for (const QString& temporada : ordenTemporadas)
+        {
+            if (temporadas.contains(temporada))
+                _filtroTemporadaBusqueda_->addItem(NombreTemporadaAniList(temporada, 0), temporada);
+        }
+
+        const QStringList ordenFormatos{QStringLiteral("TV"),
+                                        QStringLiteral("TV_SHORT"),
+                                        QStringLiteral("MOVIE"),
+                                        QStringLiteral("SPECIAL"),
+                                        QStringLiteral("OVA"),
+                                        QStringLiteral("ONA"),
+                                        QStringLiteral("MUSIC")};
+        for (const QString& formato : ordenFormatos)
+        {
+            if (formatos.contains(formato))
+                _filtroTipoBusqueda_->addItem(NombreFormatoAniList(formato), formato);
+        }
+
+        const QStringList ordenEstados{QStringLiteral("RELEASING"),
+                                       QStringLiteral("FINISHED"),
+                                       QStringLiteral("NOT_YET_RELEASED"),
+                                       QStringLiteral("HIATUS"),
+                                       QStringLiteral("CANCELLED")};
+        for (const QString& estado : ordenEstados)
+        {
+            if (estados.contains(estado))
+                _filtroEstadoBusqueda_->addItem(NombreEstadoAniList(estado), estado);
+        }
+
+        const bool disponibles = !resultados.isEmpty();
+        _filtroAnioBusqueda_->setEnabled(disponibles);
+        _filtroTemporadaBusqueda_->setEnabled(disponibles);
+        _filtroTipoBusqueda_->setEnabled(disponibles);
+        _filtroEstadoBusqueda_->setEnabled(disponibles);
+        _filtroListaBusqueda_->setEnabled(disponibles);
+    }
+
+    void VentanaPrincipal::AplicarFiltrosBusqueda()
+    {
+        if (!_tablaResultadosBusqueda) return;
+
+        const int anio = _filtroAnioBusqueda_ ? _filtroAnioBusqueda_->currentData().toInt() : -1;
+        const QString temporada =
+            _filtroTemporadaBusqueda_ ? _filtroTemporadaBusqueda_->currentData().toString() : QString{};
+        const QString formato =
+            _filtroTipoBusqueda_ ? _filtroTipoBusqueda_->currentData().toString() : QString{};
+        const QString estado =
+            _filtroEstadoBusqueda_ ? _filtroEstadoBusqueda_->currentData().toString() : QString{};
+        const int filtroLista = _filtroListaBusqueda_ ? _filtroListaBusqueda_->currentData().toInt() : 0;
+
+        int cantidadVisible = 0;
+        for (int fila = 0; fila < _tablaResultadosBusqueda->rowCount(); ++fila)
+        {
+            const QTableWidgetItem* titulo = _tablaResultadosBusqueda->item(fila, 0);
+            bool coincide = titulo != nullptr;
+            if (coincide && anio > 0)
+                coincide = titulo->data(RolBusquedaAnio).toInt() == anio;
+            if (coincide && !temporada.isEmpty())
+                coincide = titulo->data(RolBusquedaTemporada).toString() == temporada;
+            if (coincide && !formato.isEmpty())
+                coincide = titulo->data(RolBusquedaFormato).toString() == formato;
+            if (coincide && !estado.isEmpty())
+                coincide = titulo->data(RolBusquedaEstado).toString() == estado;
+            if (coincide && filtroLista != 0)
+            {
+                const bool enLista = YaEstaEnLista(
+                    listaAnime_.Entradas(), titulo->data(Qt::UserRole).toInt(), titulo->text());
+                coincide = filtroLista == 1 ? enLista : !enLista;
+            }
+
+            _tablaResultadosBusqueda->setRowHidden(fila, !coincide);
+            if (coincide) ++cantidadVisible;
+        }
+
+        const int filaActual = _tablaResultadosBusqueda->currentRow();
+        if (filaActual >= 0 && _tablaResultadosBusqueda->isRowHidden(filaActual))
+        {
+            _tablaResultadosBusqueda->clearSelection();
+            _tablaResultadosBusqueda->setCurrentCell(-1, -1);
+        }
+
+        if (_etiquetaEstadoBusqueda && !_consultaBusqueda_.isEmpty())
+        {
+            const int cantidadTotal = _tablaResultadosBusqueda->rowCount();
+            if (cantidadTotal == 0)
+                _etiquetaEstadoBusqueda->setText(
+                    T(QStringLiteral("No se encontraron animes para «%1».")).arg(_consultaBusqueda_));
+            else if (cantidadVisible == cantidadTotal)
+                _etiquetaEstadoBusqueda->setText(
+                    T(QStringLiteral("%1 resultados para «%2».")).arg(cantidadTotal).arg(_consultaBusqueda_));
+            else
+                _etiquetaEstadoBusqueda->setText(T(QStringLiteral("%1 de %2 resultados para «%3»."))
+                                                      .arg(cantidadVisible)
+                                                      .arg(cantidadTotal)
+                                                      .arg(_consultaBusqueda_));
+        }
+        ActualizarAccionesBusqueda();
+    }
+
     void VentanaPrincipal::ActualizarAccionesBusqueda()
     {
         if (!_botonAgregarResultadoBusqueda) return;
 
         const int fila = _tablaResultadosBusqueda ? _tablaResultadosBusqueda->currentRow() : -1;
-        const QTableWidgetItem* titulo = fila >= 0 ? _tablaResultadosBusqueda->item(fila, 0) : nullptr;
+        const QTableWidgetItem* titulo =
+            fila >= 0 && !_tablaResultadosBusqueda->isRowHidden(fila) ? _tablaResultadosBusqueda->item(fila, 0) : nullptr;
         bool idValido = false;
         const int identificadorAniList = titulo ? titulo->data(Qt::UserRole).toInt(&idValido) : 0;
         const bool duplicado =
@@ -2164,7 +2349,7 @@ namespace Aplicacion
 
         ActualizarContadoresNavegacion();
         ActualizarAccionesListaAnime();
-        ActualizarAccionesBusqueda();
+        AplicarFiltrosBusqueda();
     }
 
     void VentanaPrincipal::ActualizarContadoresNavegacion()

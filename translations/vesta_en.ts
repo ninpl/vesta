@@ -423,5 +423,8 @@ Your progress. Your space.</translation></message>
     <message><source>Animes</source><translation>Anime entries</translation></message>
     <message><source>Tiempo</source><translation>Watch time</translation></message>
     <message><source>La lista local no contiene información de temporada.</source><translation>Season information is not available in the local list.</translation></message>
+    <message><source>En mi lista</source><translation>In my list</translation></message>
+    <message><source>Fuera de mi lista</source><translation>Not in my list</translation></message>
+    <message><source>%1 de %2 resultados para «%3».</source><translation>%1 of %2 results for “%3”.</translation></message>
 </context>
 </TS>
