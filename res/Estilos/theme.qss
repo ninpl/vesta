@@ -52,20 +52,29 @@ QStatusBar#statusbar {
     border-top-color: @border;
 }
 
+QFrame#EstadoMotorTorrents {
+    background-color: @itemAlternate;
+}
+
 /* Vesta page states */
 
 QLabel#DescripcionPagina,
 QLabel#DescripcionConfiguracion,
 QLabel#EstadoConfiguracion,
 QLabel#DetalleIndicador,
-QLabel#TextoTarjetaMarcador {
+QLabel#DescripcionEstadoMotorTorrents,
+QLabel#EstadoVacioTorrents {
     color: @secondaryText;
 }
 
 QLabel#ValorIndicador,
-QLabel#TituloTarjetaMarcador,
-QLabel#TituloBiblioteca {
+QLabel#TituloBiblioteca,
+QLabel#TituloEstadoMotorTorrents {
     color: palette(text);
+}
+
+QLabel#IndicadorEstadoMotorTorrents {
+    color: @warning;
 }
 
 QLabel[estado="error"] {
@@ -78,10 +87,6 @@ QProgressBar::chunk {
 
 QLabel#EstadoReproduccionActual {
     color: @success;
-}
-
-QLabel#EstadoTarjetaMarcador {
-    color: @secondaryText;
 }
 
 QLabel#AvatarPerfilAniList {

@@ -54,10 +54,9 @@ namespace Aplicacion
         [[nodiscard]] QWidget* CrearPaginaLista();
         [[nodiscard]] QWidget* CrearPaginaHistorial();
         [[nodiscard]] QWidget* CrearPaginaBiblioteca();
+        [[nodiscard]] QWidget* CrearPaginaTorrents();
         [[nodiscard]] QWidget* CrearPaginaPerfil();
         [[nodiscard]] QWidget* CrearPaginaActividad();
-        [[nodiscard]] QWidget* CrearPaginaMarcador(const QString& nombre, const QString& titulo,
-            const QString& descripcion, const QStringList& tarjetas);
         void CambiarPagina(int pagina, int estadoLista = -1, bool registrar = true);
         void IrAtras();
         void IrAdelante();

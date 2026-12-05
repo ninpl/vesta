@@ -432,5 +432,19 @@ Your progress. Your space.</translation></message>
     <message><source>No se pudo exportar la lista: %1</source><translation>Could not export the list: %1</translation></message>
     <message><source>Lista personal exportada correctamente.</source><translation>Personal list exported successfully.</translation></message>
     <message><source>Mi lista de anime</source><translation>My anime list</translation></message>
+    <message><source>Interfaz prevista para buscar publicaciones, organizar la cola y seguir las transferencias.</source><translation>Planned interface for searching releases, organizing the queue, and tracking transfers.</translation></message>
+    <message><source>INTEGRACIÓN PENDIENTE</source><translation>INTEGRATION PENDING</translation></message>
+    <message><source>Cliente BitTorrent no integrado</source><translation>BitTorrent client not integrated</translation></message>
+    <message><source>Vesta todavía no integra un cliente BitTorrent. Esta página muestra su estructura prevista; no se realizan búsquedas ni transferencias.</source><translation>Vesta does not yet include a BitTorrent client. This page shows the planned layout; searches and transfers are not available.</translation></message>
+    <message><source>En cola</source><translation>Queued</translation></message>
+    <message><source>Descargando</source><translation>Downloading</translation></message>
+    <message><source>Completados</source><translation>Completed</translation></message>
+    <message><source>Se activará cuando se integre el cliente.</source><translation>Available when the client is integrated.</translation></message>
+    <message><source>Buscar publicaciones...</source><translation>Search releases...</translation></message>
+    <message><source>Añadir enlace magnet</source><translation>Add magnet link</translation></message>
+    <message><source>Publicaciones y descargas</source><translation>Releases and downloads</translation></message>
+    <message><source>Publicación</source><translation>Release</translation></message>
+    <message><source>Tamaño</source><translation>Size</translation></message>
+    <message><source>Las publicaciones y transferencias aparecerán aquí cuando se integre un cliente BitTorrent.</source><translation>Releases and transfers will appear here when a BitTorrent client is integrated.</translation></message>
 </context>
 </TS>

@@ -225,11 +225,34 @@ int main(int argc, char* argv[])
         auto* accionPerfil = ventana.findChild<QAction*>(QStringLiteral("AccionPerfilMenu"));
         auto* actualizarPerfil = ventana.findChild<QPushButton*>(QStringLiteral("ActualizarPerfilAniList"));
         auto* abrirPerfil = ventana.findChild<QPushButton*>(QStringLiteral("AbrirPerfilAniList"));
-        correcto &= Comprobar(torrents && torrents->isDisabled() && perfil && perfil->isDisabled() && paginaPerfil &&
+        correcto &= Comprobar(torrents && !torrents->isDisabled() && perfil && perfil->isDisabled() && paginaPerfil &&
                                   botonPerfil && !botonPerfil->isEnabled() && accionPerfil &&
                                   !accionPerfil->isEnabled() && actualizarPerfil && !actualizarPerfil->isEnabled() &&
                                   abrirPerfil && !abrirPerfil->isEnabled(),
-                              "Crear la página Perfil y reservar sus accesos mientras AniList no está conectado");
+                              "Habilitar Torrents y reservar el acceso a Perfil hasta conectar AniList");
+
+        auto* paginaTorrents = ventana.findChild<QWidget*>(QStringLiteral("PaginaTorrents"));
+        auto* busquedaTorrents = ventana.findChild<QLineEdit*>(QStringLiteral("BuscarTorrents"));
+        auto* filtroTorrents = ventana.findChild<QComboBox*>(QStringLiteral("FiltroEstadoTorrents"));
+        auto* ejecutarBusquedaTorrents = ventana.findChild<QPushButton*>(QStringLiteral("EjecutarBusquedaTorrents"));
+        auto* agregarMagnetTorrents = ventana.findChild<QPushButton*>(QStringLiteral("AgregarMagnetTorrents"));
+        auto* tablaTorrents = ventana.findChild<QTableWidget*>(QStringLiteral("TablaTorrents"));
+        auto* estadoVacioTorrents = ventana.findChild<QLabel*>(QStringLiteral("EstadoVacioTorrents"));
+        correcto &= Comprobar(paginaTorrents && busquedaTorrents && !busquedaTorrents->isEnabled() &&
+                                  filtroTorrents && !filtroTorrents->isEnabled() && ejecutarBusquedaTorrents &&
+                                  !ejecutarBusquedaTorrents->isEnabled() && agregarMagnetTorrents &&
+                                  !agregarMagnetTorrents->isEnabled() && tablaTorrents &&
+                                  tablaTorrents->rowCount() == 0 && tablaTorrents->columnCount() == 5 &&
+                                  estadoVacioTorrents,
+                              "Crear la interfaz de Torrents sin habilitar búsquedas ni transferencias inexistentes");
+
+        if (navegacion && paginas && torrents)
+        {
+            navegacion->setCurrentItem(torrents);
+            correcto &= Comprobar(paginas->currentIndex() == 5,
+                                  "Abrir Torrents desde la navegación principal");
+            navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionInicio")));
+        }
 
         auto* avatarPerfil = ventana.findChild<QLabel*>(QStringLiteral("AvatarPerfilAniList"));
         correcto &= Comprobar(avatarPerfil && avatarPerfil->width() == 72 && avatarPerfil->height() == 72 &&

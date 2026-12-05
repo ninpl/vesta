@@ -396,25 +396,6 @@ namespace
         return resultado;
     }
 
-    QFrame* CrearTarjetaMarcador(const QString& titulo, const QString& detalle, QWidget* padre)
-    {
-        auto* tarjeta = new QFrame(padre);
-        tarjeta->setObjectName(QStringLiteral("TarjetaMarcador"));
-        auto* layout = new QVBoxLayout(tarjeta);
-        layout->setContentsMargins(17, 15, 17, 15);
-        auto* nombre = new QLabel(T(titulo), tarjeta);
-        nombre->setObjectName(QStringLiteral("TituloTarjetaMarcador"));
-        auto* texto = new QLabel(T(detalle), tarjeta);
-        texto->setObjectName(QStringLiteral("TextoTarjetaMarcador"));
-        texto->setWordWrap(true);
-        auto* estado = new QLabel(T(QStringLiteral("EN PREPARACIÓN")), tarjeta);
-        estado->setObjectName(QStringLiteral("EstadoTarjetaMarcador"));
-        layout->addWidget(nombre);
-        layout->addWidget(texto);
-        layout->addStretch();
-        layout->addWidget(estado, 0, Qt::AlignLeft);
-        return tarjeta;
-    }
 }
 
 namespace Aplicacion
@@ -491,7 +472,7 @@ namespace Aplicacion
         agregarSeparadorNavegacion();
         AgregarNavegacion(QStringLiteral("Biblioteca"), QStringLiteral("NavegacionBiblioteca"), Biblioteca);
         AgregarNavegacion(
-            QStringLiteral("Torrents"), QStringLiteral("NavegacionTorrents"), Torrents, nullptr, -1, false);
+            QStringLiteral("Torrents"), QStringLiteral("NavegacionTorrents"), Torrents);
         AgregarNavegacion(QStringLiteral("Perfil"), QStringLiteral("NavegacionPerfil"), Perfil);
         agregarSeparadorNavegacion();
         AgregarNavegacion(QStringLiteral("Monitor multimedia"), QStringLiteral("NavegacionActividad"), Actividad);
@@ -629,11 +610,7 @@ namespace Aplicacion
         paginas_->addWidget(CrearPaginaHistorial());
         paginas_->addWidget(CrearPaginaBiblioteca());
         paginas_->addWidget(
-            CrearPaginaMarcador(QStringLiteral("PaginaTorrents"),
-                                QStringLiteral("Torrents"),
-                                QStringLiteral("Espacio reservado para la gestión de descargas."),
-                                {QStringLiteral("Descargas|Cola y estado de las descargas."),
-                                 QStringLiteral("Filtros|Reglas para localizar contenido compartido.")}));
+            CrearPaginaTorrents());
         paginas_->addWidget(CrearPaginaPerfil());
         paginas_->addWidget(CrearPaginaActividad());
         layoutZona->addWidget(paginas_, 1);
@@ -1340,6 +1317,121 @@ namespace Aplicacion
         return pagina;
     }
 
+    QWidget* VentanaPrincipal::CrearPaginaTorrents()
+    {
+        auto* pagina = new QWidget;
+        pagina->setObjectName(QStringLiteral("PaginaTorrents"));
+        auto* layout = new QVBoxLayout(pagina);
+        layout->setContentsMargins(30, 25, 30, 28);
+        layout->setSpacing(16);
+        layout->addWidget(CrearEncabezado(
+            QStringLiteral("Torrents"),
+            QStringLiteral("Interfaz prevista para buscar publicaciones, organizar la cola y seguir las transferencias."),
+            pagina));
+
+        auto* estadoMotor = new QFrame(pagina);
+        estadoMotor->setObjectName(QStringLiteral("EstadoMotorTorrents"));
+        estadoMotor->setProperty("themed", true);
+        auto* disposicionEstado = new QHBoxLayout(estadoMotor);
+        disposicionEstado->setContentsMargins(16, 12, 16, 12);
+        disposicionEstado->setSpacing(14);
+
+        auto* indicadorEstado = new QLabel(T(QStringLiteral("INTEGRACIÓN PENDIENTE")), estadoMotor);
+        indicadorEstado->setObjectName(QStringLiteral("IndicadorEstadoMotorTorrents"));
+        auto* textosEstado = new QVBoxLayout;
+        textosEstado->setContentsMargins(0, 0, 0, 0);
+        textosEstado->setSpacing(4);
+        auto* tituloEstado = new QLabel(T(QStringLiteral("Cliente BitTorrent no integrado")), estadoMotor);
+        tituloEstado->setObjectName(QStringLiteral("TituloEstadoMotorTorrents"));
+        auto* descripcionEstado = new QLabel(
+            T(QStringLiteral("Vesta todavía no integra un cliente BitTorrent. Esta página muestra su estructura prevista; "
+                             "no se realizan búsquedas ni transferencias.")),
+            estadoMotor);
+        descripcionEstado->setObjectName(QStringLiteral("DescripcionEstadoMotorTorrents"));
+        descripcionEstado->setWordWrap(true);
+        textosEstado->addWidget(tituloEstado);
+        textosEstado->addWidget(descripcionEstado);
+        disposicionEstado->addWidget(indicadorEstado, 0, Qt::AlignVCenter);
+        disposicionEstado->addLayout(textosEstado, 1);
+        layout->addWidget(estadoMotor);
+
+        auto* resumen = new QGridLayout;
+        resumen->setSpacing(12);
+        QLabel* valorEnCola{};
+        QLabel* valorDescargando{};
+        QLabel* valorCompletados{};
+        const QString detalleResumen = QStringLiteral("Se activará cuando se integre el cliente.");
+        resumen->addWidget(CrearTarjeta(QStringLiteral("En cola"), valorEnCola, detalleResumen, pagina), 0, 0);
+        resumen->addWidget(CrearTarjeta(QStringLiteral("Descargando"), valorDescargando, detalleResumen, pagina), 0, 1);
+        resumen->addWidget(CrearTarjeta(QStringLiteral("Completados"), valorCompletados, detalleResumen, pagina), 0, 2);
+        valorEnCola->setText(QStringLiteral("—"));
+        valorDescargando->setText(QStringLiteral("—"));
+        valorCompletados->setText(QStringLiteral("—"));
+        layout->addLayout(resumen);
+
+        auto* controles = new QHBoxLayout;
+        controles->setSpacing(8);
+        auto* busqueda = new QLineEdit(pagina);
+        busqueda->setObjectName(QStringLiteral("BuscarTorrents"));
+        busqueda->setPlaceholderText(T(QStringLiteral("Buscar publicaciones...")));
+        busqueda->setEnabled(false);
+        auto* filtroEstado = new QComboBox(pagina);
+        filtroEstado->setObjectName(QStringLiteral("FiltroEstadoTorrents"));
+        filtroEstado->addItems({T(QStringLiteral("Todos los estados")),
+                                T(QStringLiteral("En cola")),
+                                T(QStringLiteral("Descargando")),
+                                T(QStringLiteral("Completados"))});
+        filtroEstado->setEnabled(false);
+        filtroEstado->setMinimumWidth(150);
+        auto* ejecutarBusqueda = new QPushButton(T(QStringLiteral("Buscar")), pagina);
+        ejecutarBusqueda->setObjectName(QStringLiteral("EjecutarBusquedaTorrents"));
+        ejecutarBusqueda->setEnabled(false);
+        auto* agregarMagnet = new QPushButton(T(QStringLiteral("Añadir enlace magnet")), pagina);
+        agregarMagnet->setObjectName(QStringLiteral("AgregarMagnetTorrents"));
+        agregarMagnet->setEnabled(false);
+        controles->addWidget(busqueda, 1);
+        controles->addWidget(filtroEstado);
+        controles->addWidget(ejecutarBusqueda);
+        controles->addWidget(agregarMagnet);
+        layout->addLayout(controles);
+
+        auto* panel = CrearPanel(QStringLiteral("Publicaciones y descargas"), pagina);
+        auto* disposicionPanel = new QVBoxLayout(panel);
+        auto* contenido = new QStackedWidget(panel);
+        contenido->setObjectName(QStringLiteral("ContenidoTorrents"));
+        contenido->setMinimumHeight(300);
+
+        auto* vacio = new QWidget(contenido);
+        auto* disposicionVacio = new QVBoxLayout(vacio);
+        disposicionVacio->setContentsMargins(24, 20, 24, 20);
+        auto* estadoVacio = new QLabel(
+            T(QStringLiteral("Las publicaciones y transferencias aparecerán aquí cuando se integre un cliente BitTorrent.")),
+            vacio);
+        estadoVacio->setObjectName(QStringLiteral("EstadoVacioTorrents"));
+        estadoVacio->setAlignment(Qt::AlignCenter);
+        estadoVacio->setWordWrap(true);
+        disposicionVacio->addStretch();
+        disposicionVacio->addWidget(estadoVacio);
+        disposicionVacio->addStretch();
+        contenido->addWidget(vacio);
+
+        auto* tabla = CrearTabla(
+            QStringLiteral("TablaTorrents"),
+            {QStringLiteral("Publicación"),
+             QStringLiteral("Anime"),
+             QStringLiteral("Tamaño"),
+             QStringLiteral("Estado"),
+             QStringLiteral("Progreso")},
+            contenido);
+        tabla->setSelectionMode(QAbstractItemView::NoSelection);
+        tabla->setFocusPolicy(Qt::NoFocus);
+        contenido->addWidget(tabla);
+        contenido->setCurrentWidget(vacio);
+        disposicionPanel->addWidget(contenido, 1);
+        layout->addWidget(panel, 1);
+        return pagina;
+    }
+
     QWidget* VentanaPrincipal::CrearPaginaPerfil()
     {
         auto* pagina = new QWidget;
@@ -1426,34 +1518,6 @@ namespace Aplicacion
         connect(
             _botonActualizarPerfilAniList_, &QPushButton::clicked, this, &VentanaPrincipal::ActualizarPerfilAniList);
         connect(_botonAbrirPerfilAniList_, &QPushButton::clicked, this, &VentanaPrincipal::AbrirPerfilAniList);
-        return pagina;
-    }
-
-    QWidget* VentanaPrincipal::CrearPaginaMarcador(const QString& nombre, const QString& titulo,
-        const QString& descripcion, const QStringList& tarjetas)
-    {
-        auto* pagina = new QWidget;
-        pagina->setObjectName(nombre);
-        auto* layout = new QVBoxLayout(pagina);
-        layout->setContentsMargins(30, 25, 30, 28);
-        layout->setSpacing(16);
-        layout->addWidget(CrearEncabezado(titulo, descripcion, pagina));
-        auto* aviso = CrearPanel(T(QStringLiteral("ESPACIO EN PREPARACIÓN")), pagina);
-        auto* la = new QVBoxLayout(aviso);
-        auto* texto = new QLabel(
-            T(QStringLiteral("La navegación está preparada. Aquí se añadirán las herramientas de esta sección.")),
-            aviso);
-        texto->setWordWrap(true);
-        la->addWidget(texto);
-        layout->addWidget(aviso);
-        auto* cuadrícula = new QGridLayout;
-        for (int i = 0; i < tarjetas.size(); ++i)
-        {
-            const QStringList partes = tarjetas[i].split(QChar(u'|'));
-            cuadrícula->addWidget(CrearTarjetaMarcador(partes.value(0), partes.value(1), pagina), i / 2, i % 2);
-        }
-        layout->addLayout(cuadrícula);
-        layout->addStretch();
         return pagina;
     }
 
