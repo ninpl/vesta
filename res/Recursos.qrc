@@ -4,5 +4,19 @@
         <file alias="Datos/ReproductoresMultimedia.json">Datos/ReproductoresMultimedia.json</file>
         <file alias="Estilos/main.qss">Estilos/main.qss</file>
         <file alias="Estilos/theme.qss">Estilos/theme.qss</file>
+        <file alias="icons/home.svg">Iconos/home.svg</file>
+        <file alias="icons/search.svg">Iconos/search.svg</file>
+        <file alias="icons/list_alt.svg">Iconos/list_alt.svg</file>
+        <file alias="icons/history.svg">Iconos/history.svg</file>
+        <file alias="icons/folder.svg">Iconos/folder.svg</file>
+        <file alias="icons/rss_feed.svg">Iconos/rss_feed.svg</file>
+        <file alias="icons/account_circle.svg">Iconos/account_circle.svg</file>
+        <file alias="icons/bar_chart.svg">Iconos/bar_chart.svg</file>
+        <file alias="icons/menu.svg">Iconos/menu.svg</file>
+        <file alias="icons/arrow_back.svg">Iconos/arrow_back.svg</file>
+        <file alias="icons/arrow_forward.svg">Iconos/arrow_forward.svg</file>
+        <file alias="icons/sync.svg">Iconos/sync.svg</file>
+        <file alias="icons/settings.svg">Iconos/settings.svg</file>
+        <file alias="icons/empty.svg">Iconos/empty.svg</file>
     </qresource>
 </RCC>

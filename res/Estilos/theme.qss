@@ -1,80 +1,76 @@
 /*
- * Valores adaptativos del tema Vesta.
- * Coinciden con los colores claro y oscuro de Taiga 2.0.
+ * Colores adaptativos de Taiga: erengy/taiga, commit
+ * 6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf (GPL-3.0).
  */
 
-QMainWindow > QToolBar { border-bottom-color: @border; }
-QWidget#BarraNavegacion { border-right-color: @border; }
-
-QWidget#ContenedorPrincipal,
-QWidget#BarraSuperior,
-QWidget#BarraNavegacion,
-QWidget#PanelReproduccionActual { background-color: @background; }
-
-QTreeWidget#NavegacionPrincipal::item:hover:!selected { background-color: @itemHover; }
-QTreeWidget#NavegacionPrincipal::item:selected:active { background-color: @itemSelected; }
-QTreeWidget#NavegacionPrincipal::item:selected:!active { background-color: @itemSelectedInactive; }
-
-QTreeWidget#NavegacionPrincipal::item:selected {
-    color: palette(text);
-    font-weight: 600;
+QMainWindow > QToolBar {
+    border-bottom-color: @border;
 }
 
-QFrame#HeroInicio,
-QFrame#TarjetaIndicador,
-QFrame#TarjetaMarcador,
-QGroupBox,
-QTableWidget,
-QListWidget,
-QTreeWidget,
-QComboBox,
-QLineEdit,
-QSpinBox,
-QPlainTextEdit,
-QTextEdit {
+QMainWindow > #centralWidget > QSplitter {
+    background-color: @splitter;
+}
+
+QMainWindow > #centralWidget > QSplitter::handle {
+    background-color: @border;
+}
+
+QAbstractItemView[themed="true"] {
     background-color: @background;
-    border-color: @border;
-}
-
-QTableWidget {
     alternate-background-color: @itemAlternate;
-    gridline-color: @gridLine;
 }
 
-QTableWidget::item:hover:!selected,
-QListWidget::item:hover:!selected { background-color: @itemHover; }
+QAbstractItemView[themed="true"]::item:hover:!selected {
+    background-color: @itemHover;
+}
 
-QTableWidget::item:selected:active,
-QListWidget::item:selected:active { background-color: @itemSelected; }
+QAbstractItemView[themed="true"]::item:selected:active {
+    background-color: @itemSelected;
+}
 
-QTableWidget::item:selected:!active,
-QListWidget::item:selected:!active { background-color: @itemSelectedInactive; }
+QAbstractItemView[themed="true"]::item:selected:!active {
+    background-color: @itemSelectedInactive;
+}
+
+#PanelReproduccionActual {
+    border-top-color: @border;
+}
+
+QStatusBar#statusbar {
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: @border;
+    min-height: 32px;
+}
+
+/* Vesta page states */
 
 QLabel#DescripcionPagina,
 QLabel#DescripcionConfiguracion,
 QLabel#EstadoConfiguracion,
 QLabel#DetalleIndicador,
-QLabel#TextoTarjetaMarcador,
-QLabel#DetallePerfilLateral,
-QLabel#VersionAplicacion { color: @secondaryText; }
+QLabel#TextoTarjetaMarcador {
+    color: @secondaryText;
+}
 
 QLabel#ValorIndicador,
 QLabel#TituloTarjetaMarcador,
-QLabel#TituloBiblioteca { color: palette(text); }
-
-QLabel[estado="error"] { color: #e53935; }
-QProgressBar::chunk { background-color: @progress; }
-
-QWidget#TarjetaPerfilLateral {
-    background-color: @itemAlternate;
-    border-color: @border;
+QLabel#TituloBiblioteca {
+    color: palette(text);
 }
 
-QLabel#AvatarLateral,
-QLabel#IconoMarca {
-    background-color: palette(highlight);
-    color: palette(highlighted-text);
+QLabel[estado="error"] {
+    color: #e53935;
 }
 
-QLabel#EstadoReproduccionActual { color: @success; }
-QLabel#EstadoTarjetaMarcador { color: @secondaryText; }
+QProgressBar::chunk {
+    background-color: @progress;
+}
+
+QLabel#EstadoReproduccionActual {
+    color: @success;
+}
+
+QLabel#EstadoTarjetaMarcador {
+    color: @secondaryText;
+}

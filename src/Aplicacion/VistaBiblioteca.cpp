@@ -83,6 +83,7 @@ namespace Aplicacion
 
         lista_ = new QListWidget(panel);
         lista_->setObjectName(QStringLiteral("ListaDirectoriosBiblioteca"));
+        lista_->setProperty("themed", true);
         lista_->setSelectionMode(QAbstractItemView::SingleSelection);
         lista_->setAlternatingRowColors(true);
         lista_->setMinimumHeight(140);
@@ -129,6 +130,7 @@ namespace Aplicacion
 
         listaArchivos_ = new QListWidget(panelContenido);
         listaArchivos_->setObjectName(QStringLiteral("ListaArchivosBiblioteca"));
+        listaArchivos_->setProperty("themed", true);
         listaArchivos_->setAlternatingRowColors(true);
         listaArchivos_->setSelectionMode(QAbstractItemView::SingleSelection);
         listaArchivos_->setMinimumHeight(160);

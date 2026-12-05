@@ -1,6 +1,6 @@
 /*
- * Estructura visual de Vesta basada en la hoja principal de Taiga.
- * Los colores variables se resuelven desde Tema.cpp.
+ * Estructura principal adaptada de Taiga (erengy/taiga, GPL-3.0).
+ * Los colores se resuelven desde Tema.cpp mediante marcadores.
  */
 
 QMainWindow,
@@ -9,50 +9,71 @@ QDialog {
     color: palette(window-text);
 }
 
-QWidget#ContenedorPrincipal {
-    background-color: @background;
-    color: palette(window-text);
-    font-family: "Segoe UI";
-    font-size: 13px;
-}
-
-QWidget#BarraNavegacion {
-    background-color: @background;
-    border-right: 1px solid @border;
-}
+/* Toolbar */
 
 QMainWindow > QToolBar {
     border-bottom-width: 1px;
     border-bottom-style: solid;
-    border-bottom-color: @border;
     padding: 8px;
 }
 
-QMainWindow > QToolBar QLineEdit { padding: 4px 8px; }
-QToolButton::menu-indicator { width: 0px; }
+QMainWindow > QToolBar QLineEdit {
+    padding: 4px 8px;
+}
+
+QToolButton::menu-indicator {
+    width: 0px;
+}
+
+/* Navigation */
 
 QTreeWidget#NavegacionPrincipal {
     background-color: transparent;
     border: 0;
     outline: none;
-    padding: 12px 8px;
+    padding: 16px 8px;
 }
 
 QTreeWidget#NavegacionPrincipal::item {
     border-radius: 3px;
-    height: 33px;
+    height: 32px;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+/* List views */
+
+QTreeView#animeList QHeaderView::section,
+QTreeView#historyView QHeaderView::section,
+QTreeView#libraryView QHeaderView::section,
+QTableWidget QHeaderView::section {
+    font-weight: 600;
+    height: 32px;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+QAbstractItemView[themed="true"] {
+    selection-background-color: transparent;
+    selection-color: palette(text);
+}
+
+QTreeView#animeList::item,
+QTreeView#historyView::item,
+QTreeView#libraryView::item {
     padding-left: 8px;
     padding-right: 8px;
 }
 
-QTreeWidget#NavegacionPrincipal::item:disabled { color: palette(mid); }
-QLineEdit#BusquedaGlobal { padding: 7px 10px; }
+QTreeView#historyView::item,
+QTreeView#libraryView::item {
+    height: 24px;
+}
 
-QPushButton#NavegarAtras,
-QPushButton#NavegarAdelante {
-    font-size: 20px;
-    min-width: 32px;
-    min-height: 30px;
+/* Vesta pages */
+
+QWidget#centralWidget {
+    font-size: 13px;
 }
 
 QLabel#TituloPagina,
@@ -63,7 +84,9 @@ QLabel#TituloConfiguracion {
 
 QLabel#DescripcionPagina,
 QLabel#DescripcionConfiguracion,
-QLabel#EstadoConfiguracion { color: palette(mid); }
+QLabel#EstadoConfiguracion {
+    color: palette(mid);
+}
 
 QGroupBox {
     border: 1px solid @border;
@@ -79,17 +102,19 @@ QGroupBox::title {
     padding: 0 5px;
 }
 
-QGroupBox QLabel { font-weight: normal; }
+QGroupBox QLabel {
+    font-weight: normal;
+}
 
-QPushButton,
-QToolButton {
+QPushButton {
     border: 1px solid @border;
     border-radius: 3px;
     padding: 6px 12px;
 }
 
-QPushButton:disabled,
-QToolButton:disabled { color: palette(mid); }
+QPushButton:disabled {
+    color: palette(mid);
+}
 
 QComboBox,
 QLineEdit,
@@ -104,30 +129,8 @@ QTextEdit {
     padding: 5px;
 }
 
-QComboBox { min-height: 22px; }
-
-QAbstractItemView[themed="true"] {
-    selection-background-color: transparent;
-    selection-color: palette(text);
-}
-
-QTreeView#animeList QHeaderView::section,
-QTreeView#historyView QHeaderView::section,
-QTreeView#libraryView QHeaderView::section,
-QTableWidget QHeaderView::section {
-    font-weight: 600;
-    height: 32px;
-    padding-left: 12px;
-    padding-right: 12px;
-    border: 0;
-    border-bottom: 1px solid @border;
-}
-
-QTreeView#animeList::item,
-QTreeView#historyView::item,
-QTreeView#libraryView::item {
-    padding-left: 8px;
-    padding-right: 8px;
+QComboBox {
+    min-height: 22px;
 }
 
 QFrame#HeroInicio {
@@ -136,7 +139,10 @@ QFrame#HeroInicio {
     padding: 8px;
 }
 
-QLabel#TituloHero { font-size: 25px; font-weight: 700; }
+QLabel#TituloHero {
+    font-size: 25px;
+    font-weight: 700;
+}
 
 QLabel#EtiquetaHero,
 QLabel#EtiquetaIndicador,
@@ -151,15 +157,26 @@ QFrame#TarjetaMarcador {
     border-radius: 5px;
 }
 
-QLabel#ValorIndicador { font-size: 24px; font-weight: 700; }
-QLabel#TituloTarjetaMarcador { font-size: 14px; font-weight: 700; }
+QLabel#ValorIndicador {
+    font-size: 24px;
+    font-weight: 700;
+}
 
-QWidget#TarjetaPerfilLateral { border: 1px solid @border; border-radius: 5px; }
-QLabel#TituloBiblioteca { font-size: 26px; font-weight: 600; }
-QLabel[estado="error"] { color: #e53935; }
+QLabel#TituloTarjetaMarcador {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+QLabel#TituloBiblioteca {
+    font-size: 26px;
+    font-weight: 600;
+}
+
+QLabel[estado="error"] {
+    color: #e53935;
+}
 
 #PanelReproduccionActual {
     border-top-width: 1px;
     border-top-style: solid;
-    border-top-color: @border;
 }

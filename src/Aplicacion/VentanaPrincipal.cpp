@@ -1,6 +1,7 @@
 #include "VentanaPrincipal.h"
 #include "DialogoConfiguracion.h"
 #include "Localizacion.h"
+#include "Tema.h"
 #include "VistaBiblioteca.h"
 
 #include <QAbstractItemView>
@@ -27,6 +28,10 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSplitter>
+#include <QStyledItemDelegate>
+#include <QPainter>
+#include <QToolBar>
 #include <QSize>
 #include <QSpinBox>
 #include <QStackedWidget>
@@ -51,11 +56,71 @@ namespace
         return Aplicacion::Localizacion::Texto(texto);
     }
 
+    class DelegadoNavegacion final : public QStyledItemDelegate
+    {
+    public:
+        explicit DelegadoNavegacion(QObject* padre)
+            : QStyledItemDelegate(padre)
+        {
+        }
+
+        void paint(QPainter* pintor, const QStyleOptionViewItem& opcion, const QModelIndex& indice) const override
+        {
+            pintor->save();
+            if (indice.data(RolSeparador).toBool())
+            {
+                const int y = opcion.rect.center().y();
+                pintor->setPen(opcion.palette.color(QPalette::Mid));
+                pintor->drawLine(opcion.rect.left() + 8, y, opcion.rect.right() - 8, y);
+                pintor->restore();
+                return;
+            }
+
+            QStyledItemDelegate::paint(pintor, opcion, indice);
+
+            if (indice.data(RolHijo).toBool())
+            {
+                QRect rama = opcion.rect;
+                rama.setLeft(8);
+                rama.setWidth(16);
+                const QPoint centro = rama.center();
+                pintor->setPen(opcion.palette.color(QPalette::Mid));
+                if (indice.data(RolUltimoHijo).toBool())
+                    pintor->drawLine(QPoint(centro.x(), rama.top()), centro);
+                else
+                    pintor->drawLine(centro.x(), rama.top(), centro.x(), rama.bottom());
+                pintor->drawLine(centro.x(), centro.y(), rama.right(), centro.y());
+            }
+
+            const int contador = indice.data(RolContador).toInt();
+            if (contador > 0)
+            {
+                const QString texto = QString::number(contador);
+                const QFontMetrics metricas(opcion.font);
+                const int ancho = metricas.horizontalAdvance(texto) + 10;
+                const QRect insignia(opcion.rect.right() - ancho - 8,
+                                     opcion.rect.top() + 7,
+                                     ancho,
+                                     opcion.rect.height() - 14);
+                pintor->setPen(Qt::NoPen);
+                pintor->setBrush(opcion.palette.color(QPalette::Mid));
+                pintor->drawRoundedRect(insignia, 8, 8);
+                pintor->setPen(opcion.palette.color(QPalette::Text));
+                pintor->drawText(insignia, Qt::AlignCenter, texto);
+            }
+            pintor->restore();
+        }
+    };
+
     constexpr auto ClavePagina = "Interfaz/VentanaPrincipal/Pagina";
     constexpr auto ClaveEstado = "Interfaz/VentanaPrincipal/EstadoLista";
     constexpr auto RolIdentificador = Qt::UserRole;
     constexpr auto RolPagina = Qt::UserRole + 1;
     constexpr auto RolEstado = Qt::UserRole + 2;
+    constexpr auto RolSeparador = Qt::UserRole + 3;
+    constexpr auto RolHijo = Qt::UserRole + 4;
+    constexpr auto RolUltimoHijo = Qt::UserRole + 5;
+    constexpr auto RolContador = Qt::UserRole + 6;
     constexpr int Inicio = 0, Busqueda = 1, Lista = 2, Historial = 3, Biblioteca = 4;
     constexpr int Torrents = 5, Perfil = 6, Actividad = 7;
 
@@ -146,6 +211,7 @@ namespace
     {
         auto* tabla = new QTableWidget(0, columnas.size(), padre);
         tabla->setObjectName(nombre);
+        tabla->setProperty("themed", true);
         QStringList encabezados;
         encabezados.reserve(columnas.size());
         for (const QString& columna : columnas) encabezados.append(T(columna));
@@ -329,114 +395,80 @@ namespace Aplicacion
         if (!geometria.isEmpty() && !restoreGeometry(geometria))
             qWarning() << "No se pudo restaurar la geometría de la ventana principal.";
 
+        menuBar()->hide();
+
+        auto* barraHerramientas = new QToolBar(this);
+        barraHerramientas->setObjectName(QStringLiteral("toolbar"));
+        barraHerramientas->setMovable(false);
+        barraHerramientas->setFloatable(false);
+        barraHerramientas->setAllowedAreas(Qt::TopToolBarArea);
+        barraHerramientas->setIconSize(QSize(24, 24));
+        barraHerramientas->setToolButtonStyle(Qt::ToolButtonIconOnly);
+        addToolBar(Qt::TopToolBarArea, barraHerramientas);
+
         auto* raiz = new QWidget(this);
-        raiz->setObjectName(QStringLiteral("ContenedorPrincipal"));
-        auto* layoutRaiz = new QHBoxLayout(raiz);
+        raiz->setObjectName(QStringLiteral("centralWidget"));
+        auto* layoutRaiz = new QVBoxLayout(raiz);
         layoutRaiz->setContentsMargins(0, 0, 0, 0);
         layoutRaiz->setSpacing(0);
 
-        auto* lateral = new QFrame(raiz);
-        lateral->setObjectName(QStringLiteral("BarraNavegacion"));
-        lateral->setFixedWidth(238);
-        auto* layoutLateral = new QVBoxLayout(lateral);
-        layoutLateral->setContentsMargins(17, 22, 17, 16);
-        layoutLateral->setSpacing(7);
+        auto* divisor = new QSplitter(Qt::Horizontal, raiz);
+        divisor->setObjectName(QStringLiteral("splitter"));
+        divisor->setHandleWidth(1);
+        divisor->setChildrenCollapsible(false);
 
-        auto* marca = new QFrame(lateral);
-        auto* layoutMarca = new QHBoxLayout(marca);
-        layoutMarca->setContentsMargins(2, 0, 0, 0);
-        auto* icono = new QLabel(QStringLiteral("V"), marca);
-        icono->setObjectName(QStringLiteral("IconoMarca"));
-        icono->setAlignment(Qt::AlignCenter);
-        icono->setFixedSize(38, 38);
-        auto* nombre = new QLabel(QStringLiteral("Vesta"), marca);
-        nombre->setObjectName(QStringLiteral("MarcaVesta"));
-        auto* subtitulo = new QLabel(T(QStringLiteral("ANIME TRACKER")), marca);
-        subtitulo->setObjectName(QStringLiteral("SubtituloMarca"));
-        auto* textosMarca = new QVBoxLayout;
-        textosMarca->setContentsMargins(0, 0, 0, 0);
-        textosMarca->setSpacing(0);
-        textosMarca->addWidget(nombre);
-        textosMarca->addWidget(subtitulo);
-        layoutMarca->addWidget(icono);
-        layoutMarca->addLayout(textosMarca, 1);
-        layoutLateral->addWidget(marca);
-        layoutLateral->addSpacing(20);
-
-        auto* general = new QLabel(QStringLiteral("GENERAL"), lateral);
-        general->setObjectName(QStringLiteral("EtiquetaGrupoNavegacion"));
-        layoutLateral->addWidget(general);
-
-        navegacion_ = new QTreeWidget(lateral);
+        navegacion_ = new QTreeWidget(divisor);
         navegacion_->setObjectName(QStringLiteral("NavegacionPrincipal"));
+        navegacion_->setProperty("themed", true);
+        navegacion_->setFixedWidth(200);
         navegacion_->setHeaderHidden(true);
-        navegacion_->setIndentation(18);
+        navegacion_->setIndentation(0);
         navegacion_->setRootIsDecorated(false);
         navegacion_->setFrameShape(QFrame::NoFrame);
         navegacion_->setUniformRowHeights(true);
         navegacion_->setExpandsOnDoubleClick(false);
+        navegacion_->setIconSize(QSize(20, 20));
+        navegacion_->setItemDelegate(new DelegadoNavegacion(navegacion_));
 
-        AgregarNavegacion(T(QStringLiteral("⌂   Inicio")), QStringLiteral("NavegacionInicio"), Inicio);
-        AgregarNavegacion(T(QStringLiteral("⌕   Buscar")), QStringLiteral("NavegacionBusqueda"), Busqueda);
-        AgregarNavegacion(T(QStringLiteral("▤   Lista de anime")), QStringLiteral("NavegacionListaAnime"), Lista);
+        const auto agregarSeparadorNavegacion = [this]()
+        {
+            auto* separador = new QTreeWidgetItem(navegacion_);
+            separador->setDisabled(true);
+            separador->setFlags(separador->flags() & ~Qt::ItemIsSelectable);
+            separador->setSizeHint(0, QSize(0, 16));
+            separador->setData(0, RolSeparador, true);
+        };
+
+        AgregarNavegacion(QStringLiteral("Inicio"), QStringLiteral("NavegacionInicio"), Inicio);
+        AgregarNavegacion(QStringLiteral("Buscar"), QStringLiteral("NavegacionBusqueda"), Busqueda);
+        agregarSeparadorNavegacion();
+        AgregarNavegacion(QStringLiteral("Lista de anime"), QStringLiteral("NavegacionListaAnime"), Lista);
         auto* lista = navegacion_->topLevelItem(navegacion_->topLevelItemCount() - 1);
         lista->setExpanded(true);
-        AgregarNavegacion(T(QStringLiteral("Viendo")), QStringLiteral("NavegacionListaViendo"), Lista, lista, 0);
+        AgregarNavegacion(QStringLiteral("Viendo"), QStringLiteral("NavegacionListaViendo"), Lista, lista, 0);
         AgregarNavegacion(
-            T(QStringLiteral("Completado")), QStringLiteral("NavegacionListaCompletado"), Lista, lista, 1);
-        AgregarNavegacion(T(QStringLiteral("En espera")), QStringLiteral("NavegacionListaEnEspera"), Lista, lista, 2);
+            QStringLiteral("Completado"), QStringLiteral("NavegacionListaCompletado"), Lista, lista, 1);
         AgregarNavegacion(
-            T(QStringLiteral("Abandonado")), QStringLiteral("NavegacionListaAbandonado"), Lista, lista, 3);
-        AgregarNavegacion(T(QStringLiteral("Por ver")), QStringLiteral("NavegacionListaPorVer"), Lista, lista, 4);
-        AgregarNavegacion(T(QStringLiteral("◷   Historial")), QStringLiteral("NavegacionHistorial"), Historial);
-        AgregarNavegacion(T(QStringLiteral("▣   Biblioteca")), QStringLiteral("NavegacionBiblioteca"), Biblioteca);
+            QStringLiteral("En espera"), QStringLiteral("NavegacionListaEnEspera"), Lista, lista, 2);
         AgregarNavegacion(
-            T(QStringLiteral("⇩   Torrents")), QStringLiteral("NavegacionTorrents"), Torrents, nullptr, -1, false);
-        AgregarNavegacion(T(QStringLiteral("◉   Perfil")), QStringLiteral("NavegacionPerfil"), Perfil);
+            QStringLiteral("Abandonado"), QStringLiteral("NavegacionListaAbandonado"), Lista, lista, 3);
+        AgregarNavegacion(QStringLiteral("Por ver"), QStringLiteral("NavegacionListaPorVer"), Lista, lista, 4);
+        AgregarNavegacion(QStringLiteral("Historial"), QStringLiteral("NavegacionHistorial"), Historial);
+        agregarSeparadorNavegacion();
+        AgregarNavegacion(QStringLiteral("Biblioteca"), QStringLiteral("NavegacionBiblioteca"), Biblioteca);
+        AgregarNavegacion(
+            QStringLiteral("Torrents"), QStringLiteral("NavegacionTorrents"), Torrents, nullptr, -1, false);
+        AgregarNavegacion(QStringLiteral("Perfil"), QStringLiteral("NavegacionPerfil"), Perfil);
+        agregarSeparadorNavegacion();
+        AgregarNavegacion(
+            QStringLiteral("Monitor multimedia"), QStringLiteral("NavegacionActividad"), Actividad);
 
-        auto* separador = new QTreeWidgetItem(navegacion_);
-        separador->setText(0, T(QStringLiteral("SISTEMA")));
-        separador->setDisabled(true);
-        separador->setFlags(separador->flags() & ~Qt::ItemIsSelectable);
-        separador->setSizeHint(0, QSize(0, 30));
-        AgregarNavegacion(
-            T(QStringLiteral("◎   Monitor multimedia")), QStringLiteral("NavegacionActividad"), Actividad);
-        layoutLateral->addWidget(navegacion_, 1);
-
-        auto* cuenta = new QFrame(lateral);
-        cuenta->setObjectName(QStringLiteral("TarjetaPerfilLateral"));
-        auto* layoutCuenta = new QHBoxLayout(cuenta);
-        layoutCuenta->setContentsMargins(10, 9, 10, 9);
-        auto* avatar = new QLabel(QStringLiteral("V"), cuenta);
-        avatar->setObjectName(QStringLiteral("AvatarLateral"));
-        avatar->setAlignment(Qt::AlignCenter);
-        avatar->setFixedSize(34, 34);
-        auto* datosCuenta = new QVBoxLayout;
-        datosCuenta->setContentsMargins(0, 0, 0, 0);
-        auto* nombreCuenta = new QLabel(T(QStringLiteral("Biblioteca local")), cuenta);
-        nombreCuenta->setObjectName(QStringLiteral("NombrePerfilLateral"));
-        auto* detalleCuenta = new QLabel(T(QStringLiteral("Cuenta local")), cuenta);
-        detalleCuenta->setObjectName(QStringLiteral("DetallePerfilLateral"));
-        datosCuenta->addWidget(nombreCuenta);
-        datosCuenta->addWidget(detalleCuenta);
-        layoutCuenta->addWidget(avatar);
-        layoutCuenta->addLayout(datosCuenta, 1);
-        layoutLateral->addWidget(cuenta);
-        auto* version = new QLabel(QStringLiteral("Vesta 0.1.0"), lateral);
-        version->setObjectName(QStringLiteral("VersionAplicacion"));
-        layoutLateral->addWidget(version);
-
-        auto* zona = new QWidget(raiz);
+        auto* zona = new QWidget(divisor);
         auto* layoutZona = new QVBoxLayout(zona);
         layoutZona->setContentsMargins(0, 0, 0, 0);
         layoutZona->setSpacing(0);
 
-        auto* superior = new QFrame(zona);
-        superior->setObjectName(QStringLiteral("BarraSuperior"));
-        auto* layoutSuperior = new QHBoxLayout(superior);
-        layoutSuperior->setContentsMargins(22, 13, 24, 13);
-        layoutSuperior->setSpacing(8);
-        auto* menuAplicacion = new QMenu(superior);
+        auto* menuAplicacion = new QMenu(barraHerramientas);
         menuAplicacion->setObjectName(QStringLiteral("MenuAplicacion"));
         auto* menuArchivo = menuAplicacion->addMenu(T(QStringLiteral("Archivo")));
         menuArchivo->setObjectName(QStringLiteral("MenuArchivo"));
@@ -453,9 +485,8 @@ namespace Aplicacion
             accion->setObjectName(nombre);
             return accion;
         };
-        auto* accionInicio = agregarAccionNavegacion(T(QStringLiteral("Inicio")), QStringLiteral("AccionInicio"));
-        auto* accionBusqueda =
-            agregarAccionNavegacion(T(QStringLiteral("Buscar anime")), QStringLiteral("AccionBuscar"));
+        auto* accionInicio = agregarAccionNavegacion(QStringLiteral("Inicio"), QStringLiteral("AccionInicio"));
+        auto* accionBusqueda = agregarAccionNavegacion(QStringLiteral("Buscar anime"), QStringLiteral("AccionBuscar"));
         auto* menuLista = menuNavegacion->addMenu(T(QStringLiteral("Lista de anime")));
         menuLista->setObjectName(QStringLiteral("MenuListaAnime"));
         const QStringList nombresEstados{T(QStringLiteral("Viendo")),
@@ -469,72 +500,91 @@ namespace Aplicacion
             accion->setObjectName(QStringLiteral("AccionLista%1").arg(indice));
             connect(accion, &QAction::triggered, this, [this, indice]() { CambiarPagina(Lista, indice); });
         }
-        auto* accionHistorial =
-            agregarAccionNavegacion(T(QStringLiteral("Historial")), QStringLiteral("AccionHistorial"));
-        auto* accionBiblioteca =
-            agregarAccionNavegacion(T(QStringLiteral("Biblioteca")), QStringLiteral("AccionBiblioteca"));
-        auto* accionMonitor =
-            agregarAccionNavegacion(T(QStringLiteral("Monitor multimedia")), QStringLiteral("AccionMonitor"));
+        auto* accionHistorial = agregarAccionNavegacion(QStringLiteral("Historial"), QStringLiteral("AccionHistorial"));
+        auto* accionBiblioteca = agregarAccionNavegacion(QStringLiteral("Biblioteca"), QStringLiteral("AccionBiblioteca"));
+        auto* accionMonitor = agregarAccionNavegacion(
+            QStringLiteral("Monitor multimedia"), QStringLiteral("AccionMonitor"));
 
         auto* menuHerramientas = menuAplicacion->addMenu(T(QStringLiteral("Herramientas")));
         menuHerramientas->setObjectName(QStringLiteral("MenuHerramientas"));
         accionSincronizarAniList_ = menuHerramientas->addAction(T(QStringLiteral("Sincronizar")));
         accionSincronizarAniList_->setObjectName(QStringLiteral("AccionSincronizarMenu"));
+        accionSincronizarAniList_->setIcon(Tema::Icono(QStringLiteral("sync")));
         accionSincronizarAniList_->setEnabled(false);
         _accionPerfilMenu_ = menuHerramientas->addAction(T(QStringLiteral("Perfil")));
         _accionPerfilMenu_->setObjectName(QStringLiteral("AccionPerfilMenu"));
+        _accionPerfilMenu_->setIcon(Tema::Icono(QStringLiteral("account_circle")));
         _accionPerfilMenu_->setEnabled(false);
         auto* accionConfiguracionMenu = menuHerramientas->addAction(T(QStringLiteral("Configuración...")));
         accionConfiguracionMenu->setObjectName(QStringLiteral("AccionConfiguracionMenu"));
+        accionConfiguracionMenu->setIcon(Tema::Icono(QStringLiteral("settings")));
 
         auto* menuAyuda = menuAplicacion->addMenu(T(QStringLiteral("Ayuda")));
         menuAyuda->setObjectName(QStringLiteral("MenuAyuda"));
         auto* accionAcercaDe = menuAyuda->addAction(T(QStringLiteral("Acerca de Vesta")));
         accionAcercaDe->setObjectName(QStringLiteral("AccionAcercaDe"));
 
-        auto* botonMenu = new QToolButton(superior);
+        auto* botonMenu = new QToolButton(barraHerramientas);
         botonMenu->setObjectName(QStringLiteral("MenuPrincipal"));
-        botonMenu->setText(QStringLiteral("☰"));
+        botonMenu->setIcon(Tema::Icono(QStringLiteral("menu")));
         botonMenu->setToolTip(T(QStringLiteral("Menú de Vesta")));
-        botonMenu->setFixedSize(38, 34);
+        botonMenu->setFixedSize(32, 32);
         botonMenu->setPopupMode(QToolButton::InstantPopup);
         botonMenu->setMenu(menuAplicacion);
-        layoutSuperior->addWidget(botonMenu);
-        botonAtras_ = new QPushButton(QStringLiteral("‹"), superior);
+        barraHerramientas->addWidget(botonMenu);
+
+        botonAtras_ = new QPushButton(barraHerramientas);
         botonAtras_->setObjectName(QStringLiteral("NavegarAtras"));
+        botonAtras_->setIcon(Tema::Icono(QStringLiteral("arrow_back")));
         botonAtras_->setToolTip(T(QStringLiteral("Atrás")));
-        botonAtras_->setFixedSize(34, 34);
-        botonAdelante_ = new QPushButton(QStringLiteral("›"), superior);
+        botonAtras_->setFixedSize(32, 32);
+        botonAtras_->setFlat(true);
+        botonAdelante_ = new QPushButton(barraHerramientas);
         botonAdelante_->setObjectName(QStringLiteral("NavegarAdelante"));
+        botonAdelante_->setIcon(Tema::Icono(QStringLiteral("arrow_forward")));
         botonAdelante_->setToolTip(T(QStringLiteral("Adelante")));
-        botonAdelante_->setFixedSize(34, 34);
-        layoutSuperior->addWidget(botonAtras_);
-        layoutSuperior->addWidget(botonAdelante_);
-        busquedaGlobal_ = new QLineEdit(superior);
+        botonAdelante_->setFixedSize(32, 32);
+        botonAdelante_->setFlat(true);
+        barraHerramientas->addWidget(botonAtras_);
+        barraHerramientas->addWidget(botonAdelante_);
+
+        busquedaGlobal_ = new QLineEdit(barraHerramientas);
         busquedaGlobal_->setObjectName(QStringLiteral("BusquedaGlobal"));
         busquedaGlobal_->setPlaceholderText(T(QStringLiteral("Buscar anime...")));
         busquedaGlobal_->setClearButtonEnabled(true);
         busquedaGlobal_->setMaximumWidth(460);
-        layoutSuperior->addSpacing(8);
-        layoutSuperior->addWidget(busquedaGlobal_, 1);
-        layoutSuperior->addStretch();
+        barraHerramientas->addWidget(busquedaGlobal_);
 
-        botonSincronizarAniList_ = new QPushButton(T(QStringLiteral("Sincronizar")), superior);
+        auto* expansor = new QWidget(barraHerramientas);
+        expansor->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+        barraHerramientas->addWidget(expansor);
+
+        botonSincronizarAniList_ = new QPushButton(T(QStringLiteral("Sincronizar")), barraHerramientas);
         botonSincronizarAniList_->setObjectName(QStringLiteral("SincronizarCuenta"));
+        botonSincronizarAniList_->setIcon(Tema::Icono(QStringLiteral("sync")));
         botonSincronizarAniList_->setEnabled(false);
         botonSincronizarAniList_->setToolTip(T(QStringLiteral("Conecta una cuenta de AniList para sincronizar.")));
-        auto* ajustes = new QPushButton(QStringLiteral("⚙"), superior);
+        botonSincronizarAniList_->setFlat(true);
+        barraHerramientas->addWidget(botonSincronizarAniList_);
+
+        auto* ajustes = new QPushButton(barraHerramientas);
         ajustes->setObjectName(QStringLiteral("AbrirConfiguracion"));
-        ajustes->setToolTip(QStringLiteral("Configuración"));
-        ajustes->setFixedSize(36, 36);
-        _botonPerfil_ = new QPushButton(QStringLiteral("V"), superior);
+        ajustes->setIcon(Tema::Icono(QStringLiteral("settings")));
+        ajustes->setToolTip(T(QStringLiteral("Configuración")));
+        ajustes->setAccessibleName(T(QStringLiteral("Configuración")));
+        ajustes->setFixedSize(32, 32);
+        ajustes->setFlat(true);
+        barraHerramientas->addWidget(ajustes);
+
+        _botonPerfil_ = new QPushButton(barraHerramientas);
         _botonPerfil_->setObjectName(QStringLiteral("AbrirPerfil"));
+        _botonPerfil_->setIcon(Tema::Icono(QStringLiteral("account_circle")));
         _botonPerfil_->setToolTip(T(QStringLiteral("Perfil")));
-        _botonPerfil_->setFixedSize(36, 36);
+        _botonPerfil_->setAccessibleName(T(QStringLiteral("Perfil")));
+        _botonPerfil_->setFixedSize(32, 32);
+        _botonPerfil_->setFlat(true);
         _botonPerfil_->setEnabled(false);
-        layoutSuperior->addWidget(botonSincronizarAniList_);
-        layoutSuperior->addWidget(ajustes);
-        layoutSuperior->addWidget(_botonPerfil_);
+        barraHerramientas->addWidget(_botonPerfil_);
 
         paginas_ = new QStackedWidget(zona);
         paginas_->setObjectName(QStringLiteral("PaginasPrincipales"));
@@ -545,15 +595,17 @@ namespace Aplicacion
         paginas_->addWidget(CrearPaginaBiblioteca());
         paginas_->addWidget(
             CrearPaginaMarcador(QStringLiteral("PaginaTorrents"),
-                                T(QStringLiteral("Torrents")),
-                                T(QStringLiteral("Espacio reservado para la gestión de descargas.")),
+                                QStringLiteral("Torrents"),
+                                QStringLiteral("Espacio reservado para la gestión de descargas."),
                                 {QStringLiteral("Descargas|Cola y estado de las descargas."),
                                  QStringLiteral("Filtros|Reglas para localizar contenido compartido.")}));
         paginas_->addWidget(CrearPaginaPerfil());
         paginas_->addWidget(CrearPaginaActividad());
+        layoutZona->addWidget(paginas_, 1);
 
-        auto* reproduccion = new QFrame(zona);
+        auto* reproduccion = new QFrame(raiz);
         reproduccion->setObjectName(QStringLiteral("PanelReproduccionActual"));
+        reproduccion->setProperty("themed", true);
         auto* layoutReproduccion = new QHBoxLayout(reproduccion);
         layoutReproduccion->setContentsMargins(20, 8, 20, 8);
         layoutReproduccion->setSpacing(12);
@@ -582,14 +634,16 @@ namespace Aplicacion
         connect(abrirMonitorReproduccion, &QPushButton::clicked, this,
             [this]() { CambiarPagina(Actividad); });
 
-        layoutZona->addWidget(superior);
-        layoutZona->addWidget(paginas_, 1);
-        layoutZona->addWidget(reproduccion);
-        layoutRaiz->addWidget(lateral);
-        layoutRaiz->addWidget(zona, 1);
+        divisor->addWidget(navegacion_);
+        divisor->addWidget(zona);
+        divisor->setStretchFactor(1, 1);
+        divisor->setSizes({200, 1160});
+        layoutRaiz->addWidget(divisor, 1);
+        layoutRaiz->addWidget(reproduccion);
         setCentralWidget(raiz);
 
-
+        statusBar()->setObjectName(QStringLiteral("statusbar"));
+        statusBar()->setSizeGripEnabled(false);
 
         if (auto* boton = findChild<QToolButton*>(QStringLiteral("ExportarHistorial"));
             boton && boton->menu() && !boton->menu()->actions().isEmpty())
