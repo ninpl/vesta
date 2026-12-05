@@ -870,7 +870,8 @@ namespace Aplicacion
             else if (identificador == QStringLiteral("NavegacionHistorial")) nombreIcono = QStringLiteral("history");
             else if (identificador == QStringLiteral("NavegacionBiblioteca")) nombreIcono = QStringLiteral("folder");
             else if (identificador == QStringLiteral("NavegacionTorrents")) nombreIcono = QStringLiteral("rss_feed");
-            else if (identificador == QStringLiteral("NavegacionPerfil")) nombreIcono = QStringLiteral("account_circle");
+            else if (identificador == QStringLiteral("NavegacionPerfil"))
+                nombreIcono = QStringLiteral("account_circle");
             else if (identificador == QStringLiteral("NavegacionActividad")) nombreIcono = QStringLiteral("bar_chart");
             if (!nombreIcono.isEmpty()) item->setIcon(0, Tema::Icono(nombreIcono));
         }
