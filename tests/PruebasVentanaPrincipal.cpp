@@ -238,19 +238,17 @@ int main(int argc, char* argv[])
         auto* agregarMagnetTorrents = ventana.findChild<QPushButton*>(QStringLiteral("AgregarMagnetTorrents"));
         auto* tablaTorrents = ventana.findChild<QTableWidget*>(QStringLiteral("TablaTorrents"));
         auto* estadoVacioTorrents = ventana.findChild<QLabel*>(QStringLiteral("EstadoVacioTorrents"));
-        correcto &= Comprobar(paginaTorrents && busquedaTorrents && !busquedaTorrents->isEnabled() &&
-                                  filtroTorrents && !filtroTorrents->isEnabled() && ejecutarBusquedaTorrents &&
-                                  !ejecutarBusquedaTorrents->isEnabled() && agregarMagnetTorrents &&
-                                  !agregarMagnetTorrents->isEnabled() && tablaTorrents &&
-                                  tablaTorrents->rowCount() == 0 && tablaTorrents->columnCount() == 5 &&
-                                  estadoVacioTorrents,
-                              "Crear la interfaz de Torrents sin habilitar búsquedas ni transferencias inexistentes");
+        correcto &= Comprobar(
+            paginaTorrents && busquedaTorrents && !busquedaTorrents->isEnabled() && filtroTorrents &&
+                !filtroTorrents->isEnabled() && ejecutarBusquedaTorrents && !ejecutarBusquedaTorrents->isEnabled() &&
+                agregarMagnetTorrents && !agregarMagnetTorrents->isEnabled() && tablaTorrents &&
+                tablaTorrents->rowCount() == 0 && tablaTorrents->columnCount() == 5 && estadoVacioTorrents,
+            "Crear la interfaz de Torrents sin habilitar búsquedas ni transferencias inexistentes");
 
         if (navegacion && paginas && torrents)
         {
             navegacion->setCurrentItem(torrents);
-            correcto &= Comprobar(paginas->currentIndex() == 5,
-                                  "Abrir Torrents desde la navegación principal");
+            correcto &= Comprobar(paginas->currentIndex() == 5, "Abrir Torrents desde la navegación principal");
             navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionInicio")));
         }
 

@@ -471,8 +471,7 @@ namespace Aplicacion
         AgregarNavegacion(QStringLiteral("Historial"), QStringLiteral("NavegacionHistorial"), Historial);
         agregarSeparadorNavegacion();
         AgregarNavegacion(QStringLiteral("Biblioteca"), QStringLiteral("NavegacionBiblioteca"), Biblioteca);
-        AgregarNavegacion(
-            QStringLiteral("Torrents"), QStringLiteral("NavegacionTorrents"), Torrents);
+        AgregarNavegacion(QStringLiteral("Torrents"), QStringLiteral("NavegacionTorrents"), Torrents);
         AgregarNavegacion(QStringLiteral("Perfil"), QStringLiteral("NavegacionPerfil"), Perfil);
         agregarSeparadorNavegacion();
         AgregarNavegacion(QStringLiteral("Monitor multimedia"), QStringLiteral("NavegacionActividad"), Actividad);
@@ -609,8 +608,7 @@ namespace Aplicacion
         paginas_->addWidget(CrearPaginaLista());
         paginas_->addWidget(CrearPaginaHistorial());
         paginas_->addWidget(CrearPaginaBiblioteca());
-        paginas_->addWidget(
-            CrearPaginaTorrents());
+        paginas_->addWidget(CrearPaginaTorrents());
         paginas_->addWidget(CrearPaginaPerfil());
         paginas_->addWidget(CrearPaginaActividad());
         layoutZona->addWidget(paginas_, 1);
@@ -1326,7 +1324,8 @@ namespace Aplicacion
         layout->setSpacing(16);
         layout->addWidget(CrearEncabezado(
             QStringLiteral("Torrents"),
-            QStringLiteral("Interfaz prevista para buscar publicaciones, organizar la cola y seguir las transferencias."),
+            QStringLiteral(
+                "Interfaz prevista para buscar publicaciones, organizar la cola y seguir las transferencias."),
             pagina));
 
         auto* estadoMotor = new QFrame(pagina);
@@ -1344,8 +1343,9 @@ namespace Aplicacion
         auto* tituloEstado = new QLabel(T(QStringLiteral("Cliente BitTorrent no integrado")), estadoMotor);
         tituloEstado->setObjectName(QStringLiteral("TituloEstadoMotorTorrents"));
         auto* descripcionEstado = new QLabel(
-            T(QStringLiteral("Vesta todavía no integra un cliente BitTorrent. Esta página muestra su estructura prevista; "
-                             "no se realizan búsquedas ni transferencias.")),
+            T(QStringLiteral(
+                "Vesta todavía no integra un cliente BitTorrent. Esta página muestra su estructura prevista; "
+                "no se realizan búsquedas ni transferencias.")),
             estadoMotor);
         descripcionEstado->setObjectName(QStringLiteral("DescripcionEstadoMotorTorrents"));
         descripcionEstado->setWordWrap(true);
@@ -1405,7 +1405,8 @@ namespace Aplicacion
         auto* disposicionVacio = new QVBoxLayout(vacio);
         disposicionVacio->setContentsMargins(24, 20, 24, 20);
         auto* estadoVacio = new QLabel(
-            T(QStringLiteral("Las publicaciones y transferencias aparecerán aquí cuando se integre un cliente BitTorrent.")),
+            T(QStringLiteral(
+                "Las publicaciones y transferencias aparecerán aquí cuando se integre un cliente BitTorrent.")),
             vacio);
         estadoVacio->setObjectName(QStringLiteral("EstadoVacioTorrents"));
         estadoVacio->setAlignment(Qt::AlignCenter);
@@ -1415,14 +1416,13 @@ namespace Aplicacion
         disposicionVacio->addStretch();
         contenido->addWidget(vacio);
 
-        auto* tabla = CrearTabla(
-            QStringLiteral("TablaTorrents"),
-            {QStringLiteral("Publicación"),
-             QStringLiteral("Anime"),
-             QStringLiteral("Tamaño"),
-             QStringLiteral("Estado"),
-             QStringLiteral("Progreso")},
-            contenido);
+        auto* tabla = CrearTabla(QStringLiteral("TablaTorrents"),
+                                 {QStringLiteral("Publicación"),
+                                  QStringLiteral("Anime"),
+                                  QStringLiteral("Tamaño"),
+                                  QStringLiteral("Estado"),
+                                  QStringLiteral("Progreso")},
+                                 contenido);
         tabla->setSelectionMode(QAbstractItemView::NoSelection);
         tabla->setFocusPolicy(Qt::NoFocus);
         contenido->addWidget(tabla);
