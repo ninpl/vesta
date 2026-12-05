@@ -845,7 +845,35 @@ namespace Aplicacion
         item->setData(0, RolIdentificador, identificador);
         item->setData(0, RolPagina, pagina);
         item->setData(0, RolEstado, estadoLista);
-        item->setSizeHint(0, QSize(0, padre ? 29 : 34));
+        item->setSizeHint(0, QSize(0, 32));
+        if (padre)
+        {
+            item->setIcon(0, Tema::Icono(QStringLiteral("empty")));
+            item->setData(0, RolHijo, true);
+            item->setData(0, RolUltimoHijo, estadoLista == 4);
+            int contador = 0;
+            for (const auto& entrada : listaAnime_.Entradas())
+                if (static_cast<int>(entrada.estado) == estadoLista) ++contador;
+            item->setData(0, RolContador, contador);
+        }
+        else
+        {
+            QFont fuente = item->font(0);
+            fuente.setPointSize(10);
+            fuente.setWeight(QFont::DemiBold);
+            item->setFont(0, fuente);
+
+            QString nombreIcono;
+            if (identificador == QStringLiteral("NavegacionInicio")) nombreIcono = QStringLiteral("home");
+            else if (identificador == QStringLiteral("NavegacionBusqueda")) nombreIcono = QStringLiteral("search");
+            else if (identificador == QStringLiteral("NavegacionListaAnime")) nombreIcono = QStringLiteral("list_alt");
+            else if (identificador == QStringLiteral("NavegacionHistorial")) nombreIcono = QStringLiteral("history");
+            else if (identificador == QStringLiteral("NavegacionBiblioteca")) nombreIcono = QStringLiteral("folder");
+            else if (identificador == QStringLiteral("NavegacionTorrents")) nombreIcono = QStringLiteral("rss_feed");
+            else if (identificador == QStringLiteral("NavegacionPerfil")) nombreIcono = QStringLiteral("account_circle");
+            else if (identificador == QStringLiteral("NavegacionActividad")) nombreIcono = QStringLiteral("bar_chart");
+            if (!nombreIcono.isEmpty()) item->setIcon(0, Tema::Icono(nombreIcono));
+        }
         if (!disponible)
         {
             item->setDisabled(true);
