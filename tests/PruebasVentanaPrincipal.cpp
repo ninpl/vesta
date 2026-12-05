@@ -3,8 +3,8 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QDialog>
-#include <QFrame>
 #include <QDialogButtonBox>
+#include <QFrame>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
@@ -15,8 +15,8 @@
 #include <QPushButton>
 #include <QSplitter>
 #include <QStackedWidget>
-#include <QTableWidget>
 #include <QTabWidget>
+#include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QToolBar>
@@ -248,8 +248,7 @@ int main(int argc, char* argv[])
         auto* tablaTransferenciasTorrents =
             ventana.findChild<QTableWidget*>(QStringLiteral("TablaTransferenciasTorrents"));
         auto* tablaColaTorrents = ventana.findChild<QTableWidget*>(QStringLiteral("TablaColaTorrents"));
-        auto* tablaCompletadosTorrents =
-            ventana.findChild<QTableWidget*>(QStringLiteral("TablaCompletadosTorrents"));
+        auto* tablaCompletadosTorrents = ventana.findChild<QTableWidget*>(QStringLiteral("TablaCompletadosTorrents"));
         auto* estadoTransferenciasTorrents =
             ventana.findChild<QWidget*>(QStringLiteral("EstadoTransferenciasTorrents"));
         auto* pausarTodoTorrents = ventana.findChild<QAction*>(QStringLiteral("PausarTodoTorrents"));
@@ -267,7 +266,8 @@ int main(int argc, char* argv[])
                 pestanasTorrents->tabText(3) == QStringLiteral("Completados") && panelDetallesTorrent &&
                 tablaTransferenciasTorrents && tablaColaTorrents && tablaCompletadosTorrents &&
                 estadoTransferenciasTorrents && pausarTodoTorrents && !pausarTodoTorrents->isEnabled(),
-            "Crear las zonas de Torrents (búsqueda, detalles, transferencias, cola y completados) como placeholders sin backend");
+            "Crear las zonas de Torrents (búsqueda, detalles, transferencias, cola y completados) como placeholders "
+            "sin backend");
 
         if (navegacion && paginas && torrents)
         {

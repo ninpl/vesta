@@ -47,9 +47,9 @@
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QStyledItemDelegate>
+#include <QTabWidget>
 #include <QTableWidget>
 #include <QTableWidgetItem>
-#include <QTabWidget>
 #include <QToolBar>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -1472,8 +1472,7 @@ namespace Aplicacion
         auto* disposicionVacio = new QVBoxLayout(vacio);
         disposicionVacio->setContentsMargins(24, 20, 24, 20);
         auto* estadoVacio = new QLabel(
-            T(QStringLiteral("Los resultados de búsqueda aparecerán aquí cuando se conecte un proveedor.")),
-            vacio);
+            T(QStringLiteral("Los resultados de búsqueda aparecerán aquí cuando se conecte un proveedor.")), vacio);
         estadoVacio->setObjectName(QStringLiteral("EstadoVacioTorrents"));
         estadoVacio->setAlignment(Qt::AlignCenter);
         estadoVacio->setWordWrap(true);
@@ -1483,8 +1482,11 @@ namespace Aplicacion
         contenido->addWidget(vacio);
 
         auto* tabla = CrearTabla(QStringLiteral("TablaTorrents"),
-                                 {QStringLiteral("Publicación"), QStringLiteral("Anime"), QStringLiteral("Tamaño"),
-                                  QStringLiteral("Estado"), QStringLiteral("Progreso")},
+                                 {QStringLiteral("Publicación"),
+                                  QStringLiteral("Anime"),
+                                  QStringLiteral("Tamaño"),
+                                  QStringLiteral("Estado"),
+                                  QStringLiteral("Progreso")},
                                  contenido);
         tabla->setSelectionMode(QAbstractItemView::NoSelection);
         tabla->setFocusPolicy(Qt::NoFocus);
@@ -1499,9 +1501,8 @@ namespace Aplicacion
         auto* disposicionDetalles = new QVBoxLayout(panelDetalles);
         auto* formularioDetalles = new QFormLayout;
         formularioDetalles->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
-        const auto agregarDetalle = [panelDetalles, formularioDetalles](const QString& nombre,
-                                                                         const QString& etiqueta,
-                                                                         const QString& valor)
+        const auto agregarDetalle =
+            [panelDetalles, formularioDetalles](const QString& nombre, const QString& etiqueta, const QString& valor)
         {
             auto* campo = new QLabel(valor, panelDetalles);
             campo->setObjectName(nombre);
@@ -1515,7 +1516,8 @@ namespace Aplicacion
         agregarDetalle(QStringLiteral("DetalleSemillasTorrent"), QStringLiteral("Semillas:"), QStringLiteral("—"));
         agregarDetalle(QStringLiteral("DetalleClientesTorrent"), QStringLiteral("Clientes:"), QStringLiteral("—"));
         agregarDetalle(QStringLiteral("DetalleHashTorrent"), QStringLiteral("Identificador:"), QStringLiteral("—"));
-        agregarDetalle(QStringLiteral("DetalleRastreadoresTorrent"), QStringLiteral("Rastreadores:"), QStringLiteral("—"));
+        agregarDetalle(
+            QStringLiteral("DetalleRastreadoresTorrent"), QStringLiteral("Rastreadores:"), QStringLiteral("—"));
         disposicionDetalles->addLayout(formularioDetalles);
         auto* descripcionDetalle = new QLabel(
             T(QStringLiteral("Selecciona una publicación para consultar su descripción y los archivos incluidos.")),
@@ -1561,30 +1563,40 @@ namespace Aplicacion
             return paginaTabla;
         };
 
-        pestanas->addTab(
-            crearPestanaTabla(QStringLiteral("Transferencias"), QStringLiteral("PanelTransferenciasTorrents"),
-                              QStringLiteral("EstadoVacioTransferenciasTorrents"),
-                              QStringLiteral("Las descargas activas y sus velocidades aparecerán aquí."),
-                              QStringLiteral("TablaTransferenciasTorrents"),
-                              {QStringLiteral("Publicación"), QStringLiteral("Estado"), QStringLiteral("Progreso"),
-                               QStringLiteral("Descarga"), QStringLiteral("Subida"), QStringLiteral("Tiempo restante")}),
-            T(QStringLiteral("Transferencias")));
-        pestanas->addTab(
-            crearPestanaTabla(QStringLiteral("Cola de descargas"), QStringLiteral("PanelColaTorrents"),
-                              QStringLiteral("EstadoVacioColaTorrents"),
-                              QStringLiteral("Las publicaciones pendientes de descarga aparecerán aquí."),
-                              QStringLiteral("TablaColaTorrents"),
-                              {QStringLiteral("Posición"), QStringLiteral("Publicación"), QStringLiteral("Prioridad"),
-                               QStringLiteral("Añadido"), QStringLiteral("Estado")}),
-            T(QStringLiteral("Cola")));
-        pestanas->addTab(
-            crearPestanaTabla(QStringLiteral("Descargas completadas"), QStringLiteral("PanelCompletadosTorrents"),
-                              QStringLiteral("EstadoVacioCompletadosTorrents"),
-                              QStringLiteral("Las descargas finalizadas y su ubicación aparecerán aquí."),
-                              QStringLiteral("TablaCompletadosTorrents"),
-                              {QStringLiteral("Publicación"), QStringLiteral("Tamaño"), QStringLiteral("Completado"),
-                               QStringLiteral("Ubicación"), QStringLiteral("Compartido")}),
-            T(QStringLiteral("Completados")));
+        pestanas->addTab(crearPestanaTabla(QStringLiteral("Transferencias"),
+                                           QStringLiteral("PanelTransferenciasTorrents"),
+                                           QStringLiteral("EstadoVacioTransferenciasTorrents"),
+                                           QStringLiteral("Las descargas activas y sus velocidades aparecerán aquí."),
+                                           QStringLiteral("TablaTransferenciasTorrents"),
+                                           {QStringLiteral("Publicación"),
+                                            QStringLiteral("Estado"),
+                                            QStringLiteral("Progreso"),
+                                            QStringLiteral("Descarga"),
+                                            QStringLiteral("Subida"),
+                                            QStringLiteral("Tiempo restante")}),
+                         T(QStringLiteral("Transferencias")));
+        pestanas->addTab(crearPestanaTabla(QStringLiteral("Cola de descargas"),
+                                           QStringLiteral("PanelColaTorrents"),
+                                           QStringLiteral("EstadoVacioColaTorrents"),
+                                           QStringLiteral("Las publicaciones pendientes de descarga aparecerán aquí."),
+                                           QStringLiteral("TablaColaTorrents"),
+                                           {QStringLiteral("Posición"),
+                                            QStringLiteral("Publicación"),
+                                            QStringLiteral("Prioridad"),
+                                            QStringLiteral("Añadido"),
+                                            QStringLiteral("Estado")}),
+                         T(QStringLiteral("Cola")));
+        pestanas->addTab(crearPestanaTabla(QStringLiteral("Descargas completadas"),
+                                           QStringLiteral("PanelCompletadosTorrents"),
+                                           QStringLiteral("EstadoVacioCompletadosTorrents"),
+                                           QStringLiteral("Las descargas finalizadas y su ubicación aparecerán aquí."),
+                                           QStringLiteral("TablaCompletadosTorrents"),
+                                           {QStringLiteral("Publicación"),
+                                            QStringLiteral("Tamaño"),
+                                            QStringLiteral("Completado"),
+                                            QStringLiteral("Ubicación"),
+                                            QStringLiteral("Compartido")}),
+                         T(QStringLiteral("Completados")));
 
         layout->addWidget(pestanas, 1);
         auto* estadoTransferencias = new QFrame(zona);
