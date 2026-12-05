@@ -12,6 +12,14 @@ Este proceso se aplica a cada cambio de Vesta, incluidos los cambios pequeños. 
 
 ## 2. Durante la implementación
 
+### Correspondencia de interfaz
+
+- Contrastar cada página con su widget equivalente en el commit de Taiga fijado en \`AGENTS.md\` antes de editarla.
+- Mantener la barra contextual superior, sus controles y la separación del contenido como en \`PageWidget\`; respetar la distribución específica de cada página.
+- Crear zonas placeholder solo para componentes previstos y sin backend, marcando el estado pendiente y desactivando acciones no disponibles.
+- Añadir pruebas que comprueben las zonas de la interfaz y el estado de los controles todavía no implementados.
+
+
 ### Archivos e inclusiones
 
 - Añadir cada archivo nuevo al objetivo CMake que realmente lo compila.

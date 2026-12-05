@@ -81,3 +81,12 @@ El registro no debe impedir el arranque de la aplicación si el archivo no puede
 La configuración utiliza un archivo INI en el directorio de configuración del usuario. La clase de configuración expone operaciones explícitas de lectura, escritura, eliminación y sincronización; no entrega el objeto interno de Qt al resto de la aplicación.
 
 La geometría de la ventana principal se guarda al cerrarse y se restaura al iniciar.
+
+
+## 009 — Correspondencia visual con Taiga
+
+**Estado:** aceptada.
+
+La estructura y la experiencia visual de cada apartado de Vesta deben corresponderse con su equivalente en Taiga 2.0, usando el commit de referencia fijado en \`AGENTS.md\`. La revisión incluye navegación, barras contextuales, paneles, tablas, menús, controles y estados.
+
+La implementación sigue siendo código propio de Vesta. Se permite preparar con placeholders las zonas de funciones todavía no implementadas, siempre que indiquen su estado pendiente y las acciones permanezcan desactivadas. No se muestran resultados ni actividad inventados.

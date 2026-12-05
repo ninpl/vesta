@@ -12,6 +12,13 @@ Vesta es un gestor multimedia de escritorio desarrollado en C++23 y Qt 6. Taiga 
 
 Los archivos `src/Base/Tiempo.h` y `src/Base/Tiempo.cpp` ya existían en la base inicial y constan como adaptaciones de Taiga en `docs/ORIGEN_TAIGA.md`. Deben conservar sus avisos y procedencia mientras permanezcan en el proyecto; no establecen el método para desarrollar los módulos nuevos.
 
+## Correspondencia visual con Taiga
+
+- Cada sección de Vesta debe reproducir la interfaz de su equivalente en Taiga: navegación, distribución, barra contextual, paneles, tablas, menús, controles y estados.
+- Antes de modificar una página, inspeccionar su implementación en el commit de referencia fijado en este documento. Mantener la jerarquía y el comportamiento visual; adaptar únicamente lo necesario para la arquitectura y las funciones propias de Vesta.
+- Cuando Taiga deje un apartado como \`TODO\` o una función aún no tenga backend en Vesta, crear los paneles y zonas que puedan definirse con fundamento. Identificarlos como pendientes y mantener desactivadas las acciones sin implementación.
+- No simular resultados, transferencias, estadísticas ni estados funcionales que no procedan de datos reales.
+
 ## Método de desarrollo
 
 - Avanzar por secciones pequeñas y coherentes, sin generar de golpe módulos completos.

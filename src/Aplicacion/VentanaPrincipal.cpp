@@ -1020,29 +1020,33 @@ namespace Aplicacion
     {
         auto* pagina = new QWidget;
         pagina->setObjectName(QStringLiteral("PaginaBusqueda"));
-        auto* layout = new QVBoxLayout(pagina);
-        layout->setContentsMargins(30, 25, 30, 28);
-        layout->setSpacing(14);
-        layout->addWidget(
-            CrearEncabezado(T(QStringLiteral("Buscar anime")),
-                            T(QStringLiteral("Encuentra series y películas por título, temporada, tipo y estado.")),
-                            pagina));
-        auto* filtros = new QHBoxLayout;
-        _filtroAnioBusqueda_ = CrearFiltro(QStringLiteral("FiltroAnioBusqueda"), T(QStringLiteral("Año")), pagina);
+
+        auto* exterior = new QVBoxLayout(pagina);
+        exterior->setContentsMargins(0, 0, 0, 0);
+        exterior->setSpacing(0);
+
+        auto* barraSuperior = new QWidget(pagina);
+        barraSuperior->setObjectName(QStringLiteral("BarraPaginaBusqueda"));
+        auto* disposicionBarra = new QHBoxLayout(barraSuperior);
+        disposicionBarra->setContentsMargins(16, 8, 16, 8);
+        disposicionBarra->setSpacing(4);
+
+        _filtroAnioBusqueda_ = CrearFiltro(QStringLiteral("FiltroAnioBusqueda"), T(QStringLiteral("Año")), barraSuperior);
         _filtroAnioBusqueda_->setItemData(0, -1);
         _filtroTemporadaBusqueda_ =
-            CrearFiltro(QStringLiteral("FiltroTemporadaBusqueda"), T(QStringLiteral("Temporada")), pagina);
+            CrearFiltro(QStringLiteral("FiltroTemporadaBusqueda"), T(QStringLiteral("Temporada")), barraSuperior);
         _filtroTemporadaBusqueda_->setItemData(0, QString{});
-        _filtroTipoBusqueda_ = CrearFiltro(QStringLiteral("FiltroTipoBusqueda"), T(QStringLiteral("Tipo")), pagina);
+        _filtroTipoBusqueda_ = CrearFiltro(QStringLiteral("FiltroTipoBusqueda"), T(QStringLiteral("Tipo")), barraSuperior);
         _filtroTipoBusqueda_->setItemData(0, QString{});
         _filtroEstadoBusqueda_ =
-            CrearFiltro(QStringLiteral("FiltroEstadoBusqueda"), T(QStringLiteral("Estado")), pagina);
+            CrearFiltro(QStringLiteral("FiltroEstadoBusqueda"), T(QStringLiteral("Estado")), barraSuperior);
         _filtroEstadoBusqueda_->setItemData(0, QString{});
         _filtroListaBusqueda_ =
-            CrearFiltro(QStringLiteral("FiltroListaBusqueda"), T(QStringLiteral("Mi lista")), pagina);
+            CrearFiltro(QStringLiteral("FiltroListaBusqueda"), T(QStringLiteral("Mi lista")), barraSuperior);
         _filtroListaBusqueda_->setItemData(0, 0);
         _filtroListaBusqueda_->addItem(T(QStringLiteral("En mi lista")), 1);
         _filtroListaBusqueda_->addItem(T(QStringLiteral("Fuera de mi lista")), 2);
+
         for (QComboBox* filtro : {_filtroAnioBusqueda_,
                                   _filtroTemporadaBusqueda_,
                                   _filtroTipoBusqueda_,
@@ -1051,46 +1055,71 @@ namespace Aplicacion
         {
             filtro->setEnabled(false);
             connect(filtro, &QComboBox::currentIndexChanged, this, [this](int) { AplicarFiltrosBusqueda(); });
-            filtros->addWidget(filtro);
+            disposicionBarra->addWidget(filtro);
         }
-        filtros->addStretch();
-        filtros->addWidget(CrearBotonMenu(T(QStringLiteral("Ordenar")),
-                                          QStringLiteral("OrdenarBusqueda"),
-                                          {T(QStringLiteral("Título")),
-                                           T(QStringLiteral("Popularidad")),
-                                           T(QStringLiteral("Puntuación")),
-                                           T(QStringLiteral("Fecha de inicio"))},
-                                          pagina));
-        filtros->addWidget(CrearBotonMenu(T(QStringLiteral("Vista")),
-                                          QStringLiteral("VistaBusqueda"),
-                                          {T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))},
-                                          pagina));
-        filtros->addWidget(
-            CrearBotonMenu(T(QStringLiteral("Más")),
-                           QStringLiteral("MasBusqueda"),
-                           {T(QStringLiteral("Ocultar contenido adulto")), T(QStringLiteral("Restablecer filtros"))},
-                           pagina));
-        layout->addLayout(filtros);
+
+        auto* barraAcciones = new QToolBar(barraSuperior);
+        barraAcciones->setObjectName(QStringLiteral("BarraAccionesBusqueda"));
+        barraAcciones->setIconSize(QSize(18, 18));
+        barraAcciones->setMovable(false);
+        barraAcciones->setFloatable(false);
+        barraAcciones->addWidget(CrearBotonMenu(
+            T(QStringLiteral("Ordenar")),
+            QStringLiteral("OrdenarBusqueda"),
+            {T(QStringLiteral("Título")),
+             T(QStringLiteral("Popularidad")),
+             T(QStringLiteral("Puntuación")),
+             T(QStringLiteral("Fecha de inicio"))},
+            barraSuperior));
+        barraAcciones->addWidget(CrearBotonMenu(
+            T(QStringLiteral("Vista")),
+            QStringLiteral("VistaBusqueda"),
+            {T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))},
+            barraSuperior));
+        barraAcciones->addWidget(CrearBotonMenu(
+            T(QStringLiteral("Más")),
+            QStringLiteral("MasBusqueda"),
+            {T(QStringLiteral("Ocultar contenido adulto")), T(QStringLiteral("Restablecer filtros"))},
+            barraSuperior));
+        disposicionBarra->addStretch();
+        disposicionBarra->addWidget(barraAcciones);
+        exterior->addWidget(barraSuperior);
+
+        auto* separador = new QFrame(pagina);
+        separador->setObjectName(QStringLiteral("pageSeparator"));
+        separador->setProperty("themed", true);
+        separador->setFixedHeight(1);
+        exterior->addWidget(separador);
+
+        auto* contenido = new QWidget(pagina);
+        contenido->setObjectName(QStringLiteral("ContenidoPaginaBusqueda"));
+        auto* layout = new QVBoxLayout(contenido);
+        layout->setContentsMargins(30, 25, 30, 28);
+        layout->setSpacing(14);
+
         auto* accionesBusqueda = new QHBoxLayout;
         _etiquetaEstadoBusqueda =
-            new QLabel(T(QStringLiteral("Escribe un título en la barra superior para iniciar una búsqueda.")), pagina);
+            new QLabel(T(QStringLiteral("Escribe un título en la barra superior para iniciar una búsqueda.")), contenido);
         _etiquetaEstadoBusqueda->setObjectName(QStringLiteral("EstadoBusqueda"));
         accionesBusqueda->addWidget(_etiquetaEstadoBusqueda, 1);
-        _botonAgregarResultadoBusqueda = new QPushButton(T(QStringLiteral("Añadir a mi lista")), pagina);
+        _botonAgregarResultadoBusqueda = new QPushButton(T(QStringLiteral("Añadir a mi lista")), contenido);
         _botonAgregarResultadoBusqueda->setObjectName(QStringLiteral("AgregarResultadoBusqueda"));
         _botonAgregarResultadoBusqueda->setEnabled(false);
         accionesBusqueda->addWidget(_botonAgregarResultadoBusqueda);
         layout->addLayout(accionesBusqueda);
 
-        _tablaResultadosBusqueda = CrearTabla(QStringLiteral("ResultadosBusqueda"),
-                                              {T(QStringLiteral("Título")),
-                                               T(QStringLiteral("Tipo")),
-                                               T(QStringLiteral("Temporada")),
-                                               QStringLiteral("Episodios"),
-                                               T(QStringLiteral("Puntuación")),
-                                               T(QStringLiteral("Estado"))},
-                                              pagina);
+        _tablaResultadosBusqueda = CrearTabla(
+            QStringLiteral("ResultadosBusqueda"),
+            {T(QStringLiteral("Título")),
+             T(QStringLiteral("Tipo")),
+             T(QStringLiteral("Temporada")),
+             QStringLiteral("Episodios"),
+             T(QStringLiteral("Puntuación")),
+             T(QStringLiteral("Estado"))},
+            contenido);
         layout->addWidget(_tablaResultadosBusqueda, 1);
+        exterior->addWidget(contenido, 1);
+
         connect(
             _botonAgregarResultadoBusqueda, &QPushButton::clicked, this, &VentanaPrincipal::AgregarResultadoBusqueda);
         connect(_tablaResultadosBusqueda,
@@ -1103,7 +1132,6 @@ namespace Aplicacion
                 [this](int, int) { AgregarResultadoBusqueda(); });
         return pagina;
     }
-
     QWidget* VentanaPrincipal::CrearPaginaLista()
     {
         auto* pagina = new QWidget;

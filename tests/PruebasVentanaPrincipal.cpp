@@ -235,7 +235,9 @@ int main(int argc, char* argv[])
 
         auto* paginaTorrents = ventana.findChild<QWidget*>(QStringLiteral("PaginaTorrents"));
         auto* barraPaginaTorrents = ventana.findChild<QWidget*>(QStringLiteral("BarraPaginaTorrents"));
-        auto* separadorPaginaTorrents = ventana.findChild<QFrame*>(QStringLiteral("pageSeparator"));
+        auto* separadorPaginaTorrents = paginaTorrents
+                                            ? paginaTorrents->findChild<QFrame*>(QStringLiteral("pageSeparator"))
+                                            : nullptr;
         auto* busquedaTorrents = ventana.findChild<QLineEdit*>(QStringLiteral("BuscarTorrents"));
         auto* filtroTorrents = ventana.findChild<QComboBox*>(QStringLiteral("FiltroEstadoTorrents"));
         auto* ejecutarBusquedaTorrents = ventana.findChild<QPushButton*>(QStringLiteral("EjecutarBusquedaTorrents"));
@@ -304,7 +306,13 @@ int main(int argc, char* argv[])
             }
             navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionBusqueda")));
             correcto &= Comprobar(paginas->currentIndex() == 1, "Navegar a Buscar");
-            correcto &= Comprobar(ventana.findChild<QTableWidget*>(QStringLiteral("ResultadosBusqueda")) &&
+            auto* paginaBusqueda = ventana.findChild<QWidget*>(QStringLiteral("PaginaBusqueda"));
+            correcto &= Comprobar(paginaBusqueda &&
+                                      paginaBusqueda->findChild<QWidget*>(QStringLiteral("BarraPaginaBusqueda")) &&
+                                      paginaBusqueda->findChild<QFrame*>(QStringLiteral("pageSeparator")) &&
+                                      paginaBusqueda->findChild<QWidget*>(QStringLiteral("ContenidoPaginaBusqueda")) &&
+                                      paginaBusqueda->findChild<QToolBar*>(QStringLiteral("BarraAccionesBusqueda")) &&
+                                      ventana.findChild<QTableWidget*>(QStringLiteral("ResultadosBusqueda")) &&
                                       ventana.findChild<QPushButton*>(QStringLiteral("AgregarResultadoBusqueda")) &&
                                       ventana.findChild<QLabel*>(QStringLiteral("EstadoBusqueda")) &&
                                       ventana.findChild<QToolButton*>(QStringLiteral("OrdenarBusqueda")) &&
@@ -315,7 +323,7 @@ int main(int argc, char* argv[])
                                       ventana.findChild<QComboBox*>(QStringLiteral("FiltroTipoBusqueda")) &&
                                       ventana.findChild<QComboBox*>(QStringLiteral("FiltroEstadoBusqueda")) &&
                                       ventana.findChild<QComboBox*>(QStringLiteral("FiltroListaBusqueda")),
-                                  "Crear filtros principales y tabla de resultados");
+                                  "Reproducir la barra contextual y la vista de resultados de Taiga");
 
             const QStringList ids{
                 QStringLiteral("NavegacionListaViendo"), QStringLiteral("NavegacionListaCompletado"),
