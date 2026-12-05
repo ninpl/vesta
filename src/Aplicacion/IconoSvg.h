@@ -15,8 +15,8 @@ namespace Aplicacion
         [[nodiscard]] QString key() const override;
         [[nodiscard]] QIconEngine* clone() const override;
         [[nodiscard]] QPixmap pixmap(const QSize& tamano, QIcon::Mode modo, QIcon::State estado) override;
-        [[nodiscard]] QPixmap scaledPixmap(
-            const QSize& tamano, QIcon::Mode modo, QIcon::State estado, qreal escala) override;
+        [[nodiscard]] QPixmap
+        scaledPixmap(const QSize& tamano, QIcon::Mode modo, QIcon::State estado, qreal escala) override;
         void paint(QPainter* pintor, const QRect& rectangulo, QIcon::Mode modo, QIcon::State estado) override;
 
     private:
@@ -28,4 +28,4 @@ namespace Aplicacion
         QIcon::State estado_{QIcon::Off};
         qreal escala_{};
     };
-}
+} // namespace Aplicacion

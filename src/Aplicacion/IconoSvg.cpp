@@ -17,14 +17,11 @@ namespace Aplicacion
             const QPalette paleta = QApplication::palette();
             switch (modo)
             {
-            case QIcon::Disabled:
-                return paleta.color(QPalette::Disabled, QPalette::Text);
+            case QIcon::Disabled: return paleta.color(QPalette::Disabled, QPalette::Text);
             case QIcon::Active:
-            case QIcon::Selected:
-                return paleta.color(QPalette::Active, QPalette::Text);
-            default:
-                return paleta.color(QPalette::Normal, QPalette::Text);
-            }
+            case QIcon::Selected: return paleta.color(QPalette::Active, QPalette::Text);
+            default: return paleta.color(QPalette::Normal, QPalette::Text);
+            } // namespace Aplicacion
         }
     }
 
@@ -48,21 +45,19 @@ namespace Aplicacion
         return scaledPixmap(tamano, modo, estado, 1.0);
     }
 
-    QPixmap IconoSvg::scaledPixmap(
-        const QSize& tamano, const QIcon::Mode modo, const QIcon::State estado, const qreal escala)
+    QPixmap
+    IconoSvg::scaledPixmap(const QSize& tamano, const QIcon::Mode modo, const QIcon::State estado, const qreal escala)
     {
         const QColor color = ObtenerColor(modo);
-        if (!pixmap_.isNull() && tamano_ == tamano && modo_ == modo && estado_ == estado &&
-            color_ == color && qFuzzyCompare(escala_, escala))
+        if (!pixmap_.isNull() && tamano_ == tamano && modo_ == modo && estado_ == estado && color_ == color &&
+            qFuzzyCompare(escala_, escala))
             return pixmap_;
 
         QFile archivo(QStringLiteral(":/icons/%1.svg").arg(nombre_));
-        if (!archivo.open(QIODevice::ReadOnly))
-            return {};
+        if (!archivo.open(QIODevice::ReadOnly)) return {};
 
         QSvgRenderer svg(archivo.readAll());
-        if (!svg.isValid())
-            return {};
+        if (!svg.isValid()) return {};
 
         pixmap_ = QPixmap(QSize(qRound(tamano.width() * escala), qRound(tamano.height() * escala)));
         pixmap_.fill(Qt::transparent);
@@ -81,8 +76,7 @@ namespace Aplicacion
         return pixmap_;
     }
 
-    void IconoSvg::paint(
-        QPainter* pintor, const QRect& rectangulo, const QIcon::Mode modo, const QIcon::State estado)
+    void IconoSvg::paint(QPainter* pintor, const QRect& rectangulo, const QIcon::Mode modo, const QIcon::State estado)
     {
         const qreal escala = pintor->device()->devicePixelRatioF();
         pintor->drawPixmap(rectangulo, scaledPixmap(rectangulo.size(), modo, estado, escala));
