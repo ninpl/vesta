@@ -338,6 +338,8 @@ if(BUILD_TESTING)
         src/Aplicacion/VentanaPrincipal.h
         src/Anime/ListaAnime.cpp
         src/Anime/ListaAnime.h
+        src/Anime/ExportadorListaAnime.cpp
+        src/Anime/ExportadorListaAnime.h
         src/Aplicacion/VistaBiblioteca.cpp
         src/Aplicacion/VistaBiblioteca.h
         src/Multimedia/IndexadorBiblioteca.cpp
