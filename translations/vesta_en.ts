@@ -417,5 +417,10 @@ Your progress. Your space.</translation></message>
     <message><source>Cola y estado de las descargas.</source><translation>Download queue and status.</translation></message>
     <message><source>Reglas para localizar contenido compartido.</source><translation>Rules for locating shared content.</translation></message>
     <message><source>%1 · %2</source><translation>%1 · %2</translation></message>
+    <message><source>Registro local de las notificaciones del monitor multimedia: reproductor, contenido o instancia detectada. Una detección no confirma que el vídeo haya terminado de reproducirse.</source><translation>Local record of media monitor notifications: detected player, content, or instance. A detection does not confirm that the video has finished playing.</translation></message>
+    <message><source>Exportar</source><translation>Export</translation></message>
+    <message><source>Episodios</source><translation>Episodes</translation></message>
+    <message><source>Animes</source><translation>Anime entries</translation></message>
+    <message><source>Tiempo</source><translation>Watch time</translation></message>
 </context>
 </TS>

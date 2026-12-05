@@ -1,5 +1,9 @@
 /*
- * Estructura principal adaptada de Taiga (erengy/taiga, GPL-3.0).
+ * Adaptación de src/resources/styles/main.qss de Taiga.
+ * Copyright (C) 2010-2026, Eren Okka. Licencia GPL-3.0-or-later.
+ * Referencia: https://github.com/erengy/taiga/tree/6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf
+ *
+ * Los selectores y nombres de controles se adaptan a la interfaz de Vesta.
  * Los colores se resuelven desde Tema.cpp mediante marcadores.
  */
 

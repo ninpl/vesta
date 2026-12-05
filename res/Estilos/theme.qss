@@ -1,6 +1,7 @@
 /*
- * Colores adaptativos de Taiga: erengy/taiga, commit
- * 6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf (GPL-3.0).
+ * Adaptación de src/resources/styles/theme.qss de Taiga.
+ * Copyright (C) 2010-2026, Eren Okka. Licencia GPL-3.0-or-later.
+ * Referencia: https://github.com/erengy/taiga/tree/6d94369f6d70ffffaabd3a9a1b862db3a44bd1cf
  */
 
 QMainWindow > QToolBar {

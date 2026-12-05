@@ -114,6 +114,24 @@ int main(int argc, char* argv[])
                 Aplicacion::Localizacion::Texto(QStringLiteral("Sincronizando...")) == QStringLiteral("Syncing...") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("%1 · %2")) == QStringLiteral("%1 · %2"),
             "Traducir categorías y controles de apariencia");
+        correcto &= Comprobar(
+            Aplicacion::Localizacion::Texto(QStringLiteral("Registro local de las notificaciones del monitor multimedia: reproductor, contenido o instancia detectada. Una detección no confirma que el vídeo haya terminado de reproducirse.")) ==
+                    QStringLiteral("Local record of media monitor notifications: detected player, content, or instance. A detection does not confirm that the video has finished playing.") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Exportar")) == QStringLiteral("Export") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Aplicación")) == QStringLiteral("Application") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Episodios")) == QStringLiteral("Episodes") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Animes")) == QStringLiteral("Anime entries") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Tiempo")) == QStringLiteral("Watch time") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Espacio reservado para la gestión de descargas.")) ==
+                    QStringLiteral("Reserved for download management.") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Descargas")) == QStringLiteral("Downloads") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Filtros")) == QStringLiteral("Filters") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Torrents")) == QStringLiteral("Torrents") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Cola y estado de las descargas.")) ==
+                    QStringLiteral("Download queue and status.") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Reglas para localizar contenido compartido.")) ==
+                    QStringLiteral("Rules for locating shared content."),
+            "Traducir los textos visibles de historial, perfil y Torrents");
         correcto &= Comprobar(Aplicacion::Localizacion::Aplicar(QStringLiteral("es")) &&
                                   Aplicacion::Localizacion::Texto(QStringLiteral("Inicio")) == QStringLiteral("Inicio"),
                               "Restaurar el idioma español");
