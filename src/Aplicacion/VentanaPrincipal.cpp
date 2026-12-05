@@ -1135,27 +1135,26 @@ namespace Aplicacion
     {
         auto* pagina = new QWidget;
         pagina->setObjectName(QStringLiteral("PaginaListaAnime"));
-        auto* layout = new QVBoxLayout(pagina);
-        layout->setContentsMargins(30, 25, 30, 28);
-        layout->setSpacing(14);
-        layout->addWidget(CrearEncabezado(
-            T(QStringLiteral("Lista de anime")),
-            T(QStringLiteral("Gestiona tu colección personal y lleva el seguimiento local de cada título.")),
-            pagina));
 
-        etiquetaEstadoLista_ = new QLabel(T(QStringLiteral("Filtro actual: Todos los estados")), pagina);
-        etiquetaEstadoLista_->setObjectName(QStringLiteral("EstadoFiltroLista"));
-        layout->addWidget(etiquetaEstadoLista_);
+        auto* exterior = new QVBoxLayout(pagina);
+        exterior->setContentsMargins(0, 0, 0, 0);
+        exterior->setSpacing(0);
 
-        auto* acciones = new QHBoxLayout;
-        auto* ordenarLista = CrearBotonMenu(T(QStringLiteral("Ordenar")),
-                                            QStringLiteral("OrdenarListaAnime"),
-                                            {T(QStringLiteral("Título")),
-                                             T(QStringLiteral("Progreso")),
-                                             T(QStringLiteral("Puntuación")),
-                                             T(QStringLiteral("Temporada")),
-                                             T(QStringLiteral("Última actualización"))},
-                                            pagina);
+        auto* barraSuperior = new QWidget(pagina);
+        barraSuperior->setObjectName(QStringLiteral("BarraPaginaListaAnime"));
+        auto* disposicionBarra = new QHBoxLayout(barraSuperior);
+        disposicionBarra->setContentsMargins(16, 8, 16, 8);
+        disposicionBarra->setSpacing(4);
+
+        auto* ordenarLista = CrearBotonMenu(
+            T(QStringLiteral("Ordenar")),
+            QStringLiteral("OrdenarListaAnime"),
+            {T(QStringLiteral("Título")),
+             T(QStringLiteral("Progreso")),
+             T(QStringLiteral("Puntuación")),
+             T(QStringLiteral("Temporada")),
+             T(QStringLiteral("Última actualización"))},
+            barraSuperior);
         auto* grupoOrdenLista = new QActionGroup(ordenarLista);
         grupoOrdenLista->setExclusive(true);
         const auto accionesOrdenLista = ordenarLista->menu()->actions();
@@ -1166,6 +1165,7 @@ namespace Aplicacion
             auto* accion = accionesOrdenLista.at(indice);
             accion->setEnabled(true);
             accion->setCheckable(true);
+            accion->setChecked(indice == 0);
             grupoOrdenLista->addAction(accion);
             connect(accion,
                     &QAction::triggered,
@@ -1183,16 +1183,37 @@ namespace Aplicacion
         if (accionesOrdenLista.size() > 3)
             accionesOrdenLista.at(3)->setToolTip(
                 T(QStringLiteral("La lista local no contiene información de temporada.")));
-        acciones->addWidget(ordenarLista);
-        acciones->addWidget(CrearBotonMenu(T(QStringLiteral("Vista")),
-                                           QStringLiteral("VistaListaAnime"),
-                                           {T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))},
-                                           pagina));
-        auto* masLista =
-            CrearBotonMenu(T(QStringLiteral("Más")),
-                           QStringLiteral("MasListaAnime"),
-                           {T(QStringLiteral("Exportar como Markdown...")), T(QStringLiteral("Exportar como XML..."))},
-                           pagina);
+
+        auto* vistaLista = CrearBotonMenu(
+            T(QStringLiteral("Vista")),
+            QStringLiteral("VistaListaAnime"),
+            {T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))},
+            barraSuperior);
+        const auto accionesVistaLista = vistaLista->menu()->actions();
+        auto* grupoVistaLista = new QActionGroup(vistaLista);
+        grupoVistaLista->setExclusive(true);
+        QAction* accionVistaLista{};
+        QAction* accionVistaTarjetas{};
+        if (accionesVistaLista.size() >= 2)
+        {
+            accionVistaLista = accionesVistaLista.at(0);
+            accionVistaTarjetas = accionesVistaLista.at(1);
+            accionVistaLista->setObjectName(QStringLiteral("AccionVistaListaAnimeLista"));
+            accionVistaTarjetas->setObjectName(QStringLiteral("AccionVistaTarjetasAnimeLista"));
+            accionVistaLista->setEnabled(true);
+            accionVistaTarjetas->setEnabled(true);
+            accionVistaLista->setCheckable(true);
+            accionVistaTarjetas->setCheckable(true);
+            accionVistaLista->setChecked(true);
+            grupoVistaLista->addAction(accionVistaLista);
+            grupoVistaLista->addAction(accionVistaTarjetas);
+        }
+
+        auto* masLista = CrearBotonMenu(
+            T(QStringLiteral("Más")),
+            QStringLiteral("MasListaAnime"),
+            {T(QStringLiteral("Exportar como Markdown...")), T(QStringLiteral("Exportar como XML..."))},
+            barraSuperior);
         const auto accionesMasLista = masLista->menu()->actions();
         if (accionesMasLista.size() >= 2)
         {
@@ -1203,13 +1224,41 @@ namespace Aplicacion
             connect(accionExportarListaMarkdown_, &QAction::triggered, this, [this]() { ExportarListaAnime(false); });
             connect(accionExportarListaXml_, &QAction::triggered, this, [this]() { ExportarListaAnime(true); });
         }
-        acciones->addWidget(masLista);
 
-        auto* agregar = new QPushButton(T(QStringLiteral("Añadir anime")), pagina);
+        auto* barraAcciones = new QToolBar(barraSuperior);
+        barraAcciones->setObjectName(QStringLiteral("BarraAccionesListaAnime"));
+        barraAcciones->setIconSize(QSize(18, 18));
+        barraAcciones->setMovable(false);
+        barraAcciones->setFloatable(false);
+        barraAcciones->addWidget(ordenarLista);
+        barraAcciones->addWidget(vistaLista);
+        barraAcciones->addWidget(masLista);
+        disposicionBarra->addStretch();
+        disposicionBarra->addWidget(barraAcciones);
+        exterior->addWidget(barraSuperior);
+
+        auto* separador = new QFrame(pagina);
+        separador->setObjectName(QStringLiteral("pageSeparator"));
+        separador->setProperty("themed", true);
+        separador->setFixedHeight(1);
+        exterior->addWidget(separador);
+
+        auto* contenido = new QWidget(pagina);
+        contenido->setObjectName(QStringLiteral("ContenidoPaginaListaAnime"));
+        auto* layout = new QVBoxLayout(contenido);
+        layout->setContentsMargins(30, 25, 30, 28);
+        layout->setSpacing(14);
+
+        etiquetaEstadoLista_ = new QLabel(T(QStringLiteral("Filtro actual: Todos los estados")), contenido);
+        etiquetaEstadoLista_->setObjectName(QStringLiteral("EstadoFiltroLista"));
+        layout->addWidget(etiquetaEstadoLista_);
+
+        auto* acciones = new QHBoxLayout;
+        auto* agregar = new QPushButton(T(QStringLiteral("Añadir anime")), contenido);
         agregar->setObjectName(QStringLiteral("AgregarAnimeLista"));
-        botonEditarListaAnime_ = new QPushButton(T(QStringLiteral("Editar")), pagina);
+        botonEditarListaAnime_ = new QPushButton(T(QStringLiteral("Editar")), contenido);
         botonEditarListaAnime_->setObjectName(QStringLiteral("EditarAnimeLista"));
-        botonEliminarListaAnime_ = new QPushButton(T(QStringLiteral("Quitar")), pagina);
+        botonEliminarListaAnime_ = new QPushButton(T(QStringLiteral("Quitar")), contenido);
         botonEliminarListaAnime_->setObjectName(QStringLiteral("EliminarAnimeLista"));
         agregar->setCursor(Qt::PointingHandCursor);
         botonEditarListaAnime_->setCursor(Qt::PointingHandCursor);
@@ -1222,35 +1271,63 @@ namespace Aplicacion
         acciones->addWidget(botonEliminarListaAnime_);
         layout->addLayout(acciones);
 
-        filtroListaAnime_ = new QLineEdit(pagina);
+        filtroListaAnime_ = new QLineEdit(contenido);
         filtroListaAnime_->setObjectName(QStringLiteral("FiltroTextoListaAnime"));
         filtroListaAnime_->setPlaceholderText(T(QStringLiteral("Filtrar por título...")));
         filtroListaAnime_->setClearButtonEnabled(true);
         layout->addWidget(filtroListaAnime_);
 
-        etiquetaResumenListaAnime_ = new QLabel(pagina);
+        etiquetaResumenListaAnime_ = new QLabel(contenido);
         etiquetaResumenListaAnime_->setObjectName(QStringLiteral("ResumenListaAnime"));
         etiquetaResumenListaAnime_->setWordWrap(true);
         layout->addWidget(etiquetaResumenListaAnime_);
 
-        tablaListaAnime_ = CrearTabla(QStringLiteral("TablaListaAnime"),
-                                      {T(QStringLiteral("Anime")),
-                                       T(QStringLiteral("Progreso")),
-                                       T(QStringLiteral("Puntuación")),
-                                       T(QStringLiteral("Estado")),
-                                       T(QStringLiteral("Última actualización"))},
-                                      pagina);
-        layout->addWidget(tablaListaAnime_, 1);
+        auto* vistasLista = new QStackedWidget(contenido);
+        vistasLista->setObjectName(QStringLiteral("ContenidoListaAnime"));
+        auto* paginaTabla = new QWidget(vistasLista);
+        auto* disposicionTabla = new QVBoxLayout(paginaTabla);
+        disposicionTabla->setContentsMargins(0, 0, 0, 0);
+        tablaListaAnime_ = CrearTabla(
+            QStringLiteral("TablaListaAnime"),
+            {T(QStringLiteral("Anime")),
+             T(QStringLiteral("Progreso")),
+             T(QStringLiteral("Puntuación")),
+             T(QStringLiteral("Estado")),
+             T(QStringLiteral("Última actualización"))},
+            paginaTabla);
+        disposicionTabla->addWidget(tablaListaAnime_);
+        vistasLista->addWidget(paginaTabla);
+
+        auto* paginaTarjetas = CrearPanel(T(QStringLiteral("Vista de tarjetas")), vistasLista);
+        paginaTarjetas->setObjectName(QStringLiteral("VistaTarjetasListaAnime"));
+        auto* disposicionTarjetas = new QVBoxLayout(paginaTarjetas);
+        auto* avisoTarjetas = new QLabel(
+            T(QStringLiteral("La vista en tarjetas está preparada, pero su representación todavía no está implementada.")),
+            paginaTarjetas);
+        avisoTarjetas->setObjectName(QStringLiteral("EstadoPlaceholderTarjetasListaAnime"));
+        avisoTarjetas->setWordWrap(true);
+        avisoTarjetas->setAlignment(Qt::AlignCenter);
+        disposicionTarjetas->addStretch();
+        disposicionTarjetas->addWidget(avisoTarjetas);
+        disposicionTarjetas->addStretch();
+        vistasLista->addWidget(paginaTarjetas);
+        layout->addWidget(vistasLista, 1);
+
+        if (accionVistaLista && accionVistaTarjetas)
+        {
+            connect(accionVistaLista, &QAction::triggered, this, [vistasLista]() { vistasLista->setCurrentIndex(0); });
+            connect(accionVistaTarjetas, &QAction::triggered, this, [vistasLista]() { vistasLista->setCurrentIndex(1); });
+        }
 
         connect(agregar, &QPushButton::clicked, this, &VentanaPrincipal::AgregarAnimeLista);
         connect(botonEditarListaAnime_, &QPushButton::clicked, this, &VentanaPrincipal::EditarAnimeLista);
         connect(botonEliminarListaAnime_, &QPushButton::clicked, this, &VentanaPrincipal::EliminarAnimeLista);
         connect(filtroListaAnime_, &QLineEdit::textChanged, this, &VentanaPrincipal::ActualizarTablaListaAnime);
         connect(tablaListaAnime_, &QTableWidget::currentCellChanged, this,
-            [this]() { ActualizarAccionesListaAnime(); });
-        connect(tablaListaAnime_, &QTableWidget::cellDoubleClicked, this,
-            [this](int, int) { EditarAnimeLista(); });
+                [this]() { ActualizarAccionesListaAnime(); });
+        connect(tablaListaAnime_, &QTableWidget::cellDoubleClicked, this, [this](int, int) { EditarAnimeLista(); });
 
+        exterior->addWidget(contenido, 1);
         ActualizarTablaListaAnime();
         return pagina;
     }
