@@ -21,8 +21,8 @@
 #include <QTreeWidgetItem>
 
 #include "Anime/ListaAnime.h"
-#include "Aplicacion/VentanaPrincipal.h"
 #include "Aplicacion/Localizacion.h"
+#include "Aplicacion/VentanaPrincipal.h"
 #include "Aplicacion/VistaBiblioteca.h"
 #include "Base/Configuracion.h"
 #include "Multimedia/HistorialMultimedia.h"

@@ -1,7 +1,7 @@
 #include "VentanaPrincipal.h"
 #include "DialogoConfiguracion.h"
-#include "VistaBiblioteca.h"
 #include "Localizacion.h"
+#include "VistaBiblioteca.h"
 
 #include <QAbstractItemView>
 #include <QAction>
@@ -46,7 +46,10 @@
 
 namespace
 {
-    QString T(const QString& texto) { return Aplicacion::Localizacion::Texto(texto); }
+    QString T(const QString& texto)
+    {
+        return Aplicacion::Localizacion::Texto(texto);
+    }
 
     constexpr auto ClavePagina = "Interfaz/VentanaPrincipal/Pagina";
     constexpr auto ClaveEstado = "Interfaz/VentanaPrincipal/EstadoLista";
@@ -60,12 +63,12 @@ namespace
     {
         switch (estado)
         {
-            case 0: return T(QStringLiteral("Viendo"));
-            case 1: return T(QStringLiteral("Completado"));
-            case 2: return T(QStringLiteral("En espera"));
-            case 3: return T(QStringLiteral("Abandonado"));
-            case 4: return T(QStringLiteral("Por ver"));
-            default: return T(QStringLiteral("Todos los estados"));
+        case 0: return T(QStringLiteral("Viendo"));
+        case 1: return T(QStringLiteral("Completado"));
+        case 2: return T(QStringLiteral("En espera"));
+        case 3: return T(QStringLiteral("Abandonado"));
+        case 4: return T(QStringLiteral("Por ver"));
+        default: return T(QStringLiteral("Todos los estados"));
         }
     }
 
@@ -226,16 +229,17 @@ namespace
         {
             if (titulo->text().trimmed().isEmpty())
             {
-                QMessageBox::warning(&dialog, T(QStringLiteral("Título no válido")),
-                    T(QStringLiteral("Escribe el título del anime.")));
+                QMessageBox::warning(
+                    &dialog, T(QStringLiteral("Título no válido")), T(QStringLiteral("Escribe el título del anime.")));
                 titulo->setFocus();
                 return;
             }
             if (episodiosTotales->value() > 0 &&
                 episodiosVistos->value() > episodiosTotales->value())
             {
-                QMessageBox::warning(&dialog, T(QStringLiteral("Progreso no válido")),
-                    T(QStringLiteral("Los episodios vistos no pueden superar el total conocido.")));
+                QMessageBox::warning(&dialog,
+                                     T(QStringLiteral("Progreso no válido")),
+                                     T(QStringLiteral("Los episodios vistos no pueden superar el total conocido.")));
                 episodiosVistos->setFocus();
                 return;
             }
@@ -378,13 +382,16 @@ namespace Aplicacion
         auto* lista = navegacion_->topLevelItem(navegacion_->topLevelItemCount() - 1);
         lista->setExpanded(true);
         AgregarNavegacion(T(QStringLiteral("Viendo")), QStringLiteral("NavegacionListaViendo"), Lista, lista, 0);
-        AgregarNavegacion(T(QStringLiteral("Completado")), QStringLiteral("NavegacionListaCompletado"), Lista, lista, 1);
+        AgregarNavegacion(
+            T(QStringLiteral("Completado")), QStringLiteral("NavegacionListaCompletado"), Lista, lista, 1);
         AgregarNavegacion(T(QStringLiteral("En espera")), QStringLiteral("NavegacionListaEnEspera"), Lista, lista, 2);
-        AgregarNavegacion(T(QStringLiteral("Abandonado")), QStringLiteral("NavegacionListaAbandonado"), Lista, lista, 3);
+        AgregarNavegacion(
+            T(QStringLiteral("Abandonado")), QStringLiteral("NavegacionListaAbandonado"), Lista, lista, 3);
         AgregarNavegacion(T(QStringLiteral("Por ver")), QStringLiteral("NavegacionListaPorVer"), Lista, lista, 4);
         AgregarNavegacion(T(QStringLiteral("◷   Historial")), QStringLiteral("NavegacionHistorial"), Historial);
         AgregarNavegacion(T(QStringLiteral("▣   Biblioteca")), QStringLiteral("NavegacionBiblioteca"), Biblioteca);
-        AgregarNavegacion(T(QStringLiteral("⇩   Torrents")), QStringLiteral("NavegacionTorrents"), Torrents, nullptr, -1, false);
+        AgregarNavegacion(
+            T(QStringLiteral("⇩   Torrents")), QStringLiteral("NavegacionTorrents"), Torrents, nullptr, -1, false);
         AgregarNavegacion(T(QStringLiteral("◉   Perfil")), QStringLiteral("NavegacionPerfil"), Perfil);
 
         auto* separador = new QTreeWidgetItem(navegacion_);
@@ -392,7 +399,8 @@ namespace Aplicacion
         separador->setDisabled(true);
         separador->setFlags(separador->flags() & ~Qt::ItemIsSelectable);
         separador->setSizeHint(0, QSize(0, 30));
-        AgregarNavegacion(T(QStringLiteral("◎   Monitor multimedia")), QStringLiteral("NavegacionActividad"), Actividad);
+        AgregarNavegacion(
+            T(QStringLiteral("◎   Monitor multimedia")), QStringLiteral("NavegacionActividad"), Actividad);
         layoutLateral->addWidget(navegacion_, 1);
 
         auto* cuenta = new QFrame(lateral);
@@ -446,22 +454,27 @@ namespace Aplicacion
             return accion;
         };
         auto* accionInicio = agregarAccionNavegacion(T(QStringLiteral("Inicio")), QStringLiteral("AccionInicio"));
-        auto* accionBusqueda = agregarAccionNavegacion(T(QStringLiteral("Buscar anime")), QStringLiteral("AccionBuscar"));
+        auto* accionBusqueda =
+            agregarAccionNavegacion(T(QStringLiteral("Buscar anime")), QStringLiteral("AccionBuscar"));
         auto* menuLista = menuNavegacion->addMenu(T(QStringLiteral("Lista de anime")));
         menuLista->setObjectName(QStringLiteral("MenuListaAnime"));
-        const QStringList nombresEstados{
-            T(QStringLiteral("Viendo")), T(QStringLiteral("Completado")), T(QStringLiteral("En espera")),
-            T(QStringLiteral("Abandonado")), T(QStringLiteral("Por ver"))
-        };
+        const QStringList nombresEstados{T(QStringLiteral("Viendo")),
+                                         T(QStringLiteral("Completado")),
+                                         T(QStringLiteral("En espera")),
+                                         T(QStringLiteral("Abandonado")),
+                                         T(QStringLiteral("Por ver"))};
         for (int indice = 0; indice < nombresEstados.size(); ++indice)
         {
             auto* accion = menuLista->addAction(nombresEstados.at(indice));
             accion->setObjectName(QStringLiteral("AccionLista%1").arg(indice));
             connect(accion, &QAction::triggered, this, [this, indice]() { CambiarPagina(Lista, indice); });
         }
-        auto* accionHistorial = agregarAccionNavegacion(T(QStringLiteral("Historial")), QStringLiteral("AccionHistorial"));
-        auto* accionBiblioteca = agregarAccionNavegacion(T(QStringLiteral("Biblioteca")), QStringLiteral("AccionBiblioteca"));
-        auto* accionMonitor = agregarAccionNavegacion(T(QStringLiteral("Monitor multimedia")), QStringLiteral("AccionMonitor"));
+        auto* accionHistorial =
+            agregarAccionNavegacion(T(QStringLiteral("Historial")), QStringLiteral("AccionHistorial"));
+        auto* accionBiblioteca =
+            agregarAccionNavegacion(T(QStringLiteral("Biblioteca")), QStringLiteral("AccionBiblioteca"));
+        auto* accionMonitor =
+            agregarAccionNavegacion(T(QStringLiteral("Monitor multimedia")), QStringLiteral("AccionMonitor"));
 
         auto* menuHerramientas = menuAplicacion->addMenu(T(QStringLiteral("Herramientas")));
         menuHerramientas->setObjectName(QStringLiteral("MenuHerramientas"));
@@ -530,10 +543,12 @@ namespace Aplicacion
         paginas_->addWidget(CrearPaginaLista());
         paginas_->addWidget(CrearPaginaHistorial());
         paginas_->addWidget(CrearPaginaBiblioteca());
-        paginas_->addWidget(CrearPaginaMarcador(QStringLiteral("PaginaTorrents"),
-            T(QStringLiteral("Torrents")), T(QStringLiteral("Espacio reservado para la gestión de descargas.")),
-            {QStringLiteral("Descargas|Cola y estado de las descargas."),
-             QStringLiteral("Filtros|Reglas para localizar contenido compartido.")}));
+        paginas_->addWidget(
+            CrearPaginaMarcador(QStringLiteral("PaginaTorrents"),
+                                T(QStringLiteral("Torrents")),
+                                T(QStringLiteral("Espacio reservado para la gestión de descargas.")),
+                                {QStringLiteral("Descargas|Cola y estado de las descargas."),
+                                 QStringLiteral("Filtros|Reglas para localizar contenido compartido.")}));
         paginas_->addWidget(CrearPaginaPerfil());
         paginas_->addWidget(CrearPaginaActividad());
 
@@ -553,7 +568,8 @@ namespace Aplicacion
         rotulo->setObjectName(QStringLiteral("RotuloReproduccion"));
         etiquetaEstadoReproduccion_ = new QLabel(T(QStringLiteral("En espera")), reproduccion);
         etiquetaEstadoReproduccion_->setObjectName(QStringLiteral("EstadoReproduccionActual"));
-        etiquetaContenidoReproduccion_ = new QLabel(T(QStringLiteral("No se ha detectado ningún contenido.")), reproduccion);
+        etiquetaContenidoReproduccion_ =
+            new QLabel(T(QStringLiteral("No se ha detectado ningún contenido.")), reproduccion);
         etiquetaContenidoReproduccion_->setObjectName(QStringLiteral("ContenidoReproduccionActual"));
         detallesReproduccion->addWidget(rotulo);
         detallesReproduccion->addWidget(etiquetaContenidoReproduccion_);
@@ -663,23 +679,25 @@ namespace Aplicacion
         connect(accionHistorial, &QAction::triggered, this, [this]() { CambiarPagina(Historial); });
         connect(accionBiblioteca, &QAction::triggered, this, [this]() { CambiarPagina(Biblioteca); });
         connect(accionMonitor, &QAction::triggered, this, [this]() { CambiarPagina(Actividad); });
-        connect(accionAgregarCarpeta, &QAction::triggered, this, [this]()
-        {
-            const QString directorio = QFileDialog::getExistingDirectory(
-                this, T(QStringLiteral("Añadir carpeta a la biblioteca")), QString{},
-                QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks
-            );
-            if (directorio.isEmpty())
-                return;
-            QString error;
-            if (vistaBiblioteca_->AgregarDirectorio(directorio, &error))
-            {
-                CambiarPagina(Biblioteca);
-                statusBar()->showMessage(T(QStringLiteral("Carpeta añadida a la biblioteca.")));
-            }
-            else
-                QMessageBox::warning(this, T(QStringLiteral("Biblioteca")), error);
-        });
+        connect(accionAgregarCarpeta,
+                &QAction::triggered,
+                this,
+                [this]()
+                {
+                    const QString directorio =
+                        QFileDialog::getExistingDirectory(this,
+                                                          T(QStringLiteral("Añadir carpeta a la biblioteca")),
+                                                          QString{},
+                                                          QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+                    if (directorio.isEmpty()) return;
+                    QString error;
+                    if (vistaBiblioteca_->AgregarDirectorio(directorio, &error))
+                    {
+                        CambiarPagina(Biblioteca);
+                        statusBar()->showMessage(T(QStringLiteral("Carpeta añadida a la biblioteca.")));
+                    }
+                    else QMessageBox::warning(this, T(QStringLiteral("Biblioteca")), error);
+                });
         connect(accionSalir, &QAction::triggered, this, &QWidget::close);
         connect(accionConfiguracionMenu, &QAction::triggered, this, [this]()
         {
@@ -689,11 +707,16 @@ namespace Aplicacion
         });
         connect(_accionPerfilMenu_, &QAction::triggered, this, [this]() { CambiarPagina(Perfil); });
         connect(_botonPerfil_, &QPushButton::clicked, this, [this]() { CambiarPagina(Perfil); });
-        connect(accionAcercaDe, &QAction::triggered, this, [this]()
-        {
-            QMessageBox::about(this, T(QStringLiteral("Acerca de Vesta")),
-                QStringLiteral("<h2>Vesta 0.1.0</h2><p>Gestor multimedia para organizar tu colección de anime.</p><p>Interfaz en desarrollo.</p>"));
-        });
+        connect(accionAcercaDe,
+                &QAction::triggered,
+                this,
+                [this]()
+                {
+                    QMessageBox::about(this,
+                                       T(QStringLiteral("Acerca de Vesta")),
+                                       QStringLiteral("<h2>Vesta 0.1.0</h2><p>Gestor multimedia para organizar tu "
+                                                      "colección de anime.</p><p>Interfaz en desarrollo.</p>"));
+                });
         if (accionExportarHistorial_)
             connect(accionExportarHistorial_, &QAction::triggered, this, &VentanaPrincipal::ExportarHistorial);
         if (accionLimpiarHistorial_)
@@ -813,8 +836,10 @@ namespace Aplicacion
         auto* layout = new QVBoxLayout(contenido);
         layout->setContentsMargins(30, 25, 30, 28);
         layout->setSpacing(16);
-        layout->addWidget(CrearEncabezado(T(QStringLiteral("Inicio")),
-            T(QStringLiteral("Tu espacio para organizar y seguir tu colección de anime.")), contenido));
+        layout->addWidget(
+            CrearEncabezado(T(QStringLiteral("Inicio")),
+                            T(QStringLiteral("Tu espacio para organizar y seguir tu colección de anime.")),
+                            contenido));
 
         auto* hero = new QFrame(contenido);
         hero->setObjectName(QStringLiteral("HeroInicio"));
@@ -845,21 +870,29 @@ namespace Aplicacion
         layout->addWidget(hero);
 
         auto* indicadores = new QHBoxLayout;
-        indicadores->addWidget(CrearTarjeta(T(QStringLiteral("Vídeos detectados")), etiquetaVideosDashboard_,
-            T(QStringLiteral("Archivos de tu biblioteca local")), contenido));
-        indicadores->addWidget(CrearTarjeta(T(QStringLiteral("Carpetas")), etiquetaCarpetasDashboard_,
-            T(QStringLiteral("Ubicaciones configuradas")), contenido));
-        indicadores->addWidget(CrearTarjeta(T(QStringLiteral("Reproducción")), etiquetaActividadDashboard_,
-            T(QStringLiteral("Monitor multimedia")), contenido));
+        indicadores->addWidget(CrearTarjeta(T(QStringLiteral("Vídeos detectados")),
+                                            etiquetaVideosDashboard_,
+                                            T(QStringLiteral("Archivos de tu biblioteca local")),
+                                            contenido));
+        indicadores->addWidget(CrearTarjeta(T(QStringLiteral("Carpetas")),
+                                            etiquetaCarpetasDashboard_,
+                                            T(QStringLiteral("Ubicaciones configuradas")),
+                                            contenido));
+        indicadores->addWidget(CrearTarjeta(T(QStringLiteral("Reproducción")),
+                                            etiquetaActividadDashboard_,
+                                            T(QStringLiteral("Monitor multimedia")),
+                                            contenido));
         layout->addLayout(indicadores);
 
         auto* paneles = new QHBoxLayout;
         auto* panelActividad = CrearPanel(T(QStringLiteral("Reproducción actual")), contenido);
         auto* la = new QVBoxLayout(panelActividad);
-        etiquetaResumenActividad_ = new QLabel(T(QStringLiteral("Todavía no se ha detectado ningún reproductor.")), panelActividad);
+        etiquetaResumenActividad_ =
+            new QLabel(T(QStringLiteral("Todavía no se ha detectado ningún reproductor.")), panelActividad);
         etiquetaResumenActividad_->setObjectName(QStringLiteral("ResumenActividad"));
         etiquetaResumenActividad_->setWordWrap(true);
-        etiquetaEstadoResumen_ = new QLabel(T(QStringLiteral("El monitor está buscando aplicaciones compatibles.")), panelActividad);
+        etiquetaEstadoResumen_ =
+            new QLabel(T(QStringLiteral("El monitor está buscando aplicaciones compatibles.")), panelActividad);
         etiquetaEstadoResumen_->setObjectName(QStringLiteral("EstadoResumenActividad"));
         etiquetaEstadoResumen_->setWordWrap(true);
         auto* abrirMonitor = new QPushButton(T(QStringLiteral("Ver monitor")), panelActividad);
@@ -899,22 +932,34 @@ namespace Aplicacion
         auto* layout = new QVBoxLayout(pagina);
         layout->setContentsMargins(30, 25, 30, 28);
         layout->setSpacing(14);
-        layout->addWidget(CrearEncabezado(T(QStringLiteral("Buscar anime")),
-            T(QStringLiteral("Encuentra series y películas por título, temporada, tipo y estado.")), pagina));
+        layout->addWidget(
+            CrearEncabezado(T(QStringLiteral("Buscar anime")),
+                            T(QStringLiteral("Encuentra series y películas por título, temporada, tipo y estado.")),
+                            pagina));
         auto* filtros = new QHBoxLayout;
         filtros->addWidget(CrearFiltro(QStringLiteral("FiltroAnioBusqueda"), T(QStringLiteral("Año")), pagina));
-        filtros->addWidget(CrearFiltro(QStringLiteral("FiltroTemporadaBusqueda"), T(QStringLiteral("Temporada")), pagina));
+        filtros->addWidget(
+            CrearFiltro(QStringLiteral("FiltroTemporadaBusqueda"), T(QStringLiteral("Temporada")), pagina));
         filtros->addWidget(CrearFiltro(QStringLiteral("FiltroTipoBusqueda"), T(QStringLiteral("Tipo")), pagina));
         filtros->addWidget(CrearFiltro(QStringLiteral("FiltroEstadoBusqueda"), T(QStringLiteral("Estado")), pagina));
         filtros->addWidget(CrearFiltro(QStringLiteral("FiltroListaBusqueda"), T(QStringLiteral("Mi lista")), pagina));
         filtros->addStretch();
-        filtros->addWidget(CrearBotonMenu(T(QStringLiteral("Ordenar")), QStringLiteral("OrdenarBusqueda"),
-            {T(QStringLiteral("Título")), T(QStringLiteral("Popularidad")), T(QStringLiteral("Puntuación")),
-             T(QStringLiteral("Fecha de inicio"))}, pagina));
-        filtros->addWidget(CrearBotonMenu(T(QStringLiteral("Vista")), QStringLiteral("VistaBusqueda"),
-            {T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))}, pagina));
-        filtros->addWidget(CrearBotonMenu(T(QStringLiteral("Más")), QStringLiteral("MasBusqueda"),
-            {T(QStringLiteral("Ocultar contenido adulto")), T(QStringLiteral("Restablecer filtros"))}, pagina));
+        filtros->addWidget(CrearBotonMenu(T(QStringLiteral("Ordenar")),
+                                          QStringLiteral("OrdenarBusqueda"),
+                                          {T(QStringLiteral("Título")),
+                                           T(QStringLiteral("Popularidad")),
+                                           T(QStringLiteral("Puntuación")),
+                                           T(QStringLiteral("Fecha de inicio"))},
+                                          pagina));
+        filtros->addWidget(CrearBotonMenu(T(QStringLiteral("Vista")),
+                                          QStringLiteral("VistaBusqueda"),
+                                          {T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))},
+                                          pagina));
+        filtros->addWidget(
+            CrearBotonMenu(T(QStringLiteral("Más")),
+                           QStringLiteral("MasBusqueda"),
+                           {T(QStringLiteral("Ocultar contenido adulto")), T(QStringLiteral("Restablecer filtros"))},
+                           pagina));
         layout->addLayout(filtros);
         auto* accionesBusqueda = new QHBoxLayout;
         _etiquetaEstadoBusqueda =
@@ -956,21 +1001,33 @@ namespace Aplicacion
         auto* layout = new QVBoxLayout(pagina);
         layout->setContentsMargins(30, 25, 30, 28);
         layout->setSpacing(14);
-        layout->addWidget(CrearEncabezado(T(QStringLiteral("Lista de anime")),
-            T(QStringLiteral("Gestiona tu colección personal y lleva el seguimiento local de cada título.")), pagina));
+        layout->addWidget(CrearEncabezado(
+            T(QStringLiteral("Lista de anime")),
+            T(QStringLiteral("Gestiona tu colección personal y lleva el seguimiento local de cada título.")),
+            pagina));
 
         etiquetaEstadoLista_ = new QLabel(T(QStringLiteral("Filtro actual: Todos los estados")), pagina);
         etiquetaEstadoLista_->setObjectName(QStringLiteral("EstadoFiltroLista"));
         layout->addWidget(etiquetaEstadoLista_);
 
         auto* acciones = new QHBoxLayout;
-        acciones->addWidget(CrearBotonMenu(T(QStringLiteral("Ordenar")), QStringLiteral("OrdenarListaAnime"),
-            {T(QStringLiteral("Título")), T(QStringLiteral("Progreso")), T(QStringLiteral("Puntuación")),
-             T(QStringLiteral("Temporada")), T(QStringLiteral("Última actualización"))}, pagina));
-        acciones->addWidget(CrearBotonMenu(T(QStringLiteral("Vista")), QStringLiteral("VistaListaAnime"),
-            {T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))}, pagina));
-        acciones->addWidget(CrearBotonMenu(T(QStringLiteral("Más")), QStringLiteral("MasListaAnime"),
-            {T(QStringLiteral("Exportar como Markdown...")), T(QStringLiteral("Exportar como XML..."))}, pagina));
+        acciones->addWidget(CrearBotonMenu(T(QStringLiteral("Ordenar")),
+                                           QStringLiteral("OrdenarListaAnime"),
+                                           {T(QStringLiteral("Título")),
+                                            T(QStringLiteral("Progreso")),
+                                            T(QStringLiteral("Puntuación")),
+                                            T(QStringLiteral("Temporada")),
+                                            T(QStringLiteral("Última actualización"))},
+                                           pagina));
+        acciones->addWidget(CrearBotonMenu(T(QStringLiteral("Vista")),
+                                           QStringLiteral("VistaListaAnime"),
+                                           {T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))},
+                                           pagina));
+        acciones->addWidget(
+            CrearBotonMenu(T(QStringLiteral("Más")),
+                           QStringLiteral("MasListaAnime"),
+                           {T(QStringLiteral("Exportar como Markdown...")), T(QStringLiteral("Exportar como XML..."))},
+                           pagina));
 
         auto* agregar = new QPushButton(T(QStringLiteral("Añadir anime")), pagina);
         agregar->setObjectName(QStringLiteral("AgregarAnimeLista"));
@@ -1001,8 +1058,12 @@ namespace Aplicacion
         layout->addWidget(etiquetaResumenListaAnime_);
 
         tablaListaAnime_ = CrearTabla(QStringLiteral("TablaListaAnime"),
-            {T(QStringLiteral("Anime")), T(QStringLiteral("Progreso")), T(QStringLiteral("Puntuación")),
-             T(QStringLiteral("Estado")), T(QStringLiteral("Última actualización"))}, pagina);
+                                      {T(QStringLiteral("Anime")),
+                                       T(QStringLiteral("Progreso")),
+                                       T(QStringLiteral("Puntuación")),
+                                       T(QStringLiteral("Estado")),
+                                       T(QStringLiteral("Última actualización"))},
+                                      pagina);
         layout->addWidget(tablaListaAnime_, 1);
 
         connect(agregar, &QPushButton::clicked, this, &VentanaPrincipal::AgregarAnimeLista);
@@ -1024,22 +1085,32 @@ namespace Aplicacion
         auto* layout = new QVBoxLayout(pagina);
         layout->setContentsMargins(30, 25, 30, 28);
         layout->setSpacing(14);
-        layout->addWidget(CrearEncabezado(T(QStringLiteral("Historial")),
-            QStringLiteral("Registro local de las notificaciones del monitor multimedia: reproductor, contenido o instancia detectada. "
-                "Una detección no confirma que el vídeo haya terminado de reproducirse."), pagina));
+        layout->addWidget(
+            CrearEncabezado(T(QStringLiteral("Historial")),
+                            QStringLiteral("Registro local de las notificaciones del monitor multimedia: reproductor, "
+                                           "contenido o instancia detectada. "
+                                           "Una detección no confirma que el vídeo haya terminado de reproducirse."),
+                            pagina));
         auto* acciones = new QHBoxLayout;
-        acciones->addWidget(CrearBotonMenu(QStringLiteral("Exportar"), QStringLiteral("ExportarHistorial"),
-            {T(QStringLiteral("Exportar historial..."))}, pagina));
-        acciones->addWidget(CrearBotonMenu(T(QStringLiteral("Más")), QStringLiteral("MasHistorial"),
-            {T(QStringLiteral("Limpiar historial...")), T(QStringLiteral("Limpiar cola de sincronización..."))}, pagina));
+        acciones->addWidget(CrearBotonMenu(QStringLiteral("Exportar"),
+                                           QStringLiteral("ExportarHistorial"),
+                                           {T(QStringLiteral("Exportar historial..."))},
+                                           pagina));
+        acciones->addWidget(CrearBotonMenu(
+            T(QStringLiteral("Más")),
+            QStringLiteral("MasHistorial"),
+            {T(QStringLiteral("Limpiar historial...")), T(QStringLiteral("Limpiar cola de sincronización..."))},
+            pagina));
         acciones->addStretch();
         layout->addLayout(acciones);
         etiquetaEstadoHistorial_ = new QLabel(pagina);
         etiquetaEstadoHistorial_->setObjectName(QStringLiteral("EstadoHistorial"));
         etiquetaEstadoHistorial_->setWordWrap(true);
         layout->addWidget(etiquetaEstadoHistorial_);
-        tablaHistorial_ = CrearTabla(QStringLiteral("TablaHistorial"),
-            {T(QStringLiteral("Contenido")), QStringLiteral("Aplicación"), T(QStringLiteral("Detectado"))}, pagina);
+        tablaHistorial_ =
+            CrearTabla(QStringLiteral("TablaHistorial"),
+                       {T(QStringLiteral("Contenido")), QStringLiteral("Aplicación"), T(QStringLiteral("Detectado"))},
+                       pagina);
         layout->addWidget(tablaHistorial_, 1);
         return pagina;
     }
@@ -1058,8 +1129,10 @@ namespace Aplicacion
         auto* layout = new QVBoxLayout(pagina);
         layout->setContentsMargins(30, 25, 30, 28);
         layout->setSpacing(17);
-        layout->addWidget(CrearEncabezado(T(QStringLiteral("Monitor multimedia")),
-            T(QStringLiteral("Estado de los reproductores y navegadores compatibles detectados en el equipo.")), pagina));
+        layout->addWidget(CrearEncabezado(
+            T(QStringLiteral("Monitor multimedia")),
+            T(QStringLiteral("Estado de los reproductores y navegadores compatibles detectados en el equipo.")),
+            pagina));
         auto* panel = CrearPanel(QStringLiteral("Reproducción detectada"), pagina);
         auto* lp = new QVBoxLayout(panel);
         auto* formulario = new QFormLayout;
@@ -1086,7 +1159,8 @@ namespace Aplicacion
         lp->addLayout(formulario);
         lp->addWidget(etiquetaError_);
         layout->addWidget(panel);
-        auto* nota = new QLabel(T(QStringLiteral("La supervisión se ejecuta en segundo plano mientras Vesta está abierta.")), pagina);
+        auto* nota = new QLabel(
+            T(QStringLiteral("La supervisión se ejecuta en segundo plano mientras Vesta está abierta.")), pagina);
         nota->setWordWrap(true);
         layout->addWidget(nota);
         layout->addStretch();
@@ -1100,10 +1174,10 @@ namespace Aplicacion
         auto* layout = new QVBoxLayout(pagina);
         layout->setContentsMargins(30, 25, 30, 28);
         layout->setSpacing(16);
-        layout->addWidget(
-            CrearEncabezado(T(QStringLiteral("Perfil de AniList")),
-                            T(QStringLiteral("Consulta tu cuenta vinculada y las estadísticas de tu actividad de anime.")),
-                            pagina));
+        layout->addWidget(CrearEncabezado(
+            T(QStringLiteral("Perfil de AniList")),
+            T(QStringLiteral("Consulta tu cuenta vinculada y las estadísticas de tu actividad de anime.")),
+            pagina));
 
         auto* panel = CrearPanel(T(QStringLiteral("Cuenta vinculada")), pagina);
         auto* contenido = new QHBoxLayout(panel);
@@ -1160,11 +1234,12 @@ namespace Aplicacion
             0,
             1);
         _episodiosPerfilAniList_->setObjectName(QStringLiteral("EpisodiosPerfilAniList"));
-        estadisticas->addWidget(
-            CrearTarjeta(
-                QStringLiteral("Tiempo"), _tiempoPerfilAniList_, T(QStringLiteral("Tiempo total de visionado")), pagina),
-            0,
-            2);
+        estadisticas->addWidget(CrearTarjeta(QStringLiteral("Tiempo"),
+                                             _tiempoPerfilAniList_,
+                                             T(QStringLiteral("Tiempo total de visionado")),
+                                             pagina),
+                                0,
+                                2);
         _tiempoPerfilAniList_->setObjectName(QStringLiteral("TiempoPerfilAniList"));
         layout->addLayout(estadisticas);
 
@@ -1192,7 +1267,9 @@ namespace Aplicacion
         layout->addWidget(CrearEncabezado(titulo, descripcion, pagina));
         auto* aviso = CrearPanel(T(QStringLiteral("ESPACIO EN PREPARACIÓN")), pagina);
         auto* la = new QVBoxLayout(aviso);
-        auto* texto = new QLabel(T(QStringLiteral("La navegación está preparada. Aquí se añadirán las herramientas de esta sección.")), aviso);
+        auto* texto = new QLabel(
+            T(QStringLiteral("La navegación está preparada. Aquí se añadirán las herramientas de esta sección.")),
+            aviso);
         texto->setWordWrap(true);
         la->addWidget(texto);
         layout->addWidget(aviso);
@@ -1287,10 +1364,13 @@ namespace Aplicacion
         tablaHistorial_->setUpdatesEnabled(true);
 
         const int cantidad = static_cast<int>(entradas.size());
-        etiquetaEstadoHistorial_->setText(cantidad == 0
-            ? T(QStringLiteral("Todavía no hay detecciones guardadas. Se mostrarán cuando el monitor identifique un contenido."))
-            : T(QStringLiteral("%1 detecciones guardadas localmente. El historial conserva los cambios notificados por el monitor."))
-                .arg(cantidad));
+        etiquetaEstadoHistorial_->setText(
+            cantidad == 0
+                ? T(QStringLiteral(
+                      "Todavía no hay detecciones guardadas. Se mostrarán cuando el monitor identifique un contenido."))
+                : T(QStringLiteral("%1 detecciones guardadas localmente. El historial conserva los cambios notificados "
+                                   "por el monitor."))
+                      .arg(cantidad));
         if (accionExportarHistorial_)
             accionExportarHistorial_->setEnabled(cantidad > 0);
         if (accionLimpiarHistorial_)
@@ -1358,17 +1438,17 @@ namespace Aplicacion
         if (botonSincronizarAniList_)
         {
             botonSincronizarAniList_->setEnabled(disponible);
-            botonSincronizarAniList_->setText(
-                sincronizandoAniList_ ? QStringLiteral("Sincronizando...") : T(QStringLiteral("Sincronizar")));
-            botonSincronizarAniList_->setToolTip(conectada
-                ? T(QStringLiteral("Importar y actualizar tu lista desde AniList."))
-                : T(QStringLiteral("Conecta una cuenta de AniList desde Configuración.")));
+            botonSincronizarAniList_->setText(sincronizandoAniList_ ? QStringLiteral("Sincronizando...")
+                                                                    : T(QStringLiteral("Sincronizar")));
+            botonSincronizarAniList_->setToolTip(
+                conectada ? T(QStringLiteral("Importar y actualizar tu lista desde AniList."))
+                          : T(QStringLiteral("Conecta una cuenta de AniList desde Configuración.")));
         }
         if (accionSincronizarAniList_)
         {
             accionSincronizarAniList_->setEnabled(disponible);
-            accionSincronizarAniList_->setText(
-                sincronizandoAniList_ ? QStringLiteral("Sincronizando...") : T(QStringLiteral("Sincronizar")));
+            accionSincronizarAniList_->setText(sincronizandoAniList_ ? QStringLiteral("Sincronizando...")
+                                                                     : T(QStringLiteral("Sincronizar")));
         }
         ActualizarAccionesListaAnime();
         ActualizarAccionesBusqueda();
@@ -1440,7 +1520,8 @@ namespace Aplicacion
         if (_tiempoPerfilAniList_)
             _tiempoPerfilAniList_->setText(
                 T(QStringLiteral("%1 h %2 min")).arg(perfil.minutosVistos / 60).arg(perfil.minutosVistos % 60));
-        if (_estadoPerfilAniList_) _estadoPerfilAniList_->setText(T(QStringLiteral("Perfil actualizado desde AniList.")));
+        if (_estadoPerfilAniList_)
+            _estadoPerfilAniList_->setText(T(QStringLiteral("Perfil actualizado desde AniList.")));
         if (_botonActualizarPerfilAniList_) _botonActualizarPerfilAniList_->setEnabled(true);
         if (_botonAbrirPerfilAniList_)
         {
@@ -1533,7 +1614,9 @@ namespace Aplicacion
         QString errorLocal;
         if (!listaAnime_.Eliminar(identificadorLocal, &errorLocal))
         {
-            QMessageBox::warning(this, QStringLiteral("AniList"),
+            QMessageBox::warning(
+                this,
+                QStringLiteral("AniList"),
                 T(QStringLiteral("AniList eliminó la entrada, pero Vesta no pudo retirarla de la lista local: %1"))
                     .arg(errorLocal));
             return;
@@ -1738,7 +1821,9 @@ namespace Aplicacion
             entrada->identificadorEntradaAniList > 0;
         if (vinculadaAniList && !clienteAniList_.EstaAutenticado())
         {
-            QMessageBox::information(this, QStringLiteral("AniList"),
+            QMessageBox::information(
+                this,
+                QStringLiteral("AniList"),
                 T(QStringLiteral("Vuelve a conectar tu cuenta de AniList para editar esta entrada sincronizada.")));
             return;
         }
@@ -1787,16 +1872,19 @@ namespace Aplicacion
             entrada->identificadorEntradaAniList > 0;
         if (vinculadaAniList && !clienteAniList_.EstaAutenticado())
         {
-            QMessageBox::information(this, QStringLiteral("AniList"),
+            QMessageBox::information(
+                this,
+                QStringLiteral("AniList"),
                 T(QStringLiteral("Vuelve a conectar tu cuenta de AniList para eliminar esta entrada sincronizada.")));
             return;
         }
 
-        const auto respuesta = QMessageBox::question(
-            this, T(QStringLiteral("Quitar anime")),
-            T(QStringLiteral("¿Quieres quitar «%1» de tu lista personal?")).arg(titulo),
-            QMessageBox::Yes | QMessageBox::No, QMessageBox::No
-        );
+        const auto respuesta =
+            QMessageBox::question(this,
+                                  T(QStringLiteral("Quitar anime")),
+                                  T(QStringLiteral("¿Quieres quitar «%1» de tu lista personal?")).arg(titulo),
+                                  QMessageBox::Yes | QMessageBox::No,
+                                  QMessageBox::No);
         if (respuesta != QMessageBox::Yes)
             return;
 
@@ -1896,16 +1984,17 @@ namespace Aplicacion
 
         if (cantidadVisible == 0)
         {
-            etiquetaResumenListaAnime_->setText(cantidadTotal == 0
-                ? T(QStringLiteral("Tu lista personal está vacía. Añade un anime para comenzar a registrar tu progreso."))
-                : T(QStringLiteral("No hay títulos que coincidan con el estado y el filtro seleccionados.")));
+            etiquetaResumenListaAnime_->setText(
+                cantidadTotal == 0
+                    ? T(QStringLiteral(
+                          "Tu lista personal está vacía. Añade un anime para comenzar a registrar tu progreso."))
+                    : T(QStringLiteral("No hay títulos que coincidan con el estado y el filtro seleccionados.")));
         }
         else
         {
-            etiquetaResumenListaAnime_->setText(
-                T(QStringLiteral("Mostrando %1 de %2 títulos de tu lista personal."))
-                    .arg(cantidadVisible).arg(cantidadTotal)
-            );
+            etiquetaResumenListaAnime_->setText(T(QStringLiteral("Mostrando %1 de %2 títulos de tu lista personal."))
+                                                    .arg(cantidadVisible)
+                                                    .arg(cantidadTotal));
         }
 
         ActualizarAccionesListaAnime();
@@ -1927,11 +2016,10 @@ namespace Aplicacion
         if (historial_.Entradas().isEmpty())
             return;
 
-        QString archivo = QFileDialog::getSaveFileName(
-            this, T(QStringLiteral("Exportar historial multimedia")),
-            QStringLiteral("historial-multimedia.csv"),
-            T(QStringLiteral("Archivos CSV (*.csv)"))
-        );
+        QString archivo = QFileDialog::getSaveFileName(this,
+                                                       T(QStringLiteral("Exportar historial multimedia")),
+                                                       QStringLiteral("historial-multimedia.csv"),
+                                                       T(QStringLiteral("Archivos CSV (*.csv)")));
         if (archivo.isEmpty())
             return;
         if (!archivo.endsWith(QStringLiteral(".csv"), Qt::CaseInsensitive))
@@ -1952,10 +2040,11 @@ namespace Aplicacion
             return;
 
         const auto respuesta = QMessageBox::question(
-            this, T(QStringLiteral("Limpiar historial")),
+            this,
+            T(QStringLiteral("Limpiar historial")),
             T(QStringLiteral("¿Quieres eliminar todas las detecciones guardadas? Esta acción no se puede deshacer.")),
-            QMessageBox::Yes | QMessageBox::No, QMessageBox::No
-        );
+            QMessageBox::Yes | QMessageBox::No,
+            QMessageBox::No);
         if (respuesta != QMessageBox::Yes)
             return;
 
@@ -1979,8 +2068,8 @@ namespace Aplicacion
         {
             resumen.chop(1);
             resumen += cantidadVideosBiblioteca_ == 1
-                ? T(QStringLiteral(" · 1 vídeo indexado."))
-                : T(QStringLiteral(" · %1 vídeos indexados.")).arg(cantidadVideosBiblioteca_);
+                           ? T(QStringLiteral(" · 1 vídeo indexado."))
+                           : T(QStringLiteral(" · %1 vídeos indexados.")).arg(cantidadVideosBiblioteca_);
         }
         etiquetaResumenBiblioteca_->setText(resumen);
         etiquetaCarpetasDashboard_->setText(QString::number(directorios.size()));
@@ -1994,12 +2083,14 @@ namespace Aplicacion
         etiquetaAplicacion_->setText(aplicacion);
         etiquetaContenido_->setText(contenido);
         etiquetaEstado_->setText(errorContenido.isEmpty()
-            ? QStringLiteral("Reproducción detectada") : T(QStringLiteral("Contenido identificado con advertencias")));
+                                     ? QStringLiteral("Reproducción detectada")
+                                     : T(QStringLiteral("Contenido identificado con advertencias")));
         etiquetaError_->setText(errorContenido);
         etiquetaError_->setVisible(!errorContenido.isEmpty());
         etiquetaResumenActividad_->setText(QStringLiteral("%1 · %2").arg(aplicacion, contenido));
-        etiquetaEstadoResumen_->setText(errorContenido.isEmpty()
-            ? QStringLiteral("Reproducción detectada") : T(QStringLiteral("Se han encontrado advertencias al analizar el contenido.")));
+        etiquetaEstadoResumen_->setText(
+            errorContenido.isEmpty() ? QStringLiteral("Reproducción detectada")
+                                     : T(QStringLiteral("Se han encontrado advertencias al analizar el contenido.")));
         etiquetaActividadDashboard_->setText(T(QStringLiteral("En reproducción")));
         etiquetaEstadoReproduccion_->setText(T(QStringLiteral("Detectado")));
         etiquetaContenidoReproduccion_->setText(QStringLiteral("%1 · %2").arg(aplicacion, contenido));
@@ -2028,7 +2119,8 @@ namespace Aplicacion
         etiquetaError_->setText(error);
         etiquetaError_->show();
         etiquetaResumenActividad_->setText(T(QStringLiteral("No se ha podido consultar la actividad multimedia.")));
-        etiquetaEstadoResumen_->setText(T(QStringLiteral("Revisa el estado del monitor para obtener más información.")));
+        etiquetaEstadoResumen_->setText(
+            T(QStringLiteral("Revisa el estado del monitor para obtener más información.")));
         etiquetaActividadDashboard_->setText(T(QStringLiteral("Revisar monitor")));
         etiquetaEstadoReproduccion_->setText(T(QStringLiteral("Error del monitor")));
         etiquetaContenidoReproduccion_->setText(error);
