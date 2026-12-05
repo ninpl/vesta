@@ -203,7 +203,7 @@ namespace
             auto* grupo = new QGroupBox(T(QStringLiteral("Detección multimedia")), contenedor);
             auto* formulario=new QFormLayout(grupo);
             formulario->addRow(CrearOpcion(
-                T(QStringLiteral("Activar detección de reproductores")), QStringLiteral("DeteccionActivada"), grupo));
+                QStringLiteral("Activar detección de reproductores"), QStringLiteral("DeteccionActivada"), grupo));
             auto* intervalo=new QSpinBox(grupo);
             intervalo->setObjectName(QStringLiteral("IntervaloDeteccion"));
             intervalo->setRange(1,60);
@@ -222,11 +222,11 @@ namespace
             auto* validacion = new QGroupBox(T(QStringLiteral("Validación")), contenedor);
             auto* layoutValidacion=new QVBoxLayout(validacion);
             layoutValidacion->addWidget(
-                CrearOpcion(T(QStringLiteral("Pausar el retraso cuando el reproductor no esté enfocado")),
+                CrearOpcion(QStringLiteral("Pausar el retraso cuando el reproductor no esté enfocado"),
                             QStringLiteral("PausarSinFoco"),
                             validacion));
             layoutValidacion->addWidget(
-                CrearOpcion(T(QStringLiteral("Ignorar archivos fuera de las carpetas de biblioteca")),
+                CrearOpcion(QStringLiteral("Ignorar archivos fuera de las carpetas de biblioteca"),
                             QStringLiteral("SoloArchivosBiblioteca"),
                             validacion));
             disposicion->addWidget(validacion);
@@ -251,7 +251,7 @@ namespace
         {
             auto* grupo = new QGroupBox(T(QStringLiteral("Navegadores web")), contenedor);
             auto* layoutGrupo=new QVBoxLayout(grupo);
-            layoutGrupo->addWidget(CrearOpcion(T(QStringLiteral("Detectar contenido multimedia en navegadores")),
+            layoutGrupo->addWidget(CrearOpcion(QStringLiteral("Detectar contenido multimedia en navegadores"),
                                                QStringLiteral("DeteccionStreaming"),
                                                grupo));
             auto* navegadores=new QListWidget(grupo);
@@ -266,11 +266,11 @@ namespace
             auto* grupo = new QGroupBox(T(QStringLiteral("Compartir actividad")), contenedor);
             auto* formulario=new QFormLayout(grupo);
             formulario->addRow(CrearOpcion(
-                T(QStringLiteral("Activar el uso compartido")), QStringLiteral("CompartirActividad"), grupo));
+                QStringLiteral("Activar el uso compartido"), QStringLiteral("CompartirActividad"), grupo));
             formulario->addRow(CrearOpcion(
-                T(QStringLiteral("Mostrar actividad en Discord")), QStringLiteral("CompartirDiscord"), grupo));
+                QStringLiteral("Mostrar actividad en Discord"), QStringLiteral("CompartirDiscord"), grupo));
             formulario->addRow(CrearOpcion(
-                T(QStringLiteral("Enviar actividad a una dirección web")), QStringLiteral("CompartirHttp"), grupo));
+                QStringLiteral("Enviar actividad a una dirección web"), QStringLiteral("CompartirHttp"), grupo));
             auto* url=new QLineEdit(grupo);
             url->setObjectName(QStringLiteral("UrlCompartir"));
             url->setPlaceholderText(QStringLiteral("https://"));

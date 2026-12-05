@@ -413,5 +413,9 @@ Your progress. Your space.</translation></message>
     <message><source>%1
 %2 bytes</source><translation>%1
 %2 bytes</translation></message>
+    <message><source>Sincronizando...</source><translation>Syncing...</translation></message>
+    <message><source>Cola y estado de las descargas.</source><translation>Download queue and status.</translation></message>
+    <message><source>Reglas para localizar contenido compartido.</source><translation>Rules for locating shared content.</translation></message>
+    <message><source>%1 · %2</source><translation>%1 · %2</translation></message>
 </context>
 </TS>

@@ -1514,7 +1514,7 @@ namespace Aplicacion
         if (botonSincronizarAniList_)
         {
             botonSincronizarAniList_->setEnabled(disponible);
-            botonSincronizarAniList_->setText(sincronizandoAniList_ ? QStringLiteral("Sincronizando...")
+            botonSincronizarAniList_->setText(sincronizandoAniList_ ? T(QStringLiteral("Sincronizando..."))
                                                                     : T(QStringLiteral("Sincronizar")));
             botonSincronizarAniList_->setToolTip(
                 conectada ? T(QStringLiteral("Importar y actualizar tu lista desde AniList."))
@@ -1523,7 +1523,7 @@ namespace Aplicacion
         if (accionSincronizarAniList_)
         {
             accionSincronizarAniList_->setEnabled(disponible);
-            accionSincronizarAniList_->setText(sincronizandoAniList_ ? QStringLiteral("Sincronizando...")
+            accionSincronizarAniList_->setText(sincronizandoAniList_ ? T(QStringLiteral("Sincronizando..."))
                                                                      : T(QStringLiteral("Sincronizar")));
         }
         ActualizarAccionesListaAnime();
@@ -2192,13 +2192,13 @@ namespace Aplicacion
                                      : T(QStringLiteral("Contenido identificado con advertencias")));
         etiquetaError_->setText(errorContenido);
         etiquetaError_->setVisible(!errorContenido.isEmpty());
-        etiquetaResumenActividad_->setText(QStringLiteral("%1 · %2").arg(aplicacion, contenido));
+        etiquetaResumenActividad_->setText(T(QStringLiteral("%1 · %2")).arg(aplicacion, contenido));
         etiquetaEstadoResumen_->setText(
             errorContenido.isEmpty() ? T(QStringLiteral("Reproducción detectada"))
                                      : T(QStringLiteral("Se han encontrado advertencias al analizar el contenido.")));
         etiquetaActividadDashboard_->setText(T(QStringLiteral("En reproducción")));
         etiquetaEstadoReproduccion_->setText(T(QStringLiteral("Detectado")));
-        etiquetaContenidoReproduccion_->setText(QStringLiteral("%1 · %2").arg(aplicacion, contenido));
+        etiquetaContenidoReproduccion_->setText(T(QStringLiteral("%1 · %2")).arg(aplicacion, contenido));
         statusBar()->showMessage(T(QStringLiteral("Reproductor detectado: %1")).arg(aplicacion));
     }
 
