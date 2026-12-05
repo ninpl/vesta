@@ -98,10 +98,11 @@ int main(int argc, char* argv[])
                                   Aplicacion::Localizacion::Texto(QStringLiteral("Sincronización")) ==
                                       QStringLiteral("Synchronization"),
                               "Instalar el idioma inglés y resolver textos traducidos");
-        correcto &= Comprobar(Aplicacion::Localizacion::Texto(QStringLiteral("Cuentas")) == QStringLiteral("Accounts") &&
-                                  Aplicacion::Localizacion::Texto(QStringLiteral("Tema base:")) == QStringLiteral("Base theme:") &&
-                                  Aplicacion::Localizacion::Texto(QStringLiteral("Claro")) == QStringLiteral("Light"),
-                              "Traducir categorías y controles de apariencia");
+        correcto &= Comprobar(
+            Aplicacion::Localizacion::Texto(QStringLiteral("Cuentas")) == QStringLiteral("Accounts") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Tema base:")) == QStringLiteral("Base theme:") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Claro")) == QStringLiteral("Light"),
+            "Traducir categorías y controles de apariencia");
         correcto &= Comprobar(Aplicacion::Localizacion::Aplicar(QStringLiteral("es")) &&
                                   Aplicacion::Localizacion::Texto(QStringLiteral("Inicio")) == QStringLiteral("Inicio"),
                               "Restaurar el idioma español");
