@@ -26,5 +26,6 @@ namespace Aplicacion
         /// <para>Traduce una etiqueta mediante el catálogo general de Vesta.</para>
         /// </summary>
         [[nodiscard]] static QString Texto(const char* texto);
+        [[nodiscard]] static QString Texto(const QString& texto);
     };
 } // namespace Aplicacion

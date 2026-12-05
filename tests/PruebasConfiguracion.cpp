@@ -32,6 +32,7 @@ int main(int argc, char* argv[])
 {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QApplication aplicacion(argc, argv);
+    (void)Aplicacion::Localizacion::Aplicar(QStringLiteral("es"));
     QTemporaryDir temporal;
     if (!temporal.isValid())
         return 1;
@@ -91,8 +92,12 @@ int main(int argc, char* argv[])
                                   Aplicacion::Tema::Esquema() == QStringLiteral("oscuro") &&
                                   qApp->styleSheet().contains(QStringLiteral("rgba(28, 28, 28, 255)")),
                               "Aplicar el tema oscuro Vesta con la paleta de Taiga");
-        correcto &= Comprobar(Aplicacion::Localizacion::Idioma() == QStringLiteral("en"),
-                              "Instalar el idioma inglés seleccionado");
+        correcto &= Comprobar(Aplicacion::Localizacion::Idioma() == QStringLiteral("en") &&
+                                  Aplicacion::Localizacion::Texto(QStringLiteral("Inicio")) == QStringLiteral("Home"),
+                              "Instalar el idioma inglés y resolver textos traducidos");
+        correcto &= Comprobar(Aplicacion::Localizacion::Aplicar(QStringLiteral("es")) &&
+                                  Aplicacion::Localizacion::Texto(QStringLiteral("Inicio")) == QStringLiteral("Inicio"),
+                              "Restaurar el idioma español");
     }
     correcto &= Comprobar(esquema && esquema->isEnabled() && idioma && idioma->isEnabled(),
                           "Habilitar la selección de tema e idioma de la interfaz");

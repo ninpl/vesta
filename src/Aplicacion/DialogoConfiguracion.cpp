@@ -32,13 +32,15 @@
 
 namespace
 {
+    QString T(const QString& texto) { return Aplicacion::Localizacion::Texto(texto); }
+
     constexpr auto RolPagina = Qt::UserRole + 1;
 
     QGroupBox* CrearGrupo(const QString& titulo, const QString& descripcion, QWidget* padre)
     {
-        auto* grupo = new QGroupBox(titulo, padre);
+        auto* grupo = new QGroupBox(T(titulo), padre);
         auto* disposicion = new QVBoxLayout(grupo);
-        auto* texto = new QLabel(descripcion, grupo);
+        auto* texto = new QLabel(T(descripcion), grupo);
         texto->setWordWrap(true);
         disposicion->addWidget(texto);
         return grupo;
@@ -46,7 +48,7 @@ namespace
 
     QCheckBox* CrearOpcion(const QString& texto,const QString& nombre,QWidget* padre)
     {
-        auto* opcion=new QCheckBox(texto,padre);
+        auto* opcion=new QCheckBox(T(texto),padre);
         opcion->setObjectName(nombre);
         opcion->setEnabled(false);
         return opcion;
@@ -67,29 +69,29 @@ namespace
             servicio->setObjectName(QStringLiteral("ServicioPredeterminado"));
             servicio->addItems({QStringLiteral("AniList"),QStringLiteral("Kitsu"),QStringLiteral("MyAnimeList")});
             servicio->setEnabled(false);
-            formulario->addRow(QStringLiteral("Servicio principal:"),servicio);
-            formulario->addRow(CrearOpcion(QStringLiteral("Activar sincronización automática"),
+            formulario->addRow(T(QStringLiteral("Servicio principal:")),servicio);
+            formulario->addRow(CrearOpcion(T(QStringLiteral("Activar sincronización automática")),
                 QStringLiteral("SincronizacionAutomatica"),grupo));
             disposicion->addWidget(grupo);
 
-            auto* cuentas=new QGroupBox(QStringLiteral("Cuentas vinculadas"),contenedor);
+            auto* cuentas=new QGroupBox(T(QStringLiteral("Cuentas vinculadas")),contenedor);
             auto* layoutCuentas=new QFormLayout(cuentas);
             auto* identificador = new QLineEdit(cuentas);
             identificador->setObjectName(QStringLiteral("IdentificadorAplicacionAniList"));
-            identificador->setPlaceholderText(QStringLiteral("ID numérico de AniList Developers"));
+            identificador->setPlaceholderText(T(QStringLiteral("ID numérico de AniList Developers")));
             identificador->setMaxLength(20);
-            layoutCuentas->addRow(QStringLiteral("ID de aplicación:"),identificador);
+            layoutCuentas->addRow(T(QStringLiteral("ID de aplicación:")),identificador);
 
             auto* aniList = new QLineEdit(cuentas);
             aniList->setObjectName(QStringLiteral("UsuarioAniList"));
-            aniList->setPlaceholderText(QStringLiteral("Sin conectar"));
+            aniList->setPlaceholderText(T(QStringLiteral("Sin conectar")));
             aniList->setReadOnly(true);
             layoutCuentas->addRow(QStringLiteral("AniList:"),aniList);
 
             auto* botonesCuenta = new QWidget(cuentas);
             auto* disposicionBotones = new QHBoxLayout(botonesCuenta);
             disposicionBotones->setContentsMargins(0,0,0,0);
-            auto* autorizar = new QPushButton(QStringLiteral("Autorizar cuenta"),botonesCuenta);
+            auto* autorizar = new QPushButton(T(QStringLiteral("Autorizar cuenta")),botonesCuenta);
             autorizar->setObjectName(QStringLiteral("AutorizarCuenta"));
             autorizar->setEnabled(false);
             auto* desconectar = new QPushButton(QStringLiteral("Desconectar"),botonesCuenta);
@@ -100,7 +102,7 @@ namespace
             disposicionBotones->addStretch();
             layoutCuentas->addRow(QString{},botonesCuenta);
 
-            auto* estadoCuenta = new QLabel(QStringLiteral("AniList no está conectado."),cuentas);
+            auto* estadoCuenta = new QLabel(T(QStringLiteral("AniList no está conectado.")),cuentas);
             estadoCuenta->setObjectName(QStringLiteral("EstadoCuentaAniList"));
             estadoCuenta->setWordWrap(true);
             layoutCuentas->addRow(QString{},estadoCuenta);
@@ -112,12 +114,12 @@ namespace
 
             auto* kitsu = new QLineEdit(cuentas);
             kitsu->setObjectName(QStringLiteral("UsuarioKitsu"));
-            kitsu->setPlaceholderText(QStringLiteral("Nombre de usuario"));
+            kitsu->setPlaceholderText(T(QStringLiteral("Nombre de usuario")));
             kitsu->setEnabled(false);
             layoutCuentas->addRow(QStringLiteral("Kitsu:"),kitsu);
             auto* myAnimeList = new QLineEdit(cuentas);
             myAnimeList->setObjectName(QStringLiteral("UsuarioMyAnimeList"));
-            myAnimeList->setPlaceholderText(QStringLiteral("Nombre de usuario"));
+            myAnimeList->setPlaceholderText(T(QStringLiteral("Nombre de usuario")));
             myAnimeList->setEnabled(false);
             layoutCuentas->addRow(QStringLiteral("MyAnimeList:"),myAnimeList);
             disposicion->addWidget(cuentas);
@@ -142,23 +144,23 @@ namespace
             idioma->setEnabled(false);
             formulario->addRow(Aplicacion::Localizacion::Texto("Esquema de color:"), esquema);
             formulario->addRow(Aplicacion::Localizacion::Texto("Idioma de la interfaz:"), idiomaInterfaz);
-            formulario->addRow(QStringLiteral("Idioma de los títulos:"),idioma);
-            formulario->addRow(CrearOpcion(QStringLiteral("Ocultar contenido para adultos en las búsquedas"),
+            formulario->addRow(T(QStringLiteral("Idioma de los títulos:")),idioma);
+            formulario->addRow(CrearOpcion(T(QStringLiteral("Ocultar contenido para adultos en las búsquedas")),
                 QStringLiteral("OcultarContenidoAdulto"),interfaz));
             disposicion->addWidget(interfaz);
             auto* comportamiento=new QGroupBox(QStringLiteral("Comportamiento"),contenedor);
             auto* layoutComportamiento=new QVBoxLayout(comportamiento);
             layoutComportamiento->addWidget(CrearOpcion(
-                QStringLiteral("Mantener Vesta en el área de notificación al cerrar la ventana"),
+                T(QStringLiteral("Mantener Vesta en el área de notificación al cerrar la ventana")),
                 QStringLiteral("CerrarEnBandeja"),comportamiento));
             layoutComportamiento->addWidget(CrearOpcion(
-                QStringLiteral("Iniciar Vesta minimizada en el área de notificación"),
+                T(QStringLiteral("Iniciar Vesta minimizada en el área de notificación")),
                 QStringLiteral("IniciarEnBandeja"),comportamiento));
             disposicion->addWidget(comportamiento);
         }
         else if(titulo==QStringLiteral("Biblioteca"))
         {
-            auto* grupo=new QGroupBox(QStringLiteral("Carpetas de anime"),contenedor);
+            auto* grupo=new QGroupBox(T(QStringLiteral("Carpetas de anime")),contenedor);
             auto* layoutGrupo=new QVBoxLayout(grupo);
             auto* carpetas=new QListWidget(grupo);
             carpetas->setObjectName(QStringLiteral("DirectoriosConfiguracion"));
@@ -166,13 +168,13 @@ namespace
             carpetas->setMinimumHeight(110);
             carpetas->setEnabled(false);
             auto* ayuda=new QLabel(
-                QStringLiteral("Las ubicaciones se administran desde la sección Biblioteca de la ventana principal."),
+                T(QStringLiteral("Las ubicaciones se administran desde la sección Biblioteca de la ventana principal.")),
                 grupo);
             ayuda->setWordWrap(true);
             auto* botones=new QHBoxLayout;
-            auto* agregar=new QPushButton(QStringLiteral("Añadir carpeta..."),grupo);
+            auto* agregar=new QPushButton(T(QStringLiteral("Añadir carpeta...")),grupo);
             agregar->setObjectName(QStringLiteral("AgregarDirectorioConfiguracion"));
-            auto* quitar=new QPushButton(QStringLiteral("Quitar"),grupo);
+            auto* quitar=new QPushButton(T(QStringLiteral("Quitar")),grupo);
             quitar->setObjectName(QStringLiteral("QuitarDirectorioConfiguracion"));
             agregar->setEnabled(false);
             quitar->setEnabled(false);
@@ -186,9 +188,9 @@ namespace
         }
         else if(titulo==QStringLiteral("Reconocimiento"))
         {
-            auto* grupo=new QGroupBox(QStringLiteral("Detección multimedia"),contenedor);
+            auto* grupo=new QGroupBox(T(QStringLiteral("Detección multimedia")),contenedor);
             auto* formulario=new QFormLayout(grupo);
-            formulario->addRow(CrearOpcion(QStringLiteral("Activar detección de reproductores"),
+            formulario->addRow(CrearOpcion(T(QStringLiteral("Activar detección de reproductores")),
                 QStringLiteral("DeteccionActivada"),grupo));
             auto* intervalo=new QSpinBox(grupo);
             intervalo->setObjectName(QStringLiteral("IntervaloDeteccion"));
@@ -196,28 +198,28 @@ namespace
             intervalo->setValue(2);
             intervalo->setSuffix(QStringLiteral(" s"));
             intervalo->setEnabled(false);
-            formulario->addRow(QStringLiteral("Intervalo de consulta:"),intervalo);
+            formulario->addRow(T(QStringLiteral("Intervalo de consulta:")),intervalo);
             auto* demora=new QSpinBox(grupo);
             demora->setObjectName(QStringLiteral("RetrasoActualizacion"));
             demora->setRange(0,300);
             demora->setValue(30);
             demora->setSuffix(QStringLiteral(" s"));
             demora->setEnabled(false);
-            formulario->addRow(QStringLiteral("Demora antes de actualizar:"),demora);
+            formulario->addRow(T(QStringLiteral("Demora antes de actualizar:")),demora);
             disposicion->addWidget(grupo);
-            auto* validacion=new QGroupBox(QStringLiteral("Validación"),contenedor);
+            auto* validacion=new QGroupBox(T(QStringLiteral("Validación")),contenedor);
             auto* layoutValidacion=new QVBoxLayout(validacion);
             layoutValidacion->addWidget(CrearOpcion(
-                QStringLiteral("Pausar el retraso cuando el reproductor no esté enfocado"),
+                T(QStringLiteral("Pausar el retraso cuando el reproductor no esté enfocado")),
                 QStringLiteral("PausarSinFoco"),validacion));
             layoutValidacion->addWidget(CrearOpcion(
-                QStringLiteral("Ignorar archivos fuera de las carpetas de biblioteca"),
+                T(QStringLiteral("Ignorar archivos fuera de las carpetas de biblioteca")),
                 QStringLiteral("SoloArchivosBiblioteca"),validacion));
             disposicion->addWidget(validacion);
         }
         else if(titulo==QStringLiteral("Reproductores multimedia"))
         {
-            auto* grupo=new QGroupBox(QStringLiteral("Reproductores detectables"),contenedor);
+            auto* grupo=new QGroupBox(T(QStringLiteral("Reproductores detectables")),contenedor);
             auto* layoutGrupo=new QVBoxLayout(grupo);
             auto* lista=new QListWidget(grupo);
             lista->setObjectName(QStringLiteral("ListaReproductoresConfiguracion"));
@@ -225,7 +227,7 @@ namespace
             lista->setMinimumHeight(160);
             lista->setEnabled(false);
             auto* estado=new QLabel(
-                QStringLiteral("La detección utiliza el catálogo de reproductores integrado en Vesta."),grupo);
+                T(QStringLiteral("La detección utiliza el catálogo de reproductores integrado en Vesta.")),grupo);
             estado->setWordWrap(true);
             layoutGrupo->addWidget(lista);
             layoutGrupo->addWidget(estado);
@@ -233,10 +235,10 @@ namespace
         }
         else if(titulo==QStringLiteral("Streaming"))
         {
-            auto* grupo=new QGroupBox(QStringLiteral("Navegadores web"),contenedor);
+            auto* grupo=new QGroupBox(T(QStringLiteral("Navegadores web")),contenedor);
             auto* layoutGrupo=new QVBoxLayout(grupo);
             layoutGrupo->addWidget(CrearOpcion(
-                QStringLiteral("Detectar contenido multimedia en navegadores"),
+                T(QStringLiteral("Detectar contenido multimedia en navegadores")),
                 QStringLiteral("DeteccionStreaming"),grupo));
             auto* navegadores=new QListWidget(grupo);
             navegadores->setObjectName(QStringLiteral("NavegadoresStreaming"));
@@ -247,13 +249,13 @@ namespace
         }
         else if(titulo==QStringLiteral("Compartir"))
         {
-            auto* grupo=new QGroupBox(QStringLiteral("Compartir actividad"),contenedor);
+            auto* grupo=new QGroupBox(T(QStringLiteral("Compartir actividad")),contenedor);
             auto* formulario=new QFormLayout(grupo);
-            formulario->addRow(CrearOpcion(QStringLiteral("Activar el uso compartido"),
+            formulario->addRow(CrearOpcion(T(QStringLiteral("Activar el uso compartido")),
                 QStringLiteral("CompartirActividad"),grupo));
-            formulario->addRow(CrearOpcion(QStringLiteral("Mostrar actividad en Discord"),
+            formulario->addRow(CrearOpcion(T(QStringLiteral("Mostrar actividad en Discord")),
                 QStringLiteral("CompartirDiscord"),grupo));
-            formulario->addRow(CrearOpcion(QStringLiteral("Enviar actividad a una dirección web"),
+            formulario->addRow(CrearOpcion(T(QStringLiteral("Enviar actividad a una dirección web")),
                 QStringLiteral("CompartirHttp"),grupo));
             auto* url=new QLineEdit(grupo);
             url->setObjectName(QStringLiteral("UrlCompartir"));
@@ -264,33 +266,33 @@ namespace
         }
         else if(titulo==QStringLiteral("Avanzado"))
         {
-            auto* grupo=new QGroupBox(QStringLiteral("Opciones avanzadas"),contenedor);
+            auto* grupo=new QGroupBox(T(QStringLiteral("Opciones avanzadas")),contenedor);
             auto* layoutGrupo=new QVBoxLayout(grupo);
             auto* tabla=new QTableWidget(3,2,grupo);
             tabla->setObjectName(QStringLiteral("OpcionesAvanzadas"));
-            tabla->setHorizontalHeaderLabels({QStringLiteral("Ajuste"),QStringLiteral("Valor")});
+            tabla->setHorizontalHeaderLabels({T(QStringLiteral("Ajuste")),T(QStringLiteral("Valor"))});
             tabla->verticalHeader()->hide();
             tabla->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
             tabla->setEditTriggers(QAbstractItemView::NoEditTriggers);
             tabla->setSelectionMode(QAbstractItemView::NoSelection);
             const QStringList nombres{
-                QStringLiteral("Registro"),QStringLiteral("Conexión"),QStringLiteral("Diagnóstico")
+                T(QStringLiteral("Registro")),T(QStringLiteral("Conexión")),T(QStringLiteral("Diagnóstico"))
             };
             for(int indice=0;indice<nombres.size();++indice)
             {
                 tabla->setItem(indice,0,new QTableWidgetItem(nombres.at(indice)));
-                tabla->setItem(indice,1,new QTableWidgetItem(QStringLiteral("Por configurar")));
+                tabla->setItem(indice,1,new QTableWidgetItem(T(QStringLiteral("Por configurar"))));
             }
             layoutGrupo->addWidget(tabla);
             disposicion->addWidget(grupo);
         }
         else if(titulo==QStringLiteral("Caché"))
         {
-            auto* grupo=new QGroupBox(QStringLiteral("Almacenamiento temporal"),contenedor);
+            auto* grupo=new QGroupBox(T(QStringLiteral("Almacenamiento temporal")),contenedor);
             auto* formulario=new QFormLayout(grupo);
             auto* ruta=new QLineEdit(grupo);
             ruta->setObjectName(QStringLiteral("RutaCache"));
-            ruta->setPlaceholderText(QStringLiteral("Ubicación predeterminada de Vesta"));
+            ruta->setPlaceholderText(T(QStringLiteral("Ubicación predeterminada de Vesta")));
             ruta->setEnabled(false);
             formulario->addRow(QStringLiteral("Ubicación:"),ruta);
             auto* limite=new QSpinBox(grupo);
@@ -300,7 +302,7 @@ namespace
             limite->setSuffix(QStringLiteral(" MB"));
             limite->setEnabled(false);
             formulario->addRow(QStringLiteral("Límite:"),limite);
-            auto* limpiar=new QPushButton(QStringLiteral("Limpiar caché"),grupo);
+            auto* limpiar=new QPushButton(T(QStringLiteral("Limpiar caché")),grupo);
             limpiar->setObjectName(QStringLiteral("LimpiarCache"));
             limpiar->setEnabled(false);
             formulario->addRow(QString{},limpiar);
@@ -319,7 +321,7 @@ namespace Aplicacion
         , clienteAniList_(configuracion)
     {
         setObjectName(QStringLiteral("DialogoConfiguracion"));
-        setWindowTitle(QStringLiteral("Configuración de Vesta"));
+        setWindowTitle(T(QStringLiteral("Configuración de Vesta")));
         setMinimumSize(820, 570);
         resize(900, 620);
 
@@ -365,7 +367,7 @@ namespace Aplicacion
 
         auto* pie = new QHBoxLayout;
         estado_ = new QLabel(
-            QStringLiteral("Los apartados pendientes se habilitarán al conectar sus módulos."),
+            T(QStringLiteral("Los apartados pendientes se habilitarán al conectar sus módulos.")),
             this
         );
         estado_->setObjectName(QStringLiteral("EstadoConfiguracion"));
@@ -384,7 +386,7 @@ namespace Aplicacion
         auto* cuentas = AgregarCategoria(nullptr, QStringLiteral("Cuentas"), paginas_->count());
         paginas_->addWidget(CrearPagina(
             QStringLiteral("Cuentas"),
-            QStringLiteral("Conecta Vesta con los servicios donde gestionas tu lista de anime."),
+            T(QStringLiteral("Conecta Vesta con los servicios donde gestionas tu lista de anime.")),
             {
                 QStringLiteral("AniList|Cuenta y sincronización de listas de AniList."),
                 QStringLiteral("Kitsu|Cuenta y sincronización de listas de Kitsu."),
@@ -396,7 +398,7 @@ namespace Aplicacion
         AgregarCategoria(nullptr, QStringLiteral("Aplicación"), paginas_->count());
         paginas_->addWidget(CrearPagina(
             QStringLiteral("Aplicación"),
-            QStringLiteral("Preferencias generales de Vesta, idioma, apariencia y comportamiento de la ventana."),
+            T(QStringLiteral("Preferencias generales de Vesta, idioma, apariencia y comportamiento de la ventana.")),
             {
                 QStringLiteral("Apariencia|Tema claro, oscuro o el que utilice Windows."),
                 QStringLiteral("Idioma|Idioma de la interfaz y presentación de títulos."),
@@ -405,13 +407,13 @@ namespace Aplicacion
         ));
 
         auto* listaAnime = AgregarCategoria(nullptr, QStringLiteral("Lista de anime"), -1, false);
-        listaAnime->setToolTip(0, QStringLiteral("La lista personal se habilitará junto con la integración de cuentas."));
+        listaAnime->setToolTip(0, T(QStringLiteral("La lista personal se habilitará junto con la integración de cuentas.")));
 
         // Biblioteca
         AgregarCategoria(nullptr, QStringLiteral("Biblioteca"), paginas_->count());
         paginas_->addWidget(CrearPagina(
             QStringLiteral("Biblioteca"),
-            QStringLiteral("Ubicaciones y criterios utilizados para localizar el contenido multimedia."),
+            T(QStringLiteral("Ubicaciones y criterios utilizados para localizar el contenido multimedia.")),
             {
                 QStringLiteral("Carpetas|Las carpetas se administran directamente desde la sección Biblioteca."),
                 QStringLiteral("Indexación|Formatos compatibles, exploración de subcarpetas y actualización del índice."),
@@ -423,7 +425,7 @@ namespace Aplicacion
         auto* reconocimiento = AgregarCategoria(nullptr, QStringLiteral("Reconocimiento"), paginas_->count());
         paginas_->addWidget(CrearPagina(
             QStringLiteral("Reconocimiento"),
-            QStringLiteral("Controla cómo Vesta detecta la reproducción e identifica el contenido que estás viendo."),
+            T(QStringLiteral("Controla cómo Vesta detecta la reproducción e identifica el contenido que estás viendo.")),
             {
                 QStringLiteral("Detección|Activación del monitor multimedia y frecuencia de consulta."),
                 QStringLiteral("Actualización|Momento en el que se revisa el progreso de reproducción."),
@@ -435,7 +437,7 @@ namespace Aplicacion
         AgregarCategoria(reconocimiento, QStringLiteral("Reproductores"), paginas_->count());
         paginas_->addWidget(CrearPagina(
             QStringLiteral("Reproductores multimedia"),
-            QStringLiteral("Aplicaciones que Vesta puede supervisar para detectar contenido en reproducción."),
+            T(QStringLiteral("Aplicaciones que Vesta puede supervisar para detectar contenido en reproducción.")),
             {
                 QStringLiteral("Aplicaciones detectadas|Catálogo de reproductores compatibles y sus reglas de identificación."),
                 QStringLiteral("Preferencias|Prioridad y comportamiento de cada reproductor.")
@@ -445,7 +447,7 @@ namespace Aplicacion
         AgregarCategoria(reconocimiento, QStringLiteral("Streaming"), paginas_->count());
         paginas_->addWidget(CrearPagina(
             QStringLiteral("Streaming"),
-            QStringLiteral("Opciones de reconocimiento para contenido reproducido en navegadores y plataformas web."),
+            T(QStringLiteral("Opciones de reconocimiento para contenido reproducido en navegadores y plataformas web.")),
             {
                 QStringLiteral("Navegadores|Detección de pestañas y direcciones de contenido."),
                 QStringLiteral("Servicios|Reglas específicas de los servicios de streaming compatibles.")
@@ -456,7 +458,7 @@ namespace Aplicacion
         AgregarCategoria(nullptr, QStringLiteral("Compartir"), paginas_->count());
         paginas_->addWidget(CrearPagina(
             QStringLiteral("Compartir"),
-            QStringLiteral("Configura cómo se presenta y comparte tu actividad multimedia."),
+            T(QStringLiteral("Configura cómo se presenta y comparte tu actividad multimedia.")),
             {
                 QStringLiteral("Actividad|Preferencias de publicación de la reproducción actual."),
                 QStringLiteral("Integraciones|Servicios externos y presencia enriquecida.")
@@ -465,14 +467,14 @@ namespace Aplicacion
 
         // Torrents: Taiga mantiene este apartado como espacio sin implementar.
         auto* torrents = AgregarCategoria(nullptr, QStringLiteral("Torrents"), -1, false);
-        AgregarCategoria(torrents, QStringLiteral("Descargas"), -1, false);
-        AgregarCategoria(torrents, QStringLiteral("Filtros"), -1, false);
+        AgregarCategoria(torrents, T(QStringLiteral("Descargas")), -1, false);
+        AgregarCategoria(torrents, T(QStringLiteral("Filtros")), -1, false);
 
         // Avanzado y caché
         auto* avanzado = AgregarCategoria(nullptr, QStringLiteral("Avanzado"), paginas_->count());
         paginas_->addWidget(CrearPagina(
             QStringLiteral("Avanzado"),
-            QStringLiteral("Opciones técnicas de diagnóstico, red y comportamiento interno."),
+            T(QStringLiteral("Opciones técnicas de diagnóstico, red y comportamiento interno.")),
             {
                 QStringLiteral("Diagnóstico|Registro, información técnica y opciones de depuración."),
                 QStringLiteral("Red|Configuración de conexión y proxy."),
@@ -484,7 +486,7 @@ namespace Aplicacion
         AgregarCategoria(avanzado, QStringLiteral("Caché"), paginas_->count());
         paginas_->addWidget(CrearPagina(
             QStringLiteral("Caché"),
-            QStringLiteral("Datos temporales utilizados para acelerar consultas y análisis."),
+            T(QStringLiteral("Datos temporales utilizados para acelerar consultas y análisis.")),
             {
                 QStringLiteral("Almacenamiento|Ubicación y tamaño de los datos temporales."),
                 QStringLiteral("Mantenimiento|Consulta y limpieza de la caché.")
@@ -525,11 +527,11 @@ namespace Aplicacion
                 ActualizarEstadoAniList();
                 if (correcta)
                 {
-                    if (estado_) estado_->setText(QStringLiteral("Cuenta AniList conectada."));
+                    if (estado_) estado_->setText(T(QStringLiteral("Cuenta AniList conectada.")));
                 }
                 else
                 {
-                    if (estado_) estado_->setText(QStringLiteral("No se pudo conectar con AniList."));
+                    if (estado_) estado_->setText(T(QStringLiteral("No se pudo conectar con AniList.")));
                     QMessageBox::warning(this, QStringLiteral("AniList"), error);
                 }
             });
@@ -566,7 +568,7 @@ namespace Aplicacion
         disposicionPagina->setContentsMargins(4, 4, 4, 12);
         disposicionPagina->setSpacing(12);
 
-        auto* introduccion = new QLabel(descripcion, pagina);
+        auto* introduccion = new QLabel(T(descripcion), pagina);
         introduccion->setObjectName(QStringLiteral("IntroduccionConfiguracion"));
         introduccion->setWordWrap(true);
         disposicionPagina->addWidget(introduccion);
@@ -589,13 +591,13 @@ namespace Aplicacion
         const bool disponible)
     {
         auto* elemento = padre ? new QTreeWidgetItem(padre) : new QTreeWidgetItem(categorias_);
-        elemento->setText(0, texto);
+        elemento->setText(0, T(texto));
         elemento->setData(0, RolPagina, pagina);
         elemento->setSizeHint(0, QSize(0, 30));
         if (!disponible)
         {
             elemento->setDisabled(true);
-            elemento->setToolTip(0, QStringLiteral("Este apartado aún no está disponible."));
+            elemento->setToolTip(0, T(QStringLiteral("Este apartado aún no está disponible.")));
         }
         return elemento;
     }
@@ -611,7 +613,7 @@ namespace Aplicacion
 
         QWidget* pagina = paginas_->widget(indice);
         paginas_->setCurrentIndex(indice);
-        tituloPagina_->setText(pagina->property("titulo").toString());
+        tituloPagina_->setText(T(pagina->property("titulo").toString()));
         const auto* introduccion = pagina->findChild<QLabel*>(QStringLiteral("IntroduccionConfiguracion"));
         descripcionPagina_->setText(introduccion ? introduccion->text() : QString{});
     }
@@ -645,7 +647,7 @@ namespace Aplicacion
         Tema::Aplicar(esquema);
         if (!Localizacion::Aplicar(idioma))
         {
-            if (estado_) estado_->setText(QStringLiteral("No se pudo cargar el idioma seleccionado."));
+            if (estado_) estado_->setText(T(QStringLiteral("No se pudo cargar el idioma seleccionado.")));
             return false;
         }
 
@@ -670,22 +672,22 @@ namespace Aplicacion
         if (!url.isValid() || url.isEmpty())
         {
             QMessageBox::warning(this, QStringLiteral("AniList"),
-                QStringLiteral("Introduce el ID de aplicación registrado en AniList Developers."));
+                T(QStringLiteral("Introduce el ID de aplicación registrado en AniList Developers.")));
             return;
         }
 
         if (!QDesktopServices::openUrl(url))
         {
             QMessageBox::warning(this, QStringLiteral("AniList"),
-                QStringLiteral("No se pudo abrir la página de autorización en el navegador."));
+                T(QStringLiteral("No se pudo abrir la página de autorización en el navegador.")));
             return;
         }
 
         bool aceptado = false;
         const QString token = QInputDialog::getText(
             this,
-            QStringLiteral("Autorizar AniList"),
-            QStringLiteral("Pega el token de acceso o la URL completa de la página de autorización:"),
+            T(QStringLiteral("Autorizar AniList")),
+            T(QStringLiteral("Pega el token de acceso o la URL completa de la página de autorización:")),
             QLineEdit::Password,
             QString{},
             &aceptado);
@@ -695,7 +697,7 @@ namespace Aplicacion
         autorizandoAniList_ = true;
         ActualizarEstadoAniList();
         if (estado_)
-            estado_->setText(QStringLiteral("Validando la cuenta de AniList..."));
+            estado_->setText(T(QStringLiteral("Validando la cuenta de AniList...")));
         clienteAniList_.Autorizar(token);
     }
 
@@ -706,8 +708,8 @@ namespace Aplicacion
 
         if (QMessageBox::question(
             this,
-            QStringLiteral("Desconectar AniList"),
-            QStringLiteral("¿Quieres eliminar la sesión guardada de AniList?")) != QMessageBox::Yes)
+            T(QStringLiteral("Desconectar AniList")),
+            T(QStringLiteral("¿Quieres eliminar la sesión guardada de AniList?"))) != QMessageBox::Yes)
             return;
 
         QString error;
@@ -719,7 +721,7 @@ namespace Aplicacion
 
         ActualizarEstadoAniList();
         if (estado_)
-            estado_->setText(QStringLiteral("Cuenta AniList desconectada."));
+            estado_->setText(T(QStringLiteral("Cuenta AniList desconectada.")));
     }
 
     void DialogoConfiguracion::ActualizarEstadoAniList()
@@ -738,7 +740,7 @@ namespace Aplicacion
         {
             botonAutorizarAniList_->setEnabled(idValido && !autorizandoAniList_);
             botonAutorizarAniList_->setText(
-                autenticado ? QStringLiteral("Volver a autorizar") : QStringLiteral("Autorizar cuenta"));
+                autenticado ? T(QStringLiteral("Volver a autorizar")) : T(QStringLiteral("Autorizar cuenta")));
         }
         if (botonDesconectarAniList_)
             botonDesconectarAniList_->setEnabled(autenticado && !autorizandoAniList_);
@@ -746,13 +748,13 @@ namespace Aplicacion
         if (estadoAniList_)
         {
             if (autorizandoAniList_)
-                estadoAniList_->setText(QStringLiteral("Validando la cuenta..."));
+                estadoAniList_->setText(T(QStringLiteral("Validando la cuenta...")));
             else if (autenticado)
-                estadoAniList_->setText(QStringLiteral("Conectado como %1.").arg(clienteAniList_.Usuario()));
+                estadoAniList_->setText(T(QStringLiteral("Conectado como %1.")).arg(clienteAniList_.Usuario()));
             else if (!idValido)
-                estadoAniList_->setText(QStringLiteral("Introduce el ID de aplicación registrado en AniList."));
+                estadoAniList_->setText(T(QStringLiteral("Introduce el ID de aplicación registrado en AniList.")));
             else
-                estadoAniList_->setText(QStringLiteral("AniList no está conectado."));
+                estadoAniList_->setText(T(QStringLiteral("AniList no está conectado.")));
         }
     }
 }

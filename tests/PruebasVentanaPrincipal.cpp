@@ -22,6 +22,7 @@
 
 #include "Anime/ListaAnime.h"
 #include "Aplicacion/VentanaPrincipal.h"
+#include "Aplicacion/Localizacion.h"
 #include "Aplicacion/VistaBiblioteca.h"
 #include "Base/Configuracion.h"
 #include "Multimedia/HistorialMultimedia.h"
@@ -71,6 +72,7 @@ int main(int argc, char* argv[])
 {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QApplication aplicacion(argc, argv);
+    (void)Aplicacion::Localizacion::Aplicar(QStringLiteral("es"));
     QTemporaryDir temporal;
     if (!temporal.isValid())
     {

@@ -23,9 +23,12 @@
 #include <QtConcurrentRun>
 
 #include "Base/Configuracion.h"
+#include "Localizacion.h"
 
 namespace
 {
+    QString T(const QString& texto) { return Aplicacion::Localizacion::Texto(texto); }
+
     constexpr auto ClaveDirectoriosBiblioteca = "Biblioteca/Directorios";
 
     QString NormalizarRuta(const QString& directorio)
@@ -62,18 +65,18 @@ namespace Aplicacion
         disposicion->setContentsMargins(36, 30, 36, 30);
         disposicion->setSpacing(18);
 
-        auto* titulo = new QLabel(QStringLiteral("Biblioteca"), this);
+        auto* titulo = new QLabel(T(QStringLiteral("Biblioteca")), this);
         titulo->setObjectName(QStringLiteral("TituloBiblioteca"));
 
         auto* descripcion = new QLabel(
-            QStringLiteral("Añade las carpetas donde guardas tu colección multimedia. Vesta conservará sus ubicaciones para futuras sesiones."),
+            T(QStringLiteral("Añade las carpetas donde guardas tu colección multimedia. Vesta conservará sus ubicaciones para futuras sesiones.")),
             this
         );
         descripcion->setWordWrap(true);
         disposicion->addWidget(titulo);
         disposicion->addWidget(descripcion);
 
-        auto* panel = new QGroupBox(QStringLiteral("Carpetas de la biblioteca"), this);
+        auto* panel = new QGroupBox(T(QStringLiteral("Carpetas de la biblioteca")), this);
         auto* disposicionPanel = new QVBoxLayout(panel);
 
         lista_ = new QListWidget(panel);
@@ -84,12 +87,12 @@ namespace Aplicacion
         disposicionPanel->addWidget(lista_);
 
         auto* disposicionBotones = new QHBoxLayout;
-        auto* botonAgregar = new QPushButton(QStringLiteral("Añadir carpeta"), panel);
+        auto* botonAgregar = new QPushButton(T(QStringLiteral("Añadir carpeta")), panel);
         botonAgregar->setObjectName(QStringLiteral("AgregarCarpetaBiblioteca"));
         botonAgregar->setMinimumHeight(36);
         botonAgregar->setCursor(Qt::PointingHandCursor);
 
-        botonEliminar_ = new QPushButton(QStringLiteral("Quitar carpeta"), panel);
+        botonEliminar_ = new QPushButton(T(QStringLiteral("Quitar carpeta")), panel);
         botonEliminar_->setObjectName(QStringLiteral("QuitarCarpetaBiblioteca"));
         botonEliminar_->setMinimumHeight(36);
         botonEliminar_->setCursor(Qt::PointingHandCursor);
@@ -100,23 +103,23 @@ namespace Aplicacion
         disposicionBotones->addStretch();
         disposicionPanel->addLayout(disposicionBotones);
 
-        estado_ = new QLabel(QStringLiteral("Tu biblioteca está vacía"), panel);
+        estado_ = new QLabel(T(QStringLiteral("Tu biblioteca está vacía")), panel);
         estado_->setObjectName(QStringLiteral("EstadoBiblioteca"));
         estado_->setWordWrap(true);
         disposicionPanel->addWidget(estado_);
 
         disposicion->addWidget(panel);
 
-        auto* panelContenido = new QGroupBox(QStringLiteral("Contenido multimedia"), this);
+        auto* panelContenido = new QGroupBox(T(QStringLiteral("Contenido multimedia")), this);
         auto* disposicionContenido = new QVBoxLayout(panelContenido);
 
         auto* disposicionActualizacion = new QHBoxLayout;
         auto* descripcionContenido = new QLabel(
-            QStringLiteral("Los vídeos se detectan automáticamente en las carpetas y subcarpetas configuradas."),
+            T(QStringLiteral("Los vídeos se detectan automáticamente en las carpetas y subcarpetas configuradas.")),
             panelContenido
         );
         descripcionContenido->setWordWrap(true);
-        botonActualizar_ = new QPushButton(QStringLiteral("Actualizar"), panelContenido);
+        botonActualizar_ = new QPushButton(T(QStringLiteral("Actualizar")), panelContenido);
         botonActualizar_->setObjectName(QStringLiteral("ActualizarBiblioteca"));
         botonActualizar_->setCursor(Qt::PointingHandCursor);
         disposicionActualizacion->addWidget(descripcionContenido, 1);
@@ -131,17 +134,17 @@ namespace Aplicacion
 
         filtroArchivos_ = new QLineEdit(panelContenido);
         filtroArchivos_->setObjectName(QStringLiteral("FiltroBiblioteca"));
-        filtroArchivos_->setPlaceholderText(QStringLiteral("Buscar por título o ubicación..."));
+        filtroArchivos_->setPlaceholderText(T(QStringLiteral("Buscar por título o ubicación...")));
         filtroArchivos_->setClearButtonEnabled(true);
         disposicionContenido->addWidget(filtroArchivos_);
         disposicionContenido->addWidget(listaArchivos_, 1);
 
         auto* disposicionAcciones = new QHBoxLayout;
-        botonAbrirArchivo_ = new QPushButton(QStringLiteral("Abrir vídeo"), panelContenido);
+        botonAbrirArchivo_ = new QPushButton(T(QStringLiteral("Abrir vídeo")), panelContenido);
         botonAbrirArchivo_->setObjectName(QStringLiteral("AbrirVideoBiblioteca"));
-        botonAbrirUbicacion_ = new QPushButton(QStringLiteral("Abrir carpeta"), panelContenido);
+        botonAbrirUbicacion_ = new QPushButton(T(QStringLiteral("Abrir carpeta")), panelContenido);
         botonAbrirUbicacion_->setObjectName(QStringLiteral("AbrirUbicacionBiblioteca"));
-        botonCopiarRuta_ = new QPushButton(QStringLiteral("Copiar ruta"), panelContenido);
+        botonCopiarRuta_ = new QPushButton(T(QStringLiteral("Copiar ruta")), panelContenido);
         botonCopiarRuta_->setObjectName(QStringLiteral("CopiarRutaBiblioteca"));
         botonAbrirArchivo_->setCursor(Qt::PointingHandCursor);
         botonAbrirUbicacion_->setCursor(Qt::PointingHandCursor);
@@ -156,7 +159,7 @@ namespace Aplicacion
         disposicionContenido->addLayout(disposicionAcciones);
 
         estadoContenido_ = new QLabel(
-            QStringLiteral("Añade una carpeta para indexar contenido."),
+            T(QStringLiteral("Añade una carpeta para indexar contenido.")),
             panelContenido
         );
         estadoContenido_->setObjectName(QStringLiteral("EstadoContenidoBiblioteca"));
@@ -239,7 +242,7 @@ namespace Aplicacion
         if (directorio.trimmed().isEmpty() || !informacion.exists() || !informacion.isDir())
         {
             if (error)
-                *error = QStringLiteral("La ubicación seleccionada no existe o no es una carpeta.");
+                *error = T(QStringLiteral("La ubicación seleccionada no existe o no es una carpeta."));
             return false;
         }
 
@@ -249,7 +252,7 @@ namespace Aplicacion
             if (CoincideRuta(existente, ruta))
             {
                 if (error)
-                    *error = QStringLiteral("Esa carpeta ya forma parte de la biblioteca.");
+                    *error = T(QStringLiteral("Esa carpeta ya forma parte de la biblioteca."));
                 return false;
             }
         }
@@ -278,7 +281,7 @@ namespace Aplicacion
         if (encontrado == nuevosDirectorios.end())
         {
             if (error)
-                *error = QStringLiteral("La carpeta indicada ya no está en la biblioteca.");
+                *error = T(QStringLiteral("La carpeta indicada ya no está en la biblioteca."));
             return false;
         }
 
@@ -313,7 +316,7 @@ namespace Aplicacion
     {
         const QString directorio = QFileDialog::getExistingDirectory(
             this,
-            QStringLiteral("Seleccionar carpeta de la biblioteca"),
+            T(QStringLiteral("Seleccionar carpeta de la biblioteca")),
             QDir::homePath(),
             QFileDialog::ShowDirsOnly
         );
@@ -340,7 +343,7 @@ namespace Aplicacion
 
             if (!informacion.exists() || !informacion.isDir())
             {
-                nombre += QStringLiteral(" — no disponible");
+                nombre += T(QStringLiteral(" — no disponible"));
                 ++directoriosNoDisponibles;
             }
 
@@ -350,17 +353,17 @@ namespace Aplicacion
         }
 
         if (directorios_.isEmpty())
-            estado_->setText(QStringLiteral("Tu biblioteca está vacía"));
+            estado_->setText(T(QStringLiteral("Tu biblioteca está vacía")));
         else
         {
             const QString cantidad = directorios_.size() == 1
-                ? QStringLiteral("1 carpeta configurada")
-                : QStringLiteral("%1 carpetas configuradas").arg(directorios_.size());
+                ? T(QStringLiteral("1 carpeta configurada"))
+                : T(QStringLiteral("%1 carpetas configuradas")).arg(directorios_.size());
 
             if (directoriosNoDisponibles == 0)
                 estado_->setText(cantidad);
             else
-                estado_->setText(QStringLiteral("%1 · %2 no disponibles")
+                estado_->setText(T(QStringLiteral("%1 · %2 no disponibles"))
                     .arg(cantidad)
                     .arg(directoriosNoDisponibles));
         }
@@ -393,7 +396,7 @@ namespace Aplicacion
         }
 
         estadoContenido_->setStyleSheet({});
-        estadoContenido_->setText(QStringLiteral("Explorando las carpetas de la biblioteca..."));
+        estadoContenido_->setText(T(QStringLiteral("Explorando las carpetas de la biblioteca...")));
         botonActualizar_->setEnabled(false);
         indexacionEnCurso_ = true;
 
@@ -409,7 +412,7 @@ namespace Aplicacion
         {
             indexacionEnCurso_ = false;
             botonActualizar_->setEnabled(true);
-            estadoContenido_->setText(QStringLiteral("No se pudo iniciar la indexación: %1")
+            estadoContenido_->setText(T(QStringLiteral("No se pudo iniciar la indexación: %1"))
                 .arg(QString::fromLocal8Bit(excepcion.what())));
             estadoContenido_->setProperty("estado", QStringLiteral("error"));
         }
@@ -417,7 +420,7 @@ namespace Aplicacion
         {
             indexacionEnCurso_ = false;
             botonActualizar_->setEnabled(true);
-            estadoContenido_->setText(QStringLiteral("No se pudo iniciar la indexación."));
+            estadoContenido_->setText(T(QStringLiteral("No se pudo iniciar la indexación.")));
             estadoContenido_->setProperty("estado", QStringLiteral("error"));
         }
     }
@@ -441,14 +444,14 @@ namespace Aplicacion
         }
         catch (const std::exception& excepcion)
         {
-            estadoContenido_->setText(QStringLiteral("No se pudo completar la indexación: %1")
+            estadoContenido_->setText(T(QStringLiteral("No se pudo completar la indexación: %1"))
                 .arg(QString::fromLocal8Bit(excepcion.what())));
             estadoContenido_->setProperty("estado", QStringLiteral("error"));
             botonActualizar_->setEnabled(true);
         }
         catch (...)
         {
-            estadoContenido_->setText(QStringLiteral("No se pudo completar la indexación."));
+            estadoContenido_->setText(T(QStringLiteral("No se pudo completar la indexación.")));
             estadoContenido_->setProperty("estado", QStringLiteral("error"));
             botonActualizar_->setEnabled(true);
         }
@@ -539,29 +542,29 @@ namespace Aplicacion
         if (archivos_.isEmpty())
         {
             estado = directorios_.isEmpty()
-                ? QStringLiteral("Añade una carpeta para indexar contenido.")
-                : QStringLiteral("No se han encontrado archivos de vídeo en las carpetas configuradas.");
+                ? T(QStringLiteral("Añade una carpeta para indexar contenido."))
+                : T(QStringLiteral("No se han encontrado archivos de vídeo en las carpetas configuradas."));
         }
         else if (!filtro.isEmpty())
         {
             if (visibles == 0)
-                estado = QStringLiteral("No hay vídeos que coincidan con la búsqueda.");
+                estado = T(QStringLiteral("No hay vídeos que coincidan con la búsqueda."));
             else
-                estado = QStringLiteral("Mostrando %1 de %2 vídeos")
+                estado = T(QStringLiteral("Mostrando %1 de %2 vídeos"))
                     .arg(visibles)
                     .arg(archivos_.size());
         }
         else
         {
             estado = archivos_.size() == 1
-                ? QStringLiteral("1 vídeo encontrado")
-                : QStringLiteral("%1 vídeos encontrados").arg(archivos_.size());
+                ? T(QStringLiteral("1 vídeo encontrado"))
+                : T(QStringLiteral("%1 vídeos encontrados")).arg(archivos_.size());
         }
 
         if (directoriosNoDisponibles_.size() == 1)
-            estado += QStringLiteral(" · 1 carpeta no disponible");
+            estado += T(QStringLiteral(" · 1 carpeta no disponible"));
         else if (!directoriosNoDisponibles_.isEmpty())
-            estado += QStringLiteral(" · %1 carpetas no disponibles").arg(directoriosNoDisponibles_.size());
+            estado += T(QStringLiteral(" · %1 carpetas no disponibles")).arg(directoriosNoDisponibles_.size());
 
         estadoContenido_->setText(estado);
         estadoContenido_->setStyleSheet({});
@@ -588,7 +591,7 @@ namespace Aplicacion
 
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(ruta)))
         {
-            estadoContenido_->setText(QStringLiteral("No se pudo abrir el vídeo con la aplicación predeterminada."));
+            estadoContenido_->setText(T(QStringLiteral("No se pudo abrir el vídeo con la aplicación predeterminada.")));
             estadoContenido_->setProperty("estado", QStringLiteral("error"));
         }
     }
@@ -601,7 +604,7 @@ namespace Aplicacion
         const QString directorio = QFileInfo(ruta).absolutePath();
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(directorio)))
         {
-            estadoContenido_->setText(QStringLiteral("No se pudo abrir la carpeta del vídeo."));
+            estadoContenido_->setText(T(QStringLiteral("No se pudo abrir la carpeta del vídeo.")));
             estadoContenido_->setProperty("estado", QStringLiteral("error"));
         }
     }
@@ -612,7 +615,7 @@ namespace Aplicacion
             return;
 
         QApplication::clipboard()->setText(ruta);
-        estadoContenido_->setText(QStringLiteral("Ruta copiada al portapapeles."));
+        estadoContenido_->setText(T(QStringLiteral("Ruta copiada al portapapeles.")));
         estadoContenido_->setStyleSheet({});
     }
 }

@@ -1,5 +1,6 @@
 #include "Localizacion.h"
 
+#include <QByteArray>
 #include <QCoreApplication>
 #include <QDebug>
 #include <QLocale>
@@ -64,5 +65,11 @@ namespace Aplicacion
     QString Localizacion::Texto(const char* texto)
     {
         return QCoreApplication::translate("Vesta", texto);
+    }
+
+    QString Localizacion::Texto(const QString& texto)
+    {
+        const QByteArray fuente = texto.toUtf8();
+        return QCoreApplication::translate("Vesta", fuente.constData());
     }
 } // namespace Aplicacion
