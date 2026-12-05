@@ -5,14 +5,9 @@
 #include "VistaBiblioteca.h"
 
 #include <QAbstractItemView>
-#include <QBuffer>
-#include <QImage>
-#include <QImageReader>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
-#include <QNetworkRequest>
 #include <QAction>
 #include <QActionGroup>
+#include <QBuffer>
 #include <QCloseEvent>
 #include <QComboBox>
 #include <QDateTime>
@@ -27,6 +22,8 @@
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QImage>
+#include <QImageReader>
 #include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
@@ -34,10 +31,13 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QPainter>
 #include <QPainterPath>
-#include <QPushButton>
 #include <QPixmap>
+#include <QPushButton>
 #include <QSaveFile>
 #include <QScrollArea>
 #include <QSignalBlocker>
@@ -378,8 +378,8 @@ namespace
 
     QPixmap CrearAvatarCircular(const QImage& imagen, const QSize& tamano)
     {
-        const QPixmap ampliada = QPixmap::fromImage(imagen).scaled(
-            tamano, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+        const QPixmap ampliada =
+            QPixmap::fromImage(imagen).scaled(tamano, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
         QPixmap resultado(tamano);
         resultado.fill(Qt::transparent);
 
@@ -1669,8 +1669,7 @@ namespace Aplicacion
     {
         RestablecerAvatarPerfil(usuario);
         const QUrl direccion(url);
-        if (!_redAvatarPerfil_ || !_avatarPerfilAniList_ || !Anime::ClienteAniList::UrlAvatarSegura(direccion))
-            return;
+        if (!_redAvatarPerfil_ || !_avatarPerfilAniList_ || !Anime::ClienteAniList::UrlAvatarSegura(direccion)) return;
 
         constexpr qint64 MaximoBytesAvatar = 2 * 1024 * 1024;
         QNetworkRequest peticion(direccion);
@@ -1681,61 +1680,70 @@ namespace Aplicacion
         respuesta->setReadBufferSize(MaximoBytesAvatar + 1);
         _solicitudAvatarPerfil_ = respuesta;
 
-        connect(respuesta, &QNetworkReply::metaDataChanged, this, [respuesta]()
-        {
-            const qint64 longitud = respuesta->header(QNetworkRequest::ContentLengthHeader).toLongLong();
-            if (longitud > MaximoBytesAvatar) respuesta->abort();
-        });
-        connect(respuesta, &QIODevice::readyRead, this, [respuesta]()
-        {
-            if (respuesta->bytesAvailable() > MaximoBytesAvatar) respuesta->abort();
-        });
-        connect(respuesta, &QNetworkReply::finished, this, [this, respuesta, usuario]()
-        {
-            if (_solicitudAvatarPerfil_ != respuesta)
-            {
-                respuesta->deleteLater();
-                return;
-            }
-            _solicitudAvatarPerfil_ = nullptr;
+        connect(respuesta,
+                &QNetworkReply::metaDataChanged,
+                this,
+                [respuesta]()
+                {
+                    const qint64 longitud = respuesta->header(QNetworkRequest::ContentLengthHeader).toLongLong();
+                    if (longitud > MaximoBytesAvatar) respuesta->abort();
+                });
+        connect(respuesta,
+                &QIODevice::readyRead,
+                this,
+                [respuesta]()
+                {
+                    if (respuesta->bytesAvailable() > MaximoBytesAvatar) respuesta->abort();
+                });
+        connect(respuesta,
+                &QNetworkReply::finished,
+                this,
+                [this, respuesta, usuario]()
+                {
+                    if (_solicitudAvatarPerfil_ != respuesta)
+                    {
+                        respuesta->deleteLater();
+                        return;
+                    }
+                    _solicitudAvatarPerfil_ = nullptr;
 
-            const bool descargaValida = respuesta->error() == QNetworkReply::NoError &&
-                Anime::ClienteAniList::UrlAvatarSegura(respuesta->url());
-            const QByteArray contenido = descargaValida ? respuesta->readAll() : QByteArray{};
-            respuesta->deleteLater();
-            if (!descargaValida || contenido.isEmpty() || contenido.size() > 2 * 1024 * 1024)
-                return;
+                    const bool descargaValida = respuesta->error() == QNetworkReply::NoError &&
+                                                Anime::ClienteAniList::UrlAvatarSegura(respuesta->url());
+                    const QByteArray contenido = descargaValida ? respuesta->readAll() : QByteArray{};
+                    respuesta->deleteLater();
+                    if (!descargaValida || contenido.isEmpty() || contenido.size() > 2 * 1024 * 1024) return;
 
-            QBuffer buffer;
-            buffer.setData(contenido);
-            if (!buffer.open(QIODevice::ReadOnly)) return;
+                    QBuffer buffer;
+                    buffer.setData(contenido);
+                    if (!buffer.open(QIODevice::ReadOnly)) return;
 
-            QImageReader lector(&buffer);
-            lector.setAutoTransform(true);
-            const QByteArray formato = lector.format().toLower();
-            const bool formatoAdmitido = formato == QByteArrayLiteral("png") ||
-                formato == QByteArrayLiteral("jpg") || formato == QByteArrayLiteral("jpeg") ||
-                formato == QByteArrayLiteral("webp");
-            const QSize dimensiones = lector.size();
-            const qint64 pixeles = static_cast<qint64>(dimensiones.width()) * dimensiones.height();
-            if (!formatoAdmitido || !dimensiones.isValid() || dimensiones.width() > 2048 ||
-                dimensiones.height() > 2048 || pixeles > 4 * 1024 * 1024)
-                return;
+                    QImageReader lector(&buffer);
+                    lector.setAutoTransform(true);
+                    const QByteArray formato = lector.format().toLower();
+                    const bool formatoAdmitido =
+                        formato == QByteArrayLiteral("png") || formato == QByteArrayLiteral("jpg") ||
+                        formato == QByteArrayLiteral("jpeg") || formato == QByteArrayLiteral("webp");
+                    const QSize dimensiones = lector.size();
+                    const qint64 pixeles = static_cast<qint64>(dimensiones.width()) * dimensiones.height();
+                    if (!formatoAdmitido || !dimensiones.isValid() || dimensiones.width() > 2048 ||
+                        dimensiones.height() > 2048 || pixeles > 4 * 1024 * 1024)
+                        return;
 
-            const QImage imagen = lector.read();
-            if (imagen.isNull() || !_avatarPerfilAniList_ || !_perfilCargadoAniList_ ||
-                _perfilAniList_.usuario != usuario)
-                return;
+                    const QImage imagen = lector.read();
+                    if (imagen.isNull() || !_avatarPerfilAniList_ || !_perfilCargadoAniList_ ||
+                        _perfilAniList_.usuario != usuario)
+                        return;
 
-            const qreal escala = _avatarPerfilAniList_->devicePixelRatioF();
-            const QSize tamano(static_cast<int>(_avatarPerfilAniList_->width() * escala),
-                               static_cast<int>(_avatarPerfilAniList_->height() * escala));
-            QPixmap avatar = CrearAvatarCircular(imagen, tamano);
-            avatar.setDevicePixelRatio(escala);
-            _avatarPerfilAniList_->setText({});
-            _avatarPerfilAniList_->setPixmap(avatar);
-            _avatarPerfilAniList_->setToolTip(usuario);
-        });
+                    const qreal escala = _avatarPerfilAniList_->devicePixelRatioF();
+                    const QSize tamano(static_cast<int>(_avatarPerfilAniList_->width() * escala),
+                                       static_cast<int>(_avatarPerfilAniList_->height() * escala));
+                    QPixmap avatar = CrearAvatarCircular(imagen, tamano);
+                    avatar.setDevicePixelRatio(escala);
+                    _avatarPerfilAniList_->setText({});
+                    _avatarPerfilAniList_->setPixmap(avatar);
+                    _avatarPerfilAniList_->setToolTip(usuario);
+                });
+
     }
 
     void VentanaPrincipal::CompletarPerfilAniList(const bool correcta,
