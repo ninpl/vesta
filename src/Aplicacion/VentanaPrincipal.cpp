@@ -2091,8 +2091,7 @@ namespace Aplicacion
                              [](const Anime::EntradaListaAnime* izquierda, const Anime::EntradaListaAnime* derecha)
                              { return izquierda->ultimaActualizacion > derecha->ultimaActualizacion; });
             break;
-        case CriterioOrdenListaAnime::Original:
-            break;
+        case CriterioOrdenListaAnime::Original: break;
         }
 
         int cantidadVisible = 0;
