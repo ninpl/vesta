@@ -66,7 +66,7 @@ namespace
 
         if(titulo==QStringLiteral("Cuentas"))
         {
-            auto* grupo=new QGroupBox(T(QStringLiteral("Sincronización")),contenedor);
+            auto* grupo=new QGroupBox(T(QStringLiteral("Sincronización")), contenedor);
             auto* formulario=new QFormLayout(grupo);
             auto* servicio=new QComboBox(grupo);
             servicio->setObjectName(QStringLiteral("ServicioPredeterminado"));
@@ -90,7 +90,7 @@ namespace
             aniList->setObjectName(QStringLiteral("UsuarioAniList"));
             aniList->setPlaceholderText(T(QStringLiteral("Sin conectar")));
             aniList->setReadOnly(true);
-            layoutCuentas->addRow(T(QStringLiteral("AniList:")),aniList);
+            layoutCuentas->addRow(T(QStringLiteral("AniList:")), aniList);
 
             auto* botonesCuenta = new QWidget(cuentas);
             auto* disposicionBotones = new QHBoxLayout(botonesCuenta);
@@ -98,7 +98,7 @@ namespace
             auto* autorizar = new QPushButton(T(QStringLiteral("Autorizar cuenta")), botonesCuenta);
             autorizar->setObjectName(QStringLiteral("AutorizarCuenta"));
             autorizar->setEnabled(false);
-            auto* desconectar = new QPushButton(T(QStringLiteral("Desconectar")),botonesCuenta);
+            auto* desconectar = new QPushButton(T(QStringLiteral("Desconectar")), botonesCuenta);
             desconectar->setObjectName(QStringLiteral("DesconectarCuentaAniList"));
             desconectar->setEnabled(false);
             disposicionBotones->addWidget(autorizar);
@@ -130,7 +130,7 @@ namespace
         }
         else if(titulo==QStringLiteral("Aplicación"))
         {
-            auto* interfaz=new QGroupBox(T(QStringLiteral("Interfaz")),contenedor);
+            auto* interfaz=new QGroupBox(T(QStringLiteral("Interfaz")), contenedor);
             auto* formulario=new QFormLayout(interfaz);
             auto* temaBase = new QLabel(Tema::Nombre(), interfaz);
             temaBase->setObjectName(QStringLiteral("TemaBaseVesta"));
@@ -156,7 +156,7 @@ namespace
                                            QStringLiteral("OcultarContenidoAdulto"),
                                            interfaz));
             disposicion->addWidget(interfaz);
-            auto* comportamiento=new QGroupBox(T(QStringLiteral("Comportamiento")),contenedor);
+            auto* comportamiento=new QGroupBox(T(QStringLiteral("Comportamiento")), contenedor);
             auto* layoutComportamiento=new QVBoxLayout(comportamiento);
             layoutComportamiento->addWidget(
                 CrearOpcion(QStringLiteral("Mantener Vesta en el área de notificación al cerrar la ventana"),
@@ -306,14 +306,14 @@ namespace
             ruta->setObjectName(QStringLiteral("RutaCache"));
             ruta->setPlaceholderText(T(QStringLiteral("Ubicación predeterminada de Vesta")));
             ruta->setEnabled(false);
-            formulario->addRow(T(QStringLiteral("Ubicación:")),ruta);
+            formulario->addRow(T(QStringLiteral("Ubicación:")), ruta);
             auto* limite=new QSpinBox(grupo);
             limite->setObjectName(QStringLiteral("LimiteCache"));
             limite->setRange(64,4096);
             limite->setValue(512);
             limite->setSuffix(QStringLiteral(" MB"));
             limite->setEnabled(false);
-            formulario->addRow(T(QStringLiteral("Límite:")),limite);
+            formulario->addRow(T(QStringLiteral("Límite:")), limite);
             auto* limpiar = new QPushButton(T(QStringLiteral("Limpiar caché")), grupo);
             limpiar->setObjectName(QStringLiteral("LimpiarCache"));
             limpiar->setEnabled(false);

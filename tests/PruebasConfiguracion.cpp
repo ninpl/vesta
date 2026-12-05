@@ -100,14 +100,13 @@ int main(int argc, char* argv[])
                               "Instalar el idioma inglés y resolver textos traducidos");
         {
             DialogoConfiguracion dialogoIngles(configuracion);
-            auto* categoriasIngles = dialogoIngles.findChild<QTreeWidget*>(
-                QStringLiteral("CategoriasConfiguracion"));
+            auto* categoriasIngles = dialogoIngles.findChild<QTreeWidget*>(QStringLiteral("CategoriasConfiguracion"));
             auto* temaBase = dialogoIngles.findChild<QLabel*>(QStringLiteral("TemaBaseVesta"));
             auto* esquemaIngles = dialogoIngles.findChild<QComboBox*>(QStringLiteral("EsquemaColor"));
-            correcto &= Comprobar(categoriasIngles && categoriasIngles->topLevelItem(0)->text(0) ==
-                                      QStringLiteral("Accounts") &&
-                                      temaBase && temaBase->text() == QStringLiteral("Vesta") &&
-                                      esquemaIngles && esquemaIngles->itemText(1) == QStringLiteral("Light"),
+            correcto &= Comprobar(categoriasIngles &&
+                                      categoriasIngles->topLevelItem(0)->text(0) == QStringLiteral("Accounts") &&
+                                      temaBase && temaBase->text() == QStringLiteral("Vesta") && esquemaIngles &&
+                                      esquemaIngles->itemText(1) == QStringLiteral("Light"),
                                   "Mostrar categorías, tema base y esquema en inglés");
         }
         correcto &= Comprobar(Aplicacion::Localizacion::Aplicar(QStringLiteral("es")) &&
