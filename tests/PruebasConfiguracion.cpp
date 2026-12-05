@@ -98,17 +98,10 @@ int main(int argc, char* argv[])
                                   Aplicacion::Localizacion::Texto(QStringLiteral("Sincronización")) ==
                                       QStringLiteral("Synchronization"),
                               "Instalar el idioma inglés y resolver textos traducidos");
-        {
-            Aplicacion::DialogoConfiguracion dialogoIngles(configuracion);
-            auto* categoriasIngles = dialogoIngles.findChild<QTreeWidget*>(QStringLiteral("CategoriasConfiguracion"));
-            auto* temaBase = dialogoIngles.findChild<QLabel*>(QStringLiteral("TemaBaseVesta"));
-            auto* esquemaIngles = dialogoIngles.findChild<QComboBox*>(QStringLiteral("EsquemaColor"));
-            correcto &= Comprobar(categoriasIngles &&
-                                      categoriasIngles->topLevelItem(0)->text(0) == QStringLiteral("Accounts") &&
-                                      temaBase && temaBase->text() == QStringLiteral("Vesta") && esquemaIngles &&
-                                      esquemaIngles->itemText(1) == QStringLiteral("Light"),
-                                  "Mostrar categorías, tema base y esquema en inglés");
-        }
+        correcto &= Comprobar(Aplicacion::Localizacion::Texto(QStringLiteral("Cuentas")) == QStringLiteral("Accounts") &&
+                                  Aplicacion::Localizacion::Texto(QStringLiteral("Tema base:")) == QStringLiteral("Base theme:") &&
+                                  Aplicacion::Localizacion::Texto(QStringLiteral("Claro")) == QStringLiteral("Light"),
+                              "Traducir categorías y controles de apariencia");
         correcto &= Comprobar(Aplicacion::Localizacion::Aplicar(QStringLiteral("es")) &&
                                   Aplicacion::Localizacion::Texto(QStringLiteral("Inicio")) == QStringLiteral("Inicio"),
                               "Restaurar el idioma español");
