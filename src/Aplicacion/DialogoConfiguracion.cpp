@@ -652,9 +652,10 @@ namespace Aplicacion
         ActualizarEstadoAniList();
         if (estado_)
         {
-            estado_->setText(idiomaAnterior != Localizacion::Idioma()
-                                 ? Aplicacion::Localizacion::Texto("Idioma guardado. Reinicia Vesta para aplicar todos los textos.")
-                                 : Aplicacion::Localizacion::Texto("Configuración guardada."));
+            estado_->setText(
+                idiomaAnterior != Localizacion::Idioma()
+                    ? Aplicacion::Localizacion::Texto("Idioma guardado. Reinicia Vesta para aplicar todos los textos.")
+                    : Aplicacion::Localizacion::Texto("Configuración guardada."));
         }
         return true;
     }
