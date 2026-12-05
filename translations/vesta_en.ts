@@ -357,5 +357,56 @@ Your progress. Your space.</translation></message>
     <message><source>Actualizar</source><translation>Refresh</translation></message>
     <message><source>Carpetas de la biblioteca</source><translation>Library folders</translation></message>
     <message><source>Añade las carpetas donde guardas tu colección multimedia. Vesta conservará sus ubicaciones para futuras sesiones.</source><translation>Add the folders where you keep your media collection. Vesta will remember them for future sessions.</translation></message>
+    <message><source>Sistema</source><translation>System</translation></message>
+    <message><source>Claro</source><translation>Light</translation></message>
+    <message><source>Oscuro</source><translation>Dark</translation></message>
+    <message><source>Español</source><translation>Spanish</translation></message>
+    <message><source>Inglés</source><translation>English</translation></message>
+    <message><source>Esquema de color:</source><translation>Color scheme:</translation></message>
+    <message><source>Idioma de la interfaz:</source><translation>Interface language:</translation></message>
+    <message><source>Idioma guardado. Reinicia Vesta para aplicar todos los textos.</source><translation>Language saved. Restart Vesta to apply all interface text.</translation></message>
+    <message><source>Configuración guardada.</source><translation>Settings saved.</translation></message>
+    <message><source>No se pudo guardar la configuración: %1</source><translation>Could not save settings: %1</translation></message>
+    <message><source>Tema base:</source><translation>Base theme:</translation></message>
+    <message><source>Sincronización</source><translation>Synchronization</translation></message>
+    <message><source>Interfaz</source><translation>Interface</translation></message>
+    <message><source>Comportamiento</source><translation>Behavior</translation></message>
+    <message><source>Desconectar</source><translation>Disconnect</translation></message>
+    <message><source>AniList:</source><translation>AniList:</translation></message>
+    <message><source>Kitsu:</source><translation>Kitsu:</translation></message>
+    <message><source>MyAnimeList:</source><translation>MyAnimeList:</translation></message>
+    <message><source>Registra Vesta en AniList Developers con la URI de redirección https://anilist.co/api/v2/oauth/pin.</source><translation>Register Vesta in AniList Developers with the redirect URI https://anilist.co/api/v2/oauth/pin.</translation></message>
+    <message><source>Romaji</source><translation>Romaji</translation></message>
+    <message><source>Nativo</source><translation>Native</translation></message>
+    <message><source>Ubicación:</source><translation>Location:</translation></message>
+    <message><source>Límite:</source><translation>Limit:</translation></message>
+    <message><source>Cuentas</source><translation>Accounts</translation></message>
+    <message><source>Aplicación</source><translation>Application</translation></message>
+    <message><source>Reproductores multimedia</source><translation>Media Players</translation></message>
+    <message><source>EN PREPARACIÓN</source><translation>IN DEVELOPMENT</translation></message>
+    <message><source>Reproducción detectada</source><translation>Playback detected</translation></message>
+    <message><source>Tema claro, oscuro o el que utilice Windows.</source><translation>Light, dark, or Windows color scheme.</translation></message>
+    <message><source>Idioma de la interfaz y presentación de títulos.</source><translation>Interface language and title display.</translation></message>
+    <message><source>Inicio, cierre y presencia en el área de notificación.</source><translation>Startup, shutdown, and system tray behavior.</translation></message>
+    <message><source>Cuenta y sincronización de listas de AniList.</source><translation>AniList account and list synchronization.</translation></message>
+    <message><source>Cuenta y sincronización de listas de Kitsu.</source><translation>Kitsu account and list synchronization.</translation></message>
+    <message><source>Cuenta y sincronización de listas de MyAnimeList.</source><translation>MyAnimeList account and list synchronization.</translation></message>
+    <message><source>Las carpetas se administran directamente desde la sección Biblioteca.</source><translation>Folders are managed directly from the Library section.</translation></message>
+    <message><source>Formatos compatibles, exploración de subcarpetas y actualización del índice.</source><translation>Supported formats, subfolder scanning, and index updates.</translation></message>
+    <message><source>Preferencias para ordenar y presentar los archivos detectados.</source><translation>Preferences for sorting and displaying detected files.</translation></message>
+    <message><source>Activación del monitor multimedia y frecuencia de consulta.</source><translation>Media monitor activation and polling frequency.</translation></message>
+    <message><source>Momento en el que se revisa el progreso de reproducción.</source><translation>When playback progress is checked.</translation></message>
+    <message><source>Preferencias para limitar la identificación al contenido de tu biblioteca.</source><translation>Preferences for limiting recognition to content in your library.</translation></message>
+    <message><source>Catálogo de reproductores compatibles y sus reglas de identificación.</source><translation>Catalogue of compatible players and their recognition rules.</translation></message>
+    <message><source>Prioridad y comportamiento de cada reproductor.</source><translation>Priority and behavior of each player.</translation></message>
+    <message><source>Detección de pestañas y direcciones de contenido.</source><translation>Detection of tabs and content URLs.</translation></message>
+    <message><source>Reglas específicas de los servicios de streaming compatibles.</source><translation>Specific rules for compatible streaming services.</translation></message>
+    <message><source>Preferencias de publicación de la reproducción actual.</source><translation>Publishing preferences for current playback.</translation></message>
+    <message><source>Servicios externos y presencia enriquecida.</source><translation>External services and rich presence.</translation></message>
+    <message><source>Registro, información técnica y opciones de depuración.</source><translation>Logging, technical information, and debugging options.</translation></message>
+    <message><source>Configuración de conexión y proxy.</source><translation>Connection and proxy settings.</translation></message>
+    <message><source>Intervalos y límites de las consultas en segundo plano.</source><translation>Intervals and limits for background queries.</translation></message>
+    <message><source>Ubicación y tamaño de los datos temporales.</source><translation>Location and size of temporary data.</translation></message>
+    <message><source>Consulta y limpieza de la caché.</source><translation>Cache inspection and cleanup.</translation></message>
 </context>
 </TS>

@@ -305,7 +305,7 @@ namespace
         auto* texto = new QLabel(T(detalle), tarjeta);
         texto->setObjectName(QStringLiteral("TextoTarjetaMarcador"));
         texto->setWordWrap(true);
-        auto* estado = new QLabel(QStringLiteral("EN PREPARACIÓN"), tarjeta);
+        auto* estado = new QLabel(T(QStringLiteral("EN PREPARACIÓN")), tarjeta);
         estado->setObjectName(QStringLiteral("EstadoTarjetaMarcador"));
         layout->addWidget(nombre);
         layout->addWidget(texto);
@@ -1133,7 +1133,7 @@ namespace Aplicacion
             T(QStringLiteral("Monitor multimedia")),
             T(QStringLiteral("Estado de los reproductores y navegadores compatibles detectados en el equipo.")),
             pagina));
-        auto* panel = CrearPanel(QStringLiteral("Reproducción detectada"), pagina);
+        auto* panel = CrearPanel(T(QStringLiteral("Reproducción detectada")), pagina);
         auto* lp = new QVBoxLayout(panel);
         auto* formulario = new QFormLayout;
         formulario->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
@@ -1153,7 +1153,7 @@ namespace Aplicacion
         etiquetaError_->setWordWrap(true);
         etiquetaError_->setProperty("estado", QStringLiteral("error"));
         etiquetaError_->hide();
-        formulario->addRow(QStringLiteral("Aplicación"), etiquetaAplicacion_);
+        formulario->addRow(T(QStringLiteral("Aplicación")), etiquetaAplicacion_);
         formulario->addRow(T(QStringLiteral("Contenido")), etiquetaContenido_);
         formulario->addRow(T(QStringLiteral("Estado")), etiquetaEstado_);
         lp->addLayout(formulario);
@@ -2083,13 +2083,13 @@ namespace Aplicacion
         etiquetaAplicacion_->setText(aplicacion);
         etiquetaContenido_->setText(contenido);
         etiquetaEstado_->setText(errorContenido.isEmpty()
-                                     ? QStringLiteral("Reproducción detectada")
+                                     ? T(QStringLiteral("Reproducción detectada"))
                                      : T(QStringLiteral("Contenido identificado con advertencias")));
         etiquetaError_->setText(errorContenido);
         etiquetaError_->setVisible(!errorContenido.isEmpty());
         etiquetaResumenActividad_->setText(QStringLiteral("%1 · %2").arg(aplicacion, contenido));
         etiquetaEstadoResumen_->setText(
-            errorContenido.isEmpty() ? QStringLiteral("Reproducción detectada")
+            errorContenido.isEmpty() ? T(QStringLiteral("Reproducción detectada"))
                                      : T(QStringLiteral("Se han encontrado advertencias al analizar el contenido.")));
         etiquetaActividadDashboard_->setText(T(QStringLiteral("En reproducción")));
         etiquetaEstadoReproduccion_->setText(T(QStringLiteral("Detectado")));
