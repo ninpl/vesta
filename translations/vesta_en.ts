@@ -422,5 +422,6 @@ Your progress. Your space.</translation></message>
     <message><source>Episodios</source><translation>Episodes</translation></message>
     <message><source>Animes</source><translation>Anime entries</translation></message>
     <message><source>Tiempo</source><translation>Watch time</translation></message>
+    <message><source>La lista local no contiene información de temporada.</source><translation>Season information is not available in the local list.</translation></message>
 </context>
 </TS>

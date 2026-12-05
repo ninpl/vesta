@@ -6,6 +6,7 @@
 
 #include <QAbstractItemView>
 #include <QAction>
+#include <QActionGroup>
 #include <QCloseEvent>
 #include <QComboBox>
 #include <QDateTime>
@@ -46,6 +47,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
+#include <algorithm>
 #include <utility>
 
 #include "Base/Configuracion.h"
@@ -1087,14 +1089,39 @@ namespace Aplicacion
         layout->addWidget(etiquetaEstadoLista_);
 
         auto* acciones = new QHBoxLayout;
-        acciones->addWidget(CrearBotonMenu(T(QStringLiteral("Ordenar")),
-                                           QStringLiteral("OrdenarListaAnime"),
-                                           {T(QStringLiteral("Título")),
-                                            T(QStringLiteral("Progreso")),
-                                            T(QStringLiteral("Puntuación")),
-                                            T(QStringLiteral("Temporada")),
-                                            T(QStringLiteral("Última actualización"))},
-                                           pagina));
+        auto* ordenarLista = CrearBotonMenu(T(QStringLiteral("Ordenar")),
+                                             QStringLiteral("OrdenarListaAnime"),
+                                             {T(QStringLiteral("Título")),
+                                              T(QStringLiteral("Progreso")),
+                                              T(QStringLiteral("Puntuación")),
+                                              T(QStringLiteral("Temporada")),
+                                              T(QStringLiteral("Última actualización"))},
+                                             pagina);
+        auto* grupoOrdenLista = new QActionGroup(ordenarLista);
+        grupoOrdenLista->setExclusive(true);
+        const auto accionesOrdenLista = ordenarLista->menu()->actions();
+        const auto activarOrden = [this, grupoOrdenLista, &accionesOrdenLista](
+                                      const qsizetype indice, const CriterioOrdenListaAnime criterio)
+        {
+            if (indice < 0 || indice >= accionesOrdenLista.size())
+                return;
+            auto* accion = accionesOrdenLista.at(indice);
+            accion->setEnabled(true);
+            accion->setCheckable(true);
+            grupoOrdenLista->addAction(accion);
+            connect(accion, &QAction::triggered, this, [this, criterio]()
+            {
+                criterioOrdenListaAnime_ = criterio;
+                ActualizarTablaListaAnime();
+            });
+        };
+        activarOrden(0, CriterioOrdenListaAnime::Titulo);
+        activarOrden(1, CriterioOrdenListaAnime::Progreso);
+        activarOrden(2, CriterioOrdenListaAnime::Puntuacion);
+        activarOrden(4, CriterioOrdenListaAnime::UltimaActualizacion);
+        if (accionesOrdenLista.size() > 3)
+            accionesOrdenLista.at(3)->setToolTip(T(QStringLiteral("La lista local no contiene información de temporada.")));
+        acciones->addWidget(ordenarLista);
         acciones->addWidget(CrearBotonMenu(T(QStringLiteral("Vista")),
                                            QStringLiteral("VistaListaAnime"),
                                            {T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))},
@@ -2000,10 +2027,8 @@ namespace Aplicacion
 
         const QString filtro = filtroListaAnime_ ? filtroListaAnime_->text().trimmed() : QString{};
         const int cantidadTotal = static_cast<int>(listaAnime_.Entradas().size());
-        int cantidadVisible = 0;
-        tablaListaAnime_->setUpdatesEnabled(false);
-        tablaListaAnime_->setRowCount(0);
-
+        QVector<const Anime::EntradaListaAnime*> entradasVisibles;
+        entradasVisibles.reserve(listaAnime_.Entradas().size());
         for (const Anime::EntradaListaAnime& entrada : listaAnime_.Entradas())
         {
             if (estadoListaActual_ >= 0 &&
@@ -2011,7 +2036,74 @@ namespace Aplicacion
                 continue;
             if (!filtro.isEmpty() && !entrada.titulo.contains(filtro, Qt::CaseInsensitive))
                 continue;
+            entradasVisibles.append(&entrada);
+        }
 
+        const auto compararProgreso = [](const Anime::EntradaListaAnime& izquierda,
+                                         const Anime::EntradaListaAnime& derecha)
+        {
+            const bool izquierdaConocida = izquierda.episodiosTotales > 0;
+            const bool derechaConocida = derecha.episodiosTotales > 0;
+            if (izquierdaConocida != derechaConocida)
+                return izquierdaConocida;
+            if (izquierdaConocida)
+            {
+                const qint64 progresoIzquierda =
+                    static_cast<qint64>(izquierda.episodiosVistos) * derecha.episodiosTotales;
+                const qint64 progresoDerecha =
+                    static_cast<qint64>(derecha.episodiosVistos) * izquierda.episodiosTotales;
+                if (progresoIzquierda != progresoDerecha)
+                    return progresoIzquierda > progresoDerecha;
+            }
+            return izquierda.episodiosVistos > derecha.episodiosVistos;
+        };
+
+        switch (criterioOrdenListaAnime_)
+        {
+            case CriterioOrdenListaAnime::Titulo:
+                std::stable_sort(entradasVisibles.begin(), entradasVisibles.end(),
+                    [](const Anime::EntradaListaAnime* izquierda, const Anime::EntradaListaAnime* derecha)
+                    {
+                        return QString::localeAwareCompare(izquierda->titulo, derecha->titulo) < 0;
+                    });
+                break;
+            case CriterioOrdenListaAnime::Progreso:
+                std::stable_sort(entradasVisibles.begin(), entradasVisibles.end(),
+                    [&compararProgreso](const Anime::EntradaListaAnime* izquierda,
+                                        const Anime::EntradaListaAnime* derecha)
+                    {
+                        return compararProgreso(*izquierda, *derecha);
+                    });
+                break;
+            case CriterioOrdenListaAnime::Puntuacion:
+                std::stable_sort(entradasVisibles.begin(), entradasVisibles.end(),
+                    [](const Anime::EntradaListaAnime* izquierda, const Anime::EntradaListaAnime* derecha)
+                    {
+                        const bool izquierdaSinPuntuacion = izquierda->puntuacion < 0;
+                        const bool derechaSinPuntuacion = derecha->puntuacion < 0;
+                        if (izquierdaSinPuntuacion != derechaSinPuntuacion)
+                            return !izquierdaSinPuntuacion;
+                        return izquierda->puntuacion > derecha->puntuacion;
+                    });
+                break;
+            case CriterioOrdenListaAnime::UltimaActualizacion:
+                std::stable_sort(entradasVisibles.begin(), entradasVisibles.end(),
+                    [](const Anime::EntradaListaAnime* izquierda, const Anime::EntradaListaAnime* derecha)
+                    {
+                        return izquierda->ultimaActualizacion > derecha->ultimaActualizacion;
+                    });
+                break;
+            case CriterioOrdenListaAnime::Original:
+                break;
+        }
+
+        int cantidadVisible = 0;
+        tablaListaAnime_->setUpdatesEnabled(false);
+        tablaListaAnime_->setRowCount(0);
+
+        for (const Anime::EntradaListaAnime* referencia : entradasVisibles)
+        {
+            const Anime::EntradaListaAnime& entrada = *referencia;
             const int fila = tablaListaAnime_->rowCount();
             tablaListaAnime_->insertRow(fila);
 

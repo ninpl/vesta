@@ -115,6 +115,7 @@ int main(int argc, char* argv[])
         entrada.estado = static_cast<Anime::EstadoListaAnime>(indice);
         entrada.episodiosVistos = indice;
         entrada.episodiosTotales = 12;
+        entrada.puntuacion = indice * 2;
         correcto &= Comprobar(listaPruebas.Agregar(entrada),
             "Preparar una entrada local para cada estado de la lista");
     }
@@ -285,6 +286,44 @@ int main(int argc, char* argv[])
                 tablaListaAnime->columnCount() == 5 &&
                 ventana.findChild<QLabel*>(QStringLiteral("ResumenListaAnime")),
                 "Mostrar todas las entradas locales con progreso, puntuación y estado");
+            if (ordenarLista && ordenarLista->menu() && tablaListaAnime)
+            {
+                const auto accionesOrden = ordenarLista->menu()->actions();
+                correcto &= Comprobar(
+                    accionesOrden.size() == 5 &&
+                        accionesOrden.at(0)->isEnabled() &&
+                        accionesOrden.at(1)->isEnabled() &&
+                        accionesOrden.at(2)->isEnabled() &&
+                        !accionesOrden.at(3)->isEnabled() &&
+                        accionesOrden.at(4)->isEnabled() &&
+                        accionesOrden.at(3)->toolTip() ==
+                            QStringLiteral("La lista local no contiene información de temporada."),
+                    "Activar criterios de ordenación disponibles y explicar la temporada no soportada");
+
+                tablaListaAnime->setCurrentCell(0, 0);
+                const QString identificadorSeleccionado =
+                    tablaListaAnime->item(0, 0)->data(Qt::UserRole).toString();
+                accionesOrden.at(0)->trigger();
+                const auto* seleccionTrasOrdenar = tablaListaAnime->item(tablaListaAnime->currentRow(), 0);
+                correcto &= Comprobar(
+                    tablaListaAnime->item(0, 0)->text() == QStringLiteral("Anime de prueba 0") &&
+                        tablaListaAnime->item(4, 0)->text() == QStringLiteral("Anime de prueba 4") &&
+                        seleccionTrasOrdenar &&
+                        seleccionTrasOrdenar->data(Qt::UserRole).toString() == identificadorSeleccionado,
+                    "Ordenar alfabéticamente y conservar la selección de la entrada");
+
+                accionesOrden.at(2)->trigger();
+                correcto &= Comprobar(
+                    tablaListaAnime->item(0, 0)->text() == QStringLiteral("Anime de prueba 4") &&
+                        tablaListaAnime->item(0, 2)->text() == QStringLiteral("8 / 10"),
+                    "Ordenar por puntuación descendente y dejar las entradas sin puntuar al final");
+
+                accionesOrden.at(1)->trigger();
+                correcto &= Comprobar(
+                    tablaListaAnime->item(0, 0)->text() == QStringLiteral("Anime de prueba 4") &&
+                        tablaListaAnime->item(4, 0)->text() == QStringLiteral("Anime de prueba 0"),
+                    "Ordenar por porcentaje de progreso descendente");
+            }
             correcto &= Comprobar(editarAnime && !editarAnime->isEnabled() &&
                 eliminarAnime && !eliminarAnime->isEnabled() && agregarAnime && agregarAnime->isEnabled(),
                 "Habilitar la edición y eliminación solo cuando hay una selección");

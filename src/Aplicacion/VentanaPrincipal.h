@@ -26,6 +26,15 @@ namespace Aplicacion
 
     class VentanaPrincipal final : public QMainWindow
     {
+        enum class CriterioOrdenListaAnime : unsigned char
+        {
+            Original,
+            Titulo,
+            Progreso,
+            Puntuacion,
+            UltimaActualizacion
+        };
+
     public:
         explicit VentanaPrincipal(Base::Configuracion& configuracion, QWidget* padre = nullptr);
 
@@ -135,6 +144,7 @@ namespace Aplicacion
         int indiceHistorial_{-1};
         int paginaActual_{};
         int estadoListaActual_{-1};
+        CriterioOrdenListaAnime criterioOrdenListaAnime_{CriterioOrdenListaAnime::Original};
         int cantidadVideosBiblioteca_{-1};
         bool sincronizandoNavegacion_{};
         bool sincronizandoAniList_{};
