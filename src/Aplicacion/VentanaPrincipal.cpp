@@ -2091,15 +2091,13 @@ namespace Aplicacion
         for (int indice = 0; indice < navegacion_->topLevelItemCount(); ++indice)
         {
             auto* grupo = navegacion_->topLevelItem(indice);
-            if (grupo->data(0, RolIdentificador).toString() != QStringLiteral("NavegacionListaAnime"))
-                continue;
+            if (grupo->data(0, RolIdentificador).toString() != QStringLiteral("NavegacionListaAnime")) continue;
 
             for (int hijo = 0; hijo < grupo->childCount(); ++hijo)
             {
                 auto* item = grupo->child(hijo);
                 const int estado = item->data(0, RolEstado).toInt();
-                if (estado >= 0 && estado < 5)
-                    item->setData(0, RolContador, cantidades[estado]);
+                if (estado >= 0 && estado < 5) item->setData(0, RolContador, cantidades[estado]);
             }
             break;
         }

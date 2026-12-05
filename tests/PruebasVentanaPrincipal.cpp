@@ -154,28 +154,27 @@ int main(int argc, char* argv[])
                           !inicio->icon(0).isNull() && busquedaNavegacion && !busquedaNavegacion->icon(0).isNull(),
                       "Reproducir la estructura Taiga: barra de herramientas, separador e iconos adaptativos");
         bool contadoresCorrectos = true;
-        const QStringList identificadoresEstados{
-            QStringLiteral("NavegacionListaViendo"),
-            QStringLiteral("NavegacionListaCompletado"),
-            QStringLiteral("NavegacionListaEnEspera"),
-            QStringLiteral("NavegacionListaAbandonado"),
-            QStringLiteral("NavegacionListaPorVer")
-        };
+        const QStringList identificadoresEstados{QStringLiteral("NavegacionListaViendo"),
+                                                 QStringLiteral("NavegacionListaCompletado"),
+                                                 QStringLiteral("NavegacionListaEnEspera"),
+                                                 QStringLiteral("NavegacionListaAbandonado"),
+                                                 QStringLiteral("NavegacionListaPorVer")};
         for (const QString& identificador : identificadoresEstados)
         {
             const auto* elemento = BuscarItem(navegacion, identificador);
             contadoresCorrectos &= elemento && elemento->data(0, Qt::UserRole + 6).toInt() == 1;
         }
-        correcto &= Comprobar(contadoresCorrectos,
-            "Mostrar el recuento correcto de cada estado de la lista en la navegación");
+        correcto &=
+            Comprobar(contadoresCorrectos, "Mostrar el recuento correcto de cada estado de la lista en la navegación");
         correcto &= Comprobar(navegacion && busqueda && configuracionBoton && sincronizar &&
             accionSincronizar && !sincronizar->isEnabled() && !accionSincronizar->isEnabled() &&
             resumen && estadoBiblioteca,
             "Crear las acciones de sincronización de AniList y mantenerlas desactivadas sin una cuenta conectada");
         auto* accionCarpeta = menuPrincipal && menuPrincipal->menu()
-            ? menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAgregarCarpeta")) : nullptr;
-        correcto &= Comprobar(accionCarpeta && !accionCarpeta->icon().isNull(),
-            "Cargar el icono SVG de añadir carpeta");
+                                  ? menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAgregarCarpeta"))
+                                  : nullptr;
+        correcto &=
+            Comprobar(accionCarpeta && !accionCarpeta->icon().isNull(), "Cargar el icono SVG de añadir carpeta");
         correcto &= Comprobar(
             menuPrincipal && menuPrincipal->menu() &&
                 menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAgregarCarpeta")) &&
