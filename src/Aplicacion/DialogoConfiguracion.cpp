@@ -66,7 +66,7 @@ namespace
 
         if(titulo==QStringLiteral("Cuentas"))
         {
-            auto* grupo=new QGroupBox(T(QStringLiteral("Sincronización")), contenedor);
+            auto* grupo = new QGroupBox(T(QStringLiteral("Sincronización")), contenedor);
             auto* formulario=new QFormLayout(grupo);
             auto* servicio=new QComboBox(grupo);
             servicio->setObjectName(QStringLiteral("ServicioPredeterminado"));
@@ -130,7 +130,7 @@ namespace
         }
         else if(titulo==QStringLiteral("Aplicación"))
         {
-            auto* interfaz=new QGroupBox(T(QStringLiteral("Interfaz")), contenedor);
+            auto* interfaz = new QGroupBox(T(QStringLiteral("Interfaz")), contenedor);
             auto* formulario=new QFormLayout(interfaz);
             auto* temaBase = new QLabel(Tema::Nombre(), interfaz);
             temaBase->setObjectName(QStringLiteral("TemaBaseVesta"));
@@ -156,7 +156,7 @@ namespace
                                            QStringLiteral("OcultarContenidoAdulto"),
                                            interfaz));
             disposicion->addWidget(interfaz);
-            auto* comportamiento=new QGroupBox(T(QStringLiteral("Comportamiento")), contenedor);
+            auto* comportamiento = new QGroupBox(T(QStringLiteral("Comportamiento")), contenedor);
             auto* layoutComportamiento=new QVBoxLayout(comportamiento);
             layoutComportamiento->addWidget(
                 CrearOpcion(QStringLiteral("Mantener Vesta en el área de notificación al cerrar la ventana"),
