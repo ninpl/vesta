@@ -9,6 +9,12 @@ QDialog {
     color: palette(window-text);
 }
 
+/* Menubar */
+
+QMenuBar {
+    background-color: transparent;
+}
+
 /* Toolbar */
 
 QMainWindow > QToolBar {
@@ -36,7 +42,6 @@ QTreeWidget#NavegacionPrincipal {
 
 QTreeWidget#NavegacionPrincipal::item {
     border-radius: 3px;
-    height: 32px;
     padding-left: 4px;
     padding-right: 4px;
 }
@@ -179,4 +184,12 @@ QLabel[estado="error"] {
 #PanelReproduccionActual {
     border-top-width: 1px;
     border-top-style: solid;
+}
+
+/* Statusbar */
+
+QStatusBar#statusbar {
+    border-top-width: 1px;
+    border-top-style: solid;
+    min-height: 32px;
 }

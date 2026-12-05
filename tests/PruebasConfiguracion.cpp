@@ -92,6 +92,11 @@ int main(int argc, char* argv[])
                                   Aplicacion::Tema::Esquema() == QStringLiteral("oscuro") &&
                                   qApp->styleSheet().contains(QStringLiteral("rgba(28, 28, 28, 255)")),
                               "Aplicar el tema oscuro Vesta con la paleta de Taiga");
+        Aplicacion::Tema::Aplicar(QStringLiteral("claro"));
+        correcto &= Comprobar(qApp->styleSheet().contains(QStringLiteral("rgba(255, 255, 255, 255)")) &&
+                                  qApp->styleSheet().contains(QStringLiteral("rgba(0, 0, 0, 41)")),
+                              "Aplicar la paleta clara exacta de Taiga");
+        Aplicacion::Tema::Aplicar(QStringLiteral("oscuro"));
         correcto &= Comprobar(Aplicacion::Localizacion::Idioma() == QStringLiteral("en") &&
                                   Aplicacion::Localizacion::Texto(QStringLiteral("Inicio")) == QStringLiteral("Home") &&
                                   Aplicacion::Localizacion::Texto(QStringLiteral("Claro")) == QStringLiteral("Light") &&

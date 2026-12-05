@@ -15,6 +15,17 @@ QMainWindow > #centralWidget > QSplitter::handle {
     background-color: @border;
 }
 
+QFrame#pageSeparator {
+    background-color: @border;
+}
+
+QListView#animeCards,
+QTreeView#animeList > QHeaderView,
+QTreeView#historyView > QHeaderView,
+QTreeView#libraryView > QHeaderView {
+    background-color: @background;
+}
+
 QAbstractItemView[themed="true"] {
     background-color: @background;
     alternate-background-color: @itemAlternate;
@@ -37,10 +48,7 @@ QAbstractItemView[themed="true"]::item:selected:!active {
 }
 
 QStatusBar#statusbar {
-    border-top-width: 1px;
-    border-top-style: solid;
     border-top-color: @border;
-    min-height: 32px;
 }
 
 /* Vesta page states */
