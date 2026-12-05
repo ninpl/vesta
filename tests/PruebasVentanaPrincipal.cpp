@@ -235,9 +235,8 @@ int main(int argc, char* argv[])
 
         auto* paginaTorrents = ventana.findChild<QWidget*>(QStringLiteral("PaginaTorrents"));
         auto* barraPaginaTorrents = ventana.findChild<QWidget*>(QStringLiteral("BarraPaginaTorrents"));
-        auto* separadorPaginaTorrents = paginaTorrents
-                                            ? paginaTorrents->findChild<QFrame*>(QStringLiteral("pageSeparator"))
-                                            : nullptr;
+        auto* separadorPaginaTorrents =
+            paginaTorrents ? paginaTorrents->findChild<QFrame*>(QStringLiteral("pageSeparator")) : nullptr;
         auto* busquedaTorrents = ventana.findChild<QLineEdit*>(QStringLiteral("BuscarTorrents"));
         auto* filtroTorrents = ventana.findChild<QComboBox*>(QStringLiteral("FiltroEstadoTorrents"));
         auto* ejecutarBusquedaTorrents = ventana.findChild<QPushButton*>(QStringLiteral("EjecutarBusquedaTorrents"));
