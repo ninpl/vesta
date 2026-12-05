@@ -42,6 +42,8 @@ add_executable(Vesta
     src/Anime/RelacionesAnime.h
     src/Anime/ListaAnime.cpp
     src/Anime/ListaAnime.h
+    src/Anime/ExportadorListaAnime.cpp
+    src/Anime/ExportadorListaAnime.h
     src/Anime/ClienteAniList.cpp
     src/Anime/ClienteAniList.h
     res/Recursos.qrc
@@ -614,6 +616,8 @@ if(BUILD_TESTING)
         tests/PruebasListaAnime.cpp
         src/Anime/ListaAnime.cpp
         src/Anime/ListaAnime.h
+        src/Anime/ExportadorListaAnime.cpp
+        src/Anime/ExportadorListaAnime.h
         src/Base/Configuracion.cpp
         src/Base/Configuracion.h
     )

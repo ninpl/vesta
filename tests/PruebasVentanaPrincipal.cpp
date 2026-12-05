@@ -130,6 +130,10 @@ int main(int argc, char* argv[])
         auto* ordenarLista = ventana.findChild<QToolButton*>(QStringLiteral("OrdenarListaAnime"));
         auto* vistaLista = ventana.findChild<QToolButton*>(QStringLiteral("VistaListaAnime"));
         auto* masLista = ventana.findChild<QToolButton*>(QStringLiteral("MasListaAnime"));
+        auto* exportarMarkdown = masLista && masLista->menu()
+            ? masLista->menu()->findChild<QAction*>(QStringLiteral("ExportarListaMarkdown")) : nullptr;
+        auto* exportarXml = masLista && masLista->menu()
+            ? masLista->menu()->findChild<QAction*>(QStringLiteral("ExportarListaXml")) : nullptr;
         auto* tablaListaAnime = ventana.findChild<QTableWidget*>(QStringLiteral("TablaListaAnime"));
         auto* filtroListaAnime = ventana.findChild<QLineEdit*>(QStringLiteral("FiltroTextoListaAnime"));
         auto* agregarAnime = ventana.findChild<QPushButton*>(QStringLiteral("AgregarAnimeLista"));
@@ -181,6 +185,7 @@ int main(int argc, char* argv[])
                 menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAgregarCarpeta")) &&
                 menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAcercaDe")) && ordenarLista &&
                 ordenarLista->menu() && vistaLista && vistaLista->menu() && masLista && masLista->menu() &&
+                exportarMarkdown && exportarMarkdown->isEnabled() && exportarXml && exportarXml->isEnabled() &&
                 abrirMonitorReproduccion && tablaListaAnime && tablaListaAnime->property("themed").toBool() &&
                 filtroListaAnime && agregarAnime && editarAnime && eliminarAnime,
             "Crear menú global, menús desplegables, controles de lista personal y pie de reproducción actual");

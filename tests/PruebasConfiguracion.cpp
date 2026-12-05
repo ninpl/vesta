@@ -138,6 +138,18 @@ int main(int argc, char* argv[])
                 Aplicacion::Localizacion::Texto(
                     QStringLiteral("La lista local no contiene información de temporada.")) ==
                     QStringLiteral("Season information is not available in the local list.") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Exportar lista personal")) ==
+                    QStringLiteral("Export personal list") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Archivos Markdown (*.md)")) ==
+                    QStringLiteral("Markdown files (*.md)") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Archivos XML (*.xml)")) ==
+                    QStringLiteral("XML files (*.xml)") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("No se pudo exportar la lista: %1")) ==
+                    QStringLiteral("Could not export the list: %1") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Lista personal exportada correctamente.")) ==
+                    QStringLiteral("Personal list exported successfully.") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Mi lista de anime")) ==
+                    QStringLiteral("My anime list") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("Cola y estado de las descargas.")) ==
                     QStringLiteral("Download queue and status.") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("Reglas para localizar contenido compartido.")) ==

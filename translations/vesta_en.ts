@@ -426,5 +426,11 @@ Your progress. Your space.</translation></message>
     <message><source>En mi lista</source><translation>In my list</translation></message>
     <message><source>Fuera de mi lista</source><translation>Not in my list</translation></message>
     <message><source>%1 de %2 resultados para «%3».</source><translation>%1 of %2 results for “%3”.</translation></message>
+    <message><source>Exportar lista personal</source><translation>Export personal list</translation></message>
+    <message><source>Archivos Markdown (*.md)</source><translation>Markdown files (*.md)</translation></message>
+    <message><source>Archivos XML (*.xml)</source><translation>XML files (*.xml)</translation></message>
+    <message><source>No se pudo exportar la lista: %1</source><translation>Could not export the list: %1</translation></message>
+    <message><source>Lista personal exportada correctamente.</source><translation>Personal list exported successfully.</translation></message>
+    <message><source>Mi lista de anime</source><translation>My anime list</translation></message>
 </context>
 </TS>

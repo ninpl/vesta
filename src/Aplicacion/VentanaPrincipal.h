@@ -78,6 +78,7 @@ namespace Aplicacion
         void ActualizarTablaListaAnime();
         void ActualizarContadoresNavegacion();
         void ActualizarAccionesListaAnime();
+        void ExportarListaAnime(bool xml);
         void SincronizarListaAniList();
         void ActualizarEstadoSincronizacion();
         void ActualizarPerfilAniList();
@@ -149,6 +150,8 @@ namespace Aplicacion
         QAction* accionSincronizarAniList_{};
         QAction* accionExportarHistorial_{};
         QAction* accionLimpiarHistorial_{};
+        QAction* accionExportarListaMarkdown_{};
+        QAction* accionExportarListaXml_{};
         QVector<int> historialPaginas_;
         int indiceHistorial_{-1};
         int paginaActual_{};
