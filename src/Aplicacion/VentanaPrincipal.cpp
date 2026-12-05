@@ -25,6 +25,7 @@
 #include <QLineEdit>
 #include <QLocale>
 #include <QMenu>
+#include <QMenuBar>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
@@ -51,6 +52,14 @@
 
 namespace
 {
+    constexpr auto RolIdentificador = Qt::UserRole;
+    constexpr auto RolPagina = Qt::UserRole + 1;
+    constexpr auto RolEstado = Qt::UserRole + 2;
+    constexpr auto RolSeparador = Qt::UserRole + 3;
+    constexpr auto RolHijo = Qt::UserRole + 4;
+    constexpr auto RolUltimoHijo = Qt::UserRole + 5;
+    constexpr auto RolContador = Qt::UserRole + 6;
+
     QString T(const QString& texto)
     {
         return Aplicacion::Localizacion::Texto(texto);
@@ -110,13 +119,6 @@ namespace
 
     constexpr auto ClavePagina = "Interfaz/VentanaPrincipal/Pagina";
     constexpr auto ClaveEstado = "Interfaz/VentanaPrincipal/EstadoLista";
-    constexpr auto RolIdentificador = Qt::UserRole;
-    constexpr auto RolPagina = Qt::UserRole + 1;
-    constexpr auto RolEstado = Qt::UserRole + 2;
-    constexpr auto RolSeparador = Qt::UserRole + 3;
-    constexpr auto RolHijo = Qt::UserRole + 4;
-    constexpr auto RolUltimoHijo = Qt::UserRole + 5;
-    constexpr auto RolContador = Qt::UserRole + 6;
     constexpr int Inicio = 0, Busqueda = 1, Lista = 2, Historial = 3, Biblioteca = 4;
     constexpr int Torrents = 5, Perfil = 6, Actividad = 7;
 
