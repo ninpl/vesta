@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QColor>
+#include <QIcon>
 #include <QString>
 
 namespace Aplicacion
@@ -27,6 +28,11 @@ namespace Aplicacion
         /// <para>Color de error utilizado por los componentes de la interfaz.</para>
         /// </summary>
         [[nodiscard]] static QColor ColorError();
+
+        /// <summary>
+        /// <para>Crea un icono SVG que adopta el color de texto del esquema activo.</para>
+        /// </summary>
+        [[nodiscard]] static QIcon Icono(const QString& nombre);
 
     private:
         static void AplicarEstilos();

@@ -1,4 +1,5 @@
 #include "Tema.h"
+#include "IconoSvg.h"
 
 #include <QApplication>
 #include <QDebug>
@@ -169,6 +170,11 @@ namespace Aplicacion
     QColor Tema::ColorError()
     {
         return QColor(0xe5, 0x39, 0x35);
+    }
+
+    QIcon Tema::Icono(const QString& nombre)
+    {
+        return QIcon(new IconoSvg(nombre));
     }
 
     void Tema::AplicarEstilos()

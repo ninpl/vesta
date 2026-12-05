@@ -52,6 +52,8 @@ add_executable(Vesta
     src/Aplicacion/Aplicacion.cpp
     src/Aplicacion/Tema.cpp
     src/Aplicacion/Tema.h
+    src/Aplicacion/IconoSvg.cpp
+    src/Aplicacion/IconoSvg.h
     src/Aplicacion/Localizacion.cpp
     src/Aplicacion/Localizacion.h
     src/Aplicacion/DialogoConfiguracion.cpp
@@ -324,6 +326,8 @@ if(BUILD_TESTING)
         src/Aplicacion/DialogoConfiguracion.h
         src/Aplicacion/Tema.cpp
         src/Aplicacion/Tema.h
+        src/Aplicacion/IconoSvg.cpp
+        src/Aplicacion/IconoSvg.h
         src/Aplicacion/Localizacion.cpp
         src/Aplicacion/Localizacion.h
         src/Anime/ClienteAniList.cpp
@@ -358,6 +362,7 @@ if(BUILD_TESTING)
         Qt6::Core
         Qt6::Gui
         Qt6::Network
+        Qt6::Svg
         Qt6::Widgets
     )
 
@@ -516,6 +521,8 @@ if(BUILD_TESTING)
         src/Aplicacion/DialogoConfiguracion.h
         src/Aplicacion/Tema.cpp
         src/Aplicacion/Tema.h
+        src/Aplicacion/IconoSvg.cpp
+        src/Aplicacion/IconoSvg.h
         src/Aplicacion/Localizacion.cpp
         src/Aplicacion/Localizacion.h
         res/Recursos.qrc
@@ -533,6 +540,7 @@ if(BUILD_TESTING)
         Qt6::Core
         Qt6::Gui
         Qt6::Network
+        Qt6::Svg
         Qt6::Widgets
     )
 
