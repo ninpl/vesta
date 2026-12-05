@@ -1254,6 +1254,19 @@ namespace Anime
         return true;
     }
 
+    bool ClienteAniList::UrlAvatarSegura(const QUrl& url)
+    {
+        const QString host = url.host().toLower();
+        const bool hostAniList = host == QStringLiteral("anilist.co") ||
+            host.endsWith(QStringLiteral(".anilist.co"));
+        const int puerto = url.port(-1);
+
+        return url.isValid() && !url.isRelative() &&
+            url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0 &&
+            hostAniList && (puerto == -1 || puerto == 443) &&
+            url.userInfo().isEmpty() && !url.hasFragment();
+    }
+
     QUrl ClienteAniList::UrlAutorizacion(const QString& identificadorAplicacion)
     {
         bool correcto = false;

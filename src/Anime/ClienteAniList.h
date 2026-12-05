@@ -116,6 +116,7 @@ namespace Anime
         [[nodiscard]] bool Desconectar(QString* error = nullptr);
 
         [[nodiscard]] static QUrl UrlAutorizacion(const QString& identificadorAplicacion);
+        [[nodiscard]] static bool UrlAvatarSegura(const QUrl& url);
         [[nodiscard]] static QString ExtraerToken(const QString& texto);
 
     signals:

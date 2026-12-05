@@ -54,6 +54,19 @@ int main(int argc, char* argv[])
         Anime::ClienteAniList::UrlAutorizacion(QStringLiteral("abc")).isEmpty(),
         "No generar una URL OAuth con un identificador no numérico");
 
+    correcto &= Comprobar(
+        Anime::ClienteAniList::UrlAvatarSegura(
+            QUrl(QStringLiteral("https://s4.anilist.co/file/anilistcdn/user/avatar/large/avatar.webp"))) &&
+            Anime::ClienteAniList::UrlAvatarSegura(QUrl(QStringLiteral("https://anilist.co/avatar.png"))),
+        "Aceptar avatares servidos desde dominios HTTPS de AniList");
+    correcto &= Comprobar(
+        !Anime::ClienteAniList::UrlAvatarSegura(QUrl(QStringLiteral("http://s4.anilist.co/avatar.png"))) &&
+            !Anime::ClienteAniList::UrlAvatarSegura(QUrl(QStringLiteral("https://anilist.co.ejemplo.com/avatar.png"))) &&
+            !Anime::ClienteAniList::UrlAvatarSegura(QUrl(QStringLiteral("https://ejemplo.com/avatar.png"))) &&
+            !Anime::ClienteAniList::UrlAvatarSegura(QUrl(QStringLiteral("https://usuario@s4.anilist.co/avatar.png"))) &&
+            !Anime::ClienteAniList::UrlAvatarSegura(QUrl(QStringLiteral("https://s4.anilist.co:8443/avatar.png"))),
+        "Rechazar avatares HTTP, dominios ajenos, credenciales y puertos no estándar");
+
     const QString token = QStringLiteral("eyJhbGciOiJIUzI1NiJ9.payload.signature");
     const QString urlRetorno = QStringLiteral(
         "https://anilist.co/api/v2/oauth/pin#access_token=eyJhbGciOiJIUzI1NiJ9.payload.signature"

@@ -14,6 +14,8 @@ class QComboBox;
 class QCloseEvent;
 class QLabel;
 class QLineEdit;
+class QNetworkAccessManager;
+class QNetworkReply;
 class QPushButton;
 class QStackedWidget;
 class QTableWidget;
@@ -82,6 +84,8 @@ namespace Aplicacion
         void SincronizarListaAniList();
         void ActualizarEstadoSincronizacion();
         void ActualizarPerfilAniList();
+        void DescargarAvatarPerfil(const QString& url, const QString& usuario);
+        void RestablecerAvatarPerfil(const QString& usuario);
         void CompletarPerfilAniList(bool correcta, const Anime::PerfilAniList& perfil, const QString& error);
         void AbrirPerfilAniList();
         void CompletarGuardadoAniList(
@@ -118,6 +122,8 @@ namespace Aplicacion
         QPushButton* _botonAbrirPerfilAniList_{};
         QAction* _accionPerfilMenu_{};
         QLabel* _avatarPerfilAniList_{};
+        QNetworkAccessManager* _redAvatarPerfil_{};
+        QNetworkReply* _solicitudAvatarPerfil_{};
         QLabel* _usuarioPerfilAniList_{};
         QLabel* _biografiaPerfilAniList_{};
         QLabel* _animesPerfilAniList_{};

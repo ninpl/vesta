@@ -197,3 +197,12 @@ QStatusBar#statusbar {
     border-top-style: solid;
     min-height: 32px;
 }
+
+/* Perfil AniList */
+
+QLabel#AvatarPerfilAniList {
+    border: 1px solid @border;
+    border-radius: 36px;
+    font-size: 24px;
+    font-weight: 700;
+}

@@ -231,7 +231,10 @@ int main(int argc, char* argv[])
                                   abrirPerfil && !abrirPerfil->isEnabled(),
                               "Crear la página Perfil y reservar sus accesos mientras AniList no está conectado");
 
-        correcto &= Comprobar(ventana.findChild<QLabel*>(QStringLiteral("UsuarioPerfilAniList")) &&
+        auto* avatarPerfil = ventana.findChild<QLabel*>(QStringLiteral("AvatarPerfilAniList"));
+        correcto &= Comprobar(avatarPerfil && avatarPerfil->width() == 72 && avatarPerfil->height() == 72 &&
+                                  avatarPerfil->text() == QStringLiteral("A") &&
+                                  ventana.findChild<QLabel*>(QStringLiteral("UsuarioPerfilAniList")) &&
                                   ventana.findChild<QLabel*>(QStringLiteral("BiografiaPerfilAniList")) &&
                                   ventana.findChild<QLabel*>(QStringLiteral("AnimesPerfilAniList")) &&
                                   ventana.findChild<QLabel*>(QStringLiteral("EpisodiosPerfilAniList")) &&

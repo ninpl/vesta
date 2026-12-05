@@ -83,3 +83,8 @@ QLabel#EstadoReproduccionActual {
 QLabel#EstadoTarjetaMarcador {
     color: @secondaryText;
 }
+
+QLabel#AvatarPerfilAniList {
+    background-color: @itemAlternate;
+    color: palette(text);
+}
