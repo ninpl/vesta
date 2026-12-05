@@ -1743,7 +1743,6 @@ namespace Aplicacion
                     _avatarPerfilAniList_->setPixmap(avatar);
                     _avatarPerfilAniList_->setToolTip(usuario);
                 });
-
     }
 
     void VentanaPrincipal::CompletarPerfilAniList(const bool correcta,
