@@ -468,6 +468,7 @@ namespace Aplicacion
         menuArchivo->setObjectName(QStringLiteral("MenuArchivo"));
         auto* accionAgregarCarpeta = menuArchivo->addAction(T(QStringLiteral("Añadir carpeta...")));
         accionAgregarCarpeta->setObjectName(QStringLiteral("AccionAgregarCarpeta"));
+        accionAgregarCarpeta->setIcon(Tema::Icono(QStringLiteral("create_new_folder")));
         auto* accionSalir = menuArchivo->addAction(T(QStringLiteral("Salir")));
         accionSalir->setObjectName(QStringLiteral("AccionSalir"));
 
