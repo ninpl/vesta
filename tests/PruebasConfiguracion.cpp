@@ -101,7 +101,11 @@ int main(int argc, char* argv[])
         correcto &= Comprobar(
             Aplicacion::Localizacion::Texto(QStringLiteral("Cuentas")) == QStringLiteral("Accounts") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("Tema base:")) == QStringLiteral("Base theme:") &&
-                Aplicacion::Localizacion::Texto(QStringLiteral("Claro")) == QStringLiteral("Light"),
+                Aplicacion::Localizacion::Texto(QStringLiteral("Claro")) == QStringLiteral("Light") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Configuración")) == QStringLiteral("Settings") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Dirección:")) == QStringLiteral("Address:") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Tema claro, oscuro o el que utilice Windows.")) ==
+                    QStringLiteral("Light, dark, or Windows color scheme."),
             "Traducir categorías y controles de apariencia");
         correcto &= Comprobar(Aplicacion::Localizacion::Aplicar(QStringLiteral("es")) &&
                                   Aplicacion::Localizacion::Texto(QStringLiteral("Inicio")) == QStringLiteral("Inicio"),

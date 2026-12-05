@@ -494,7 +494,7 @@ namespace Aplicacion
 
             auto* elemento = new QListWidgetItem(texto, listaArchivos_);
             elemento->setData(Qt::UserRole, archivo.ruta);
-            elemento->setToolTip(QStringLiteral("%1\n%2 bytes")
+            elemento->setToolTip(T(QStringLiteral("%1\n%2 bytes"))
                 .arg(archivo.ruta)
                 .arg(archivo.tamanoBytes));
         }

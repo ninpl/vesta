@@ -275,7 +275,7 @@ namespace
             url->setObjectName(QStringLiteral("UrlCompartir"));
             url->setPlaceholderText(QStringLiteral("https://"));
             url->setEnabled(false);
-            formulario->addRow(QStringLiteral("Dirección:"),url);
+            formulario->addRow(T(QStringLiteral("Dirección:")), url);
             disposicion->addWidget(grupo);
         }
         else if(titulo==QStringLiteral("Avanzado"))

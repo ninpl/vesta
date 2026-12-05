@@ -408,5 +408,10 @@ Your progress. Your space.</translation></message>
     <message><source>Intervalos y límites de las consultas en segundo plano.</source><translation>Intervals and limits for background queries.</translation></message>
     <message><source>Ubicación y tamaño de los datos temporales.</source><translation>Location and size of temporary data.</translation></message>
     <message><source>Consulta y limpieza de la caché.</source><translation>Cache inspection and cleanup.</translation></message>
+    <message><source>Configuración</source><translation>Settings</translation></message>
+    <message><source>Dirección:</source><translation>Address:</translation></message>
+    <message><source>%1
+%2 bytes</source><translation>%1
+%2 bytes</translation></message>
 </context>
 </TS>
