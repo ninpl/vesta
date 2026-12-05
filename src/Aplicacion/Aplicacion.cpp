@@ -35,10 +35,10 @@ namespace Aplicacion
             QMessageBox::warning(nullptr, QStringLiteral("Vesta"), error);
 
         Base::Configuracion configuracion(Base::RutasAplicacion::ArchivoConfiguracion());
-        Tema::Aplicar(configuracion.Obtener(
-            QStringLiteral("Aplicacion/EsquemaColor"), QStringLiteral("sistema")).toString());
-        if (!Localizacion::Aplicar(configuracion.Obtener(
-            QStringLiteral("Aplicacion/Idioma"), QStringLiteral("sistema")).toString()))
+        Tema::Aplicar(
+            configuracion.Obtener(QStringLiteral("Aplicacion/EsquemaColor"), QStringLiteral("sistema")).toString());
+        if (!Localizacion::Aplicar(
+                configuracion.Obtener(QStringLiteral("Aplicacion/Idioma"), QStringLiteral("sistema")).toString()))
             qWarning() << "Vesta continuará en español porque no se pudo cargar el catálogo de traducción.";
 
         VentanaPrincipal ventana(configuracion);

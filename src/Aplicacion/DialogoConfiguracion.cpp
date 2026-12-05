@@ -314,7 +314,9 @@ namespace
 namespace Aplicacion
 {
     DialogoConfiguracion::DialogoConfiguracion(Base::Configuracion& configuracion, QWidget* padre)
-        : QDialog(padre), configuracion_(configuracion), clienteAniList_(configuracion)
+        : QDialog(padre)
+        , configuracion_(configuracion)
+        , clienteAniList_(configuracion)
     {
         setObjectName(QStringLiteral("DialogoConfiguracion"));
         setWindowTitle(QStringLiteral("Configuración de Vesta"));
@@ -499,12 +501,11 @@ namespace Aplicacion
 
         if (esquemaColor_)
             esquemaColor_->setCurrentIndex(esquemaColor_->findData(
-                configuracion_.Obtener(QStringLiteral("Aplicacion/EsquemaColor"),
-                    QStringLiteral("sistema")).toString()));
+                configuracion_.Obtener(QStringLiteral("Aplicacion/EsquemaColor"), QStringLiteral("sistema"))
+                    .toString()));
         if (idiomaInterfaz_)
             idiomaInterfaz_->setCurrentIndex(idiomaInterfaz_->findData(
-                configuracion_.Obtener(QStringLiteral("Aplicacion/Idioma"),
-                    QStringLiteral("sistema")).toString()));
+                configuracion_.Obtener(QStringLiteral("Aplicacion/Idioma"), QStringLiteral("sistema")).toString()));
 
         if (identificadorAniList_)
             identificadorAniList_->setText(clienteAniList_.IdentificadorAplicacion());
@@ -621,32 +622,30 @@ namespace Aplicacion
     bool DialogoConfiguracion::GuardarConfiguracion()
     {
         QString error;
-        if (identificadorAniList_ && !clienteAniList_.EstablecerIdentificadorAplicacion(
-            identificadorAniList_->text(), &error))
+        if (identificadorAniList_ &&
+            !clienteAniList_.EstablecerIdentificadorAplicacion(identificadorAniList_->text(), &error))
         {
             QMessageBox::warning(this, QStringLiteral("AniList"), error);
             return false;
         }
 
-        const QString esquema = esquemaColor_ ? esquemaColor_->currentData().toString()
-            : QStringLiteral("sistema");
-        const QString idioma = idiomaInterfaz_ ? idiomaInterfaz_->currentData().toString()
-            : QStringLiteral("sistema");
+        const QString esquema = esquemaColor_ ? esquemaColor_->currentData().toString() : QStringLiteral("sistema");
+        const QString idioma = idiomaInterfaz_ ? idiomaInterfaz_->currentData().toString() : QStringLiteral("sistema");
         const QString idiomaAnterior = Localizacion::Idioma();
         configuracion_.Establecer(QStringLiteral("Aplicacion/EsquemaColor"), esquema);
         configuracion_.Establecer(QStringLiteral("Aplicacion/Idioma"), idioma);
         if (!configuracion_.Sincronizar(&error))
         {
-            QMessageBox::warning(this, QStringLiteral("Vesta"),
-                Localizacion::Texto("No se pudo guardar la configuración: %1").arg(error));
+            QMessageBox::warning(this,
+                                 QStringLiteral("Vesta"),
+                                 Localizacion::Texto("No se pudo guardar la configuración: %1").arg(error));
             return false;
         }
 
         Tema::Aplicar(esquema);
         if (!Localizacion::Aplicar(idioma))
         {
-            if (estado_)
-                estado_->setText(QStringLiteral("No se pudo cargar el idioma seleccionado."));
+            if (estado_) estado_->setText(QStringLiteral("No se pudo cargar el idioma seleccionado."));
             return false;
         }
 
@@ -654,8 +653,8 @@ namespace Aplicacion
         if (estado_)
         {
             estado_->setText(idiomaAnterior != Localizacion::Idioma()
-                ? Localizacion::Texto("Idioma guardado. Reinicia Vesta para aplicar todos los textos.")
-                : Localizacion::Texto("Configuración guardada."));
+                                 ? Localizacion::Texto("Idioma guardado. Reinicia Vesta para aplicar todos los textos.")
+                                 : Localizacion::Texto("Configuración guardada."));
         }
         return true;
     }

@@ -1,23 +1,23 @@
 #include <cstdio>
 #include <QApplication>
-#include <QDialogButtonBox>
-#include <QLabel>
-#include <QTemporaryDir>
-#include <QHeaderView>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDialogButtonBox>
+#include <QHeaderView>
+#include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QStackedWidget>
 #include <QTableWidget>
+#include <QTemporaryDir>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include "Aplicacion/DialogoConfiguracion.h"
-#include "Base/Configuracion.h"
 #include "Aplicacion/Localizacion.h"
 #include "Aplicacion/Tema.h"
+#include "Base/Configuracion.h"
 
 namespace
 {
@@ -43,24 +43,22 @@ int main(int argc, char* argv[])
     bool correcto = true;
     correcto &= Comprobar(categorias && paginas, "Crear navegación y páginas de configuración");
     correcto &= Comprobar(paginas && paginas->count() == 9, "Crear las nueve páginas de configuración");
-    correcto &= Comprobar(
-        dialogo.findChild<QComboBox*>(QStringLiteral("ServicioPredeterminado")) &&
-        dialogo.findChild<QLineEdit*>(QStringLiteral("UsuarioAniList")) &&
-        dialogo.findChild<QLineEdit*>(QStringLiteral("IdentificadorAplicacionAniList")) &&
-        dialogo.findChild<QLabel*>(QStringLiteral("EstadoCuentaAniList")) &&
-        dialogo.findChild<QComboBox*>(QStringLiteral("EsquemaColor")) &&
-        dialogo.findChild<QComboBox*>(QStringLiteral("IdiomaInterfaz")) &&
-        dialogo.findChild<QCheckBox*>(QStringLiteral("OcultarContenidoAdulto")) &&
-        dialogo.findChild<QListWidget*>(QStringLiteral("DirectoriosConfiguracion")) &&
-        dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionActivada")) &&
-        dialogo.findChild<QSpinBox*>(QStringLiteral("RetrasoActualizacion")) &&
-        dialogo.findChild<QListWidget*>(QStringLiteral("ListaReproductoresConfiguracion")) &&
-        dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionStreaming")) &&
-        dialogo.findChild<QCheckBox*>(QStringLiteral("CompartirActividad")) &&
-        opciones &&
-        dialogo.findChild<QLineEdit*>(QStringLiteral("RutaCache")) &&
-        dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteCache")),
-        "Crear formularios de cuentas, aplicación, biblioteca, detección, compartir y caché");
+    correcto &= Comprobar(dialogo.findChild<QComboBox*>(QStringLiteral("ServicioPredeterminado")) &&
+                              dialogo.findChild<QLineEdit*>(QStringLiteral("UsuarioAniList")) &&
+                              dialogo.findChild<QLineEdit*>(QStringLiteral("IdentificadorAplicacionAniList")) &&
+                              dialogo.findChild<QLabel*>(QStringLiteral("EstadoCuentaAniList")) &&
+                              dialogo.findChild<QComboBox*>(QStringLiteral("EsquemaColor")) &&
+                              dialogo.findChild<QComboBox*>(QStringLiteral("IdiomaInterfaz")) &&
+                              dialogo.findChild<QCheckBox*>(QStringLiteral("OcultarContenidoAdulto")) &&
+                              dialogo.findChild<QListWidget*>(QStringLiteral("DirectoriosConfiguracion")) &&
+                              dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionActivada")) &&
+                              dialogo.findChild<QSpinBox*>(QStringLiteral("RetrasoActualizacion")) &&
+                              dialogo.findChild<QListWidget*>(QStringLiteral("ListaReproductoresConfiguracion")) &&
+                              dialogo.findChild<QCheckBox*>(QStringLiteral("DeteccionStreaming")) &&
+                              dialogo.findChild<QCheckBox*>(QStringLiteral("CompartirActividad")) && opciones &&
+                              dialogo.findChild<QLineEdit*>(QStringLiteral("RutaCache")) &&
+                              dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteCache")),
+                          "Crear formularios de cuentas, aplicación, biblioteca, detección, compartir y caché");
     auto* autorizar = dialogo.findChild<QPushButton*>(QStringLiteral("AutorizarCuenta"));
     auto* identificador = dialogo.findChild<QLineEdit*>(QStringLiteral("IdentificadorAplicacionAniList"));
     auto* desconectar = dialogo.findChild<QPushButton*>(QStringLiteral("DesconectarCuentaAniList"));
@@ -86,21 +84,18 @@ int main(int argc, char* argv[])
                 QStringLiteral("98765"),
             "Persistir el ID de aplicación de AniList");
         correcto &= Comprobar(
-            configuracion.Obtener(QStringLiteral("Aplicacion/EsquemaColor")).toString() ==
-                QStringLiteral("oscuro") &&
-            configuracion.Obtener(QStringLiteral("Aplicacion/Idioma")).toString() ==
-                QStringLiteral("en"),
+            configuracion.Obtener(QStringLiteral("Aplicacion/EsquemaColor")).toString() == QStringLiteral("oscuro") &&
+                configuracion.Obtener(QStringLiteral("Aplicacion/Idioma")).toString() == QStringLiteral("en"),
             "Persistir las preferencias de tema e idioma");
-        correcto &= Comprobar(
-            Aplicacion::Tema::Nombre() == QStringLiteral("Vesta") &&
-            Aplicacion::Tema::Esquema() == QStringLiteral("oscuro") &&
-            qApp->styleSheet().contains(QStringLiteral("rgba(28, 28, 28, 255)")),
-            "Aplicar el tema oscuro Vesta con la paleta de Taiga");
+        correcto &= Comprobar(Aplicacion::Tema::Nombre() == QStringLiteral("Vesta") &&
+                                  Aplicacion::Tema::Esquema() == QStringLiteral("oscuro") &&
+                                  qApp->styleSheet().contains(QStringLiteral("rgba(28, 28, 28, 255)")),
+                              "Aplicar el tema oscuro Vesta con la paleta de Taiga");
         correcto &= Comprobar(Aplicacion::Localizacion::Idioma() == QStringLiteral("en"),
-            "Instalar el idioma inglés seleccionado");
+                              "Instalar el idioma inglés seleccionado");
     }
     correcto &= Comprobar(esquema && esquema->isEnabled() && idioma && idioma->isEnabled(),
-        "Habilitar la selección de tema e idioma de la interfaz");
+                          "Habilitar la selección de tema e idioma de la interfaz");
     correcto &= Comprobar(opciones && opciones->verticalHeader()->isHidden(),
         "Ocultar los encabezados verticales de la tabla de opciones avanzadas");
     if (categorias)

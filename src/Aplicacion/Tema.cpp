@@ -42,36 +42,32 @@ namespace
     {
         if (oscuro)
         {
-            return {
-                .fondo = QColor(0x1c, 0x1c, 0x1c),
-                .borde = Blanco(0.16f),
-                .separador = Negro(0.30f),
-                .elementoAlterno = Blanco(0.03f),
-                .elementoHover = Blanco(0.05f),
-                .elementoSeleccionado = Blanco(0.20f),
-                .elementoSeleccionadoInactivo = Blanco(0.10f),
-                .lineaCuadricula = QColor(255, 255, 255, 8),
-                .textoSecundario = QColor(0xaa, 0xaa, 0xaa),
-                .progreso = QColor(12, 164, 12, 128),
-                .correcto = QColor(0x66, 0xbb, 0x6a),
-                .advertencia = QColor(0xff, 0xa7, 0x26)
-            };
+            return {.fondo = QColor(0x1c, 0x1c, 0x1c),
+                    .borde = Blanco(0.16f),
+                    .separador = Negro(0.30f),
+                    .elementoAlterno = Blanco(0.03f),
+                    .elementoHover = Blanco(0.05f),
+                    .elementoSeleccionado = Blanco(0.20f),
+                    .elementoSeleccionadoInactivo = Blanco(0.10f),
+                    .lineaCuadricula = QColor(255, 255, 255, 8),
+                    .textoSecundario = QColor(0xaa, 0xaa, 0xaa),
+                    .progreso = QColor(12, 164, 12, 128),
+                    .correcto = QColor(0x66, 0xbb, 0x6a),
+                    .advertencia = QColor(0xff, 0xa7, 0x26)};
         }
 
-        return {
-            .fondo = QColor(0xff, 0xff, 0xff),
-            .borde = Negro(0.16f),
-            .separador = Blanco(0.30f),
-            .elementoAlterno = Negro(0.04f),
-            .elementoHover = Negro(0.04f),
-            .elementoSeleccionado = Negro(0.08f),
-            .elementoSeleccionadoInactivo = Negro(0.06f),
-            .lineaCuadricula = QColor(0, 0, 0, 8),
-            .textoSecundario = QColor(0x66, 0x66, 0x66),
-            .progreso = QColor(12, 164, 12),
-            .correcto = QColor(0x43, 0xa0, 0x47),
-            .advertencia = QColor(0xfb, 0x8c, 0x00)
-        };
+        return {.fondo = QColor(0xff, 0xff, 0xff),
+                .borde = Negro(0.16f),
+                .separador = Blanco(0.30f),
+                .elementoAlterno = Negro(0.04f),
+                .elementoHover = Negro(0.04f),
+                .elementoSeleccionado = Negro(0.08f),
+                .elementoSeleccionadoInactivo = Negro(0.06f),
+                .lineaCuadricula = QColor(0, 0, 0, 8),
+                .textoSecundario = QColor(0x66, 0x66, 0x66),
+                .progreso = QColor(12, 164, 12),
+                .correcto = QColor(0x43, 0xa0, 0x47),
+                .advertencia = QColor(0xfb, 0x8c, 0x00)};
     }
 
     QString ColorCss(const QColor& color)
@@ -97,8 +93,7 @@ namespace
             {QStringLiteral("secondaryText"), colores.textoSecundario},
             {QStringLiteral("progress"), colores.progreso},
             {QStringLiteral("success"), colores.correcto},
-            {QStringLiteral("warning"), colores.advertencia}
-        };
+            {QStringLiteral("warning"), colores.advertencia}};
 
         static const QRegularExpression marcador(QStringLiteral("@(\\w+)"));
         QString resultado;
@@ -109,8 +104,7 @@ namespace
             const auto coincidencia = coincidencias.next();
             resultado += hoja.sliced(ultimaPosicion, coincidencia.capturedStart() - ultimaPosicion);
             const auto color = valores.constFind(coincidencia.captured(1));
-            if (color != valores.cend())
-                resultado += ColorCss(*color);
+            if (color != valores.cend()) resultado += ColorCss(*color);
             else
             {
                 qWarning().noquote() << "Color no definido en el tema:" << coincidencia.captured(0);
@@ -132,30 +126,30 @@ namespace
         }
         return QString::fromUtf8(archivo.readAll());
     }
-}
+} // namespace
 
 namespace Aplicacion
 {
     void Tema::Aplicar(const QString& esquema)
     {
         auto* aplicacion = qobject_cast<QApplication*>(QApplication::instance());
-        if (!aplicacion)
-            return;
+        if (!aplicacion) return;
 
         esquemaActual = esquema == QStringLiteral("claro") || esquema == QStringLiteral("oscuro")
-            ? esquema : QStringLiteral("sistema");
+                            ? esquema
+                            : QStringLiteral("sistema");
 
-        if (esquemaActual == QStringLiteral("oscuro"))
-            aplicacion->styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+        if (esquemaActual == QStringLiteral("oscuro")) aplicacion->styleHints()->setColorScheme(Qt::ColorScheme::Dark);
         else if (esquemaActual == QStringLiteral("claro"))
             aplicacion->styleHints()->setColorScheme(Qt::ColorScheme::Light);
-        else
-            aplicacion->styleHints()->setColorScheme(Qt::ColorScheme::Unknown);
+        else aplicacion->styleHints()->setColorScheme(Qt::ColorScheme::Unknown);
 
         if (!conectadoEsquema)
         {
-            QObject::connect(aplicacion->styleHints(), &QStyleHints::colorSchemeChanged,
-                aplicacion, []() { Tema::AplicarEstilos(); });
+            QObject::connect(aplicacion->styleHints(),
+                             &QStyleHints::colorSchemeChanged,
+                             aplicacion,
+                             []() { Tema::AplicarEstilos(); });
             conectadoEsquema = true;
         }
 
@@ -188,8 +182,7 @@ namespace Aplicacion
              aplicacion->styleHints()->colorScheme() == Qt::ColorScheme::Dark);
         const ColoresTema colores = ObtenerColores(oscuro);
         const QString principal = LeerEstilo(QStringLiteral(":/Estilos/main.qss"));
-        const QString dinamico = SustituirColores(
-            LeerEstilo(QStringLiteral(":/Estilos/theme.qss")), colores);
+        const QString dinamico = SustituirColores(LeerEstilo(QStringLiteral(":/Estilos/theme.qss")), colores);
         aplicacion->setStyleSheet(principal + dinamico);
     }
-}
+} // namespace Aplicacion

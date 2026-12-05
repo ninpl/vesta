@@ -3,7 +3,6 @@
 #include <QDialog>
 #include "Anime/ClienteAniList.h"
 #include <QString>
-#include <QString>
 #include <QStringList>
 
 class QComboBox;

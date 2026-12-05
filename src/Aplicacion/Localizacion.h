@@ -27,4 +27,4 @@ namespace Aplicacion
         /// </summary>
         [[nodiscard]] static QString Texto(const char* texto);
     };
-}
+} // namespace Aplicacion

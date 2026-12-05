@@ -31,4 +31,4 @@ namespace Aplicacion
     private:
         static void AplicarEstilos();
     };
-}
+} // namespace Aplicacion
