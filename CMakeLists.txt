@@ -396,6 +396,8 @@ if(BUILD_TESTING)
         tests/PruebasBiblioteca.cpp
         src/Aplicacion/VistaBiblioteca.cpp
         src/Aplicacion/VistaBiblioteca.h
+        src/Aplicacion/Localizacion.cpp
+        src/Aplicacion/Localizacion.h
         src/Multimedia/IndexadorBiblioteca.cpp
         src/Multimedia/IndexadorBiblioteca.h
         src/Texto/AnalizadorNombres.cpp
@@ -413,6 +415,11 @@ if(BUILD_TESTING)
         Qt6::Core
         Qt6::Gui
         Qt6::Widgets
+    )
+
+    qt_add_translations(PruebasBiblioteca
+        TS_FILES translations/vesta_en.ts
+        RESOURCE_PREFIX "/i18n"
     )
 
     target_compile_features(PruebasBiblioteca PRIVATE cxx_std_23)
