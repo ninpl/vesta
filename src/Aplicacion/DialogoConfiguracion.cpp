@@ -284,7 +284,8 @@ namespace
             auto* formularioPresentacion = new QFormLayout(presentacion);
             auto* orden = new QComboBox(presentacion);
             orden->setObjectName(QStringLiteral("OrdenListaAnime"));
-            orden->addItems({T(QStringLiteral("Título")), T(QStringLiteral("Actualización reciente")),
+            orden->addItems({T(QStringLiteral("Título")),
+                             T(QStringLiteral("Actualización reciente")),
                              T(QStringLiteral("Puntuación"))});
             orden->setEnabled(false);
             formularioPresentacion->addRow(T(QStringLiteral("Orden predeterminado:")), orden);
@@ -294,29 +295,31 @@ namespace
             vista->addItems({T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))});
             vista->setEnabled(false);
             formularioPresentacion->addRow(T(QStringLiteral("Modo de visualización:")), vista);
-            formularioPresentacion->addRow(CrearOpcion(
-                QStringLiteral("Mostrar portadas en la lista"), QStringLiteral("MostrarPortadasListaAnime"),
-                presentacion));
-            formularioPresentacion->addRow(CrearOpcion(
-                QStringLiteral("Mostrar puntuación y progreso"), QStringLiteral("MostrarProgresoListaAnime"),
-                presentacion));
+            formularioPresentacion->addRow(CrearOpcion(QStringLiteral("Mostrar portadas en la lista"),
+                                                       QStringLiteral("MostrarPortadasListaAnime"),
+                                                       presentacion));
+            formularioPresentacion->addRow(CrearOpcion(QStringLiteral("Mostrar puntuación y progreso"),
+                                                       QStringLiteral("MostrarProgresoListaAnime"),
+                                                       presentacion));
             disposicion->addWidget(presentacion);
 
             auto* seguimiento = new QGroupBox(T(QStringLiteral("Seguimiento del progreso")), contenedor);
             auto* disposicionSeguimiento = new QVBoxLayout(seguimiento);
-            disposicionSeguimiento->addWidget(CrearOpcion(
-                QStringLiteral("Actualizar el progreso al detectar un episodio"),
-                QStringLiteral("ActualizarProgresoListaAnime"), seguimiento));
-            disposicionSeguimiento->addWidget(CrearOpcion(
-                QStringLiteral("Confirmar los cambios antes de sincronizar"),
-                QStringLiteral("ConfirmarCambiosListaAnime"), seguimiento));
-            disposicionSeguimiento->addWidget(CrearOpcion(
-                QStringLiteral("Avisar cuando se detecte un episodio nuevo"),
-                QStringLiteral("NotificarEpisodioListaAnime"), seguimiento));
+            disposicionSeguimiento->addWidget(
+                CrearOpcion(QStringLiteral("Actualizar el progreso al detectar un episodio"),
+                            QStringLiteral("ActualizarProgresoListaAnime"),
+                            seguimiento));
+            disposicionSeguimiento->addWidget(CrearOpcion(QStringLiteral("Confirmar los cambios antes de sincronizar"),
+                                                          QStringLiteral("ConfirmarCambiosListaAnime"),
+                                                          seguimiento));
+            disposicionSeguimiento->addWidget(CrearOpcion(QStringLiteral("Avisar cuando se detecte un episodio nuevo"),
+                                                          QStringLiteral("NotificarEpisodioListaAnime"),
+                                                          seguimiento));
             disposicion->addWidget(seguimiento);
 
             auto* estado = new QLabel(
-                T(QStringLiteral("Estas preferencias están pendientes. La lista local y su progreso sí están disponibles.")),
+                T(QStringLiteral(
+                    "Estas preferencias están pendientes. La lista local y su progreso sí están disponibles.")),
                 contenedor);
             estado->setObjectName(QStringLiteral("EstadoPendienteListaAnime"));
             estado->setWordWrap(true);
@@ -325,7 +328,8 @@ namespace
         else if (titulo == QStringLiteral("Torrents"))
         {
             auto* estado = new QLabel(
-                T(QStringLiteral("El motor BitTorrent todavía no está integrado. Los valores de esta página son orientativos.")),
+                T(QStringLiteral(
+                    "El motor BitTorrent todavía no está integrado. Los valores de esta página son orientativos.")),
                 contenedor);
             estado->setObjectName(QStringLiteral("EstadoPendienteTorrentsConfiguracion"));
             estado->setWordWrap(true);
@@ -349,16 +353,16 @@ namespace
             seleccionar->setObjectName(QStringLiteral("SeleccionarClienteBitTorrent"));
             seleccionar->setEnabled(false);
             formularioMotor->addRow(QString{}, seleccionar);
-            formularioMotor->addRow(CrearOpcion(
-                QStringLiteral("Iniciar las descargas al añadir una publicación"),
-                QStringLiteral("IniciarDescargasTorrents"), motor));
+            formularioMotor->addRow(CrearOpcion(QStringLiteral("Iniciar las descargas al añadir una publicación"),
+                                                QStringLiteral("IniciarDescargasTorrents"),
+                                                motor));
             disposicion->addWidget(motor);
 
             auto* servicio = new QGroupBox(T(QStringLiteral("Estado del servicio")), contenedor);
             auto* disposicionServicio = new QVBoxLayout(servicio);
-            auto* detalle = new QLabel(
-                T(QStringLiteral("La conexión, el estado del cliente y las carpetas supervisadas aparecerán aquí cuando exista una integración.")),
-                servicio);
+            auto* detalle = new QLabel(T(QStringLiteral("La conexión, el estado del cliente y las carpetas "
+                                                        "supervisadas aparecerán aquí cuando exista una integración.")),
+                                       servicio);
             detalle->setObjectName(QStringLiteral("DetalleServicioTorrentsConfiguracion"));
             detalle->setWordWrap(true);
             disposicionServicio->addWidget(detalle);
@@ -394,12 +398,13 @@ namespace
 
             auto* comportamiento = new QGroupBox(T(QStringLiteral("Al completar una descarga")), contenedor);
             auto* disposicionComportamiento = new QVBoxLayout(comportamiento);
-            disposicionComportamiento->addWidget(CrearOpcion(
-                QStringLiteral("Abrir la carpeta al finalizar"), QStringLiteral("AbrirCarpetaDescargaCompleta"),
-                comportamiento));
-            disposicionComportamiento->addWidget(CrearOpcion(
-                QStringLiteral("Eliminar archivos temporales al completar"),
-                QStringLiteral("EliminarTemporalesDescargaCompleta"), comportamiento));
+            disposicionComportamiento->addWidget(CrearOpcion(QStringLiteral("Abrir la carpeta al finalizar"),
+                                                             QStringLiteral("AbrirCarpetaDescargaCompleta"),
+                                                             comportamiento));
+            disposicionComportamiento->addWidget(
+                CrearOpcion(QStringLiteral("Eliminar archivos temporales al completar"),
+                            QStringLiteral("EliminarTemporalesDescargaCompleta"),
+                            comportamiento));
             disposicion->addWidget(comportamiento);
         }
         else if (titulo == QStringLiteral("Filtros"))
@@ -428,15 +433,15 @@ namespace
 
             auto* calidad = new QGroupBox(T(QStringLiteral("Calidad y duplicados")), contenedor);
             auto* disposicionCalidad = new QVBoxLayout(calidad);
-            disposicionCalidad->addWidget(CrearOpcion(
-                QStringLiteral("Preferir publicaciones de grupos verificados"),
-                QStringLiteral("PreferirGruposVerificadosTorrents"), calidad));
-            disposicionCalidad->addWidget(CrearOpcion(
-                QStringLiteral("Excluir publicaciones duplicadas"),
-                QStringLiteral("ExcluirDuplicadosTorrents"), calidad));
-            disposicionCalidad->addWidget(CrearOpcion(
-                QStringLiteral("Priorizar resoluciones de alta definición"),
-                QStringLiteral("PriorizarAltaDefinicionTorrents"), calidad));
+            disposicionCalidad->addWidget(CrearOpcion(QStringLiteral("Preferir publicaciones de grupos verificados"),
+                                                      QStringLiteral("PreferirGruposVerificadosTorrents"),
+                                                      calidad));
+            disposicionCalidad->addWidget(CrearOpcion(QStringLiteral("Excluir publicaciones duplicadas"),
+                                                      QStringLiteral("ExcluirDuplicadosTorrents"),
+                                                      calidad));
+            disposicionCalidad->addWidget(CrearOpcion(QStringLiteral("Priorizar resoluciones de alta definición"),
+                                                      QStringLiteral("PriorizarAltaDefinicionTorrents"),
+                                                      calidad));
             disposicion->addWidget(calidad);
 
             auto* estado = new QLabel(
@@ -581,10 +586,10 @@ namespace Aplicacion
 
         // Preferencias de presentación y seguimiento de la lista personal.
         AgregarCategoria(nullptr, QStringLiteral("Lista de anime"), paginas_->count());
-        paginas_->addWidget(CrearPagina(
-            QStringLiteral("Lista de anime"),
-            T(QStringLiteral("Preferencias de presentación y seguimiento de la lista personal.")),
-            {}));
+        paginas_->addWidget(
+            CrearPagina(QStringLiteral("Lista de anime"),
+                        T(QStringLiteral("Preferencias de presentación y seguimiento de la lista personal.")),
+                        {}));
 
         // Biblioteca
         AgregarCategoria(nullptr, QStringLiteral("Biblioteca"), paginas_->count());
@@ -632,22 +637,21 @@ namespace Aplicacion
 
         // Torrents conserva su jerarquía aunque todavía no exista un motor de descargas.
         auto* torrents = AgregarCategoria(nullptr, QStringLiteral("Torrents"), paginas_->count());
-        paginas_->addWidget(CrearPagina(
-            QStringLiteral("Torrents"),
-            T(QStringLiteral("Configuración prevista para el cliente y los proveedores de torrents.")),
-            {}));
+        paginas_->addWidget(
+            CrearPagina(QStringLiteral("Torrents"),
+                        T(QStringLiteral("Configuración prevista para el cliente y los proveedores de torrents.")),
+                        {}));
 
         AgregarCategoria(torrents, QStringLiteral("Descargas"), paginas_->count());
-        paginas_->addWidget(CrearPagina(
-            QStringLiteral("Torrents / Descargas"),
-            T(QStringLiteral("Límites, ubicación y comportamiento de las transferencias.")),
-            {}));
+        paginas_->addWidget(CrearPagina(QStringLiteral("Torrents / Descargas"),
+                                        T(QStringLiteral("Límites, ubicación y comportamiento de las transferencias.")),
+                                        {}));
 
         AgregarCategoria(torrents, QStringLiteral("Filtros"), paginas_->count());
-        paginas_->addWidget(CrearPagina(
-            QStringLiteral("Torrents / Filtros"),
-            T(QStringLiteral("Reglas para localizar publicaciones y priorizar sus características.")),
-            {}));
+        paginas_->addWidget(
+            CrearPagina(QStringLiteral("Torrents / Filtros"),
+                        T(QStringLiteral("Reglas para localizar publicaciones y priorizar sus características.")),
+                        {}));
 
         // Avanzado y caché
         auto* avanzado = AgregarCategoria(nullptr, QStringLiteral("Avanzado"), paginas_->count());
