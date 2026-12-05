@@ -457,22 +457,22 @@ int main(int argc, char* argv[])
         auto* filtroTipo = ventana.findChild<QComboBox*>(QStringLiteral("FiltroTipoBusqueda"));
         auto* filtroEstado = ventana.findChild<QComboBox*>(QStringLiteral("FiltroEstadoBusqueda"));
         auto* filtroMiLista = ventana.findChild<QComboBox*>(QStringLiteral("FiltroListaBusqueda"));
-        correcto &= Comprobar(tabla && agregar && filtroAnio && filtroTemporada && filtroTipo &&
-                                  filtroEstado && filtroMiLista && !agregar->isEnabled() &&
-                                  !filtroAnio->isEnabled() && !filtroTemporada->isEnabled() &&
-                                  !filtroTipo->isEnabled() && !filtroEstado->isEnabled() && !filtroMiLista->isEnabled(),
+        correcto &= Comprobar(tabla && agregar && filtroAnio && filtroTemporada && filtroTipo && filtroEstado &&
+                                  filtroMiLista && !agregar->isEnabled() && !filtroAnio->isEnabled() &&
+                                  !filtroTemporada->isEnabled() && !filtroTipo->isEnabled() &&
+                                  !filtroEstado->isEnabled() && !filtroMiLista->isEnabled(),
                               "Crear los filtros de catálogo y mantenerlos inactivos hasta recibir resultados");
-        if (navegacion && tabla && agregar)
+        if (navegacion && tabla && agregar && filtroAnio && filtroTemporada && filtroTipo && filtroEstado && filtroMiLista)
         {
             navegacion->setCurrentItem(BuscarItem(navegacion, QStringLiteral("NavegacionBusqueda")));
             const auto insertarResultado = [tabla](const int fila,
-                                                    const QString& nombre,
-                                                    const int identificador,
-                                                    const int episodios,
-                                                    const int anio,
-                                                    const QString& temporada,
-                                                    const QString& formato,
-                                                    const QString& estado)
+                                                   const QString& nombre,
+                                                   const int identificador,
+                                                   const int episodios,
+                                                   const int anio,
+                                                   const QString& temporada,
+                                                   const QString& formato,
+                                                   const QString& estado)
             {
                 tabla->insertRow(fila);
                 auto* titulo = new QTableWidgetItem(nombre);
@@ -486,12 +486,30 @@ int main(int argc, char* argv[])
                 for (int columna = 1; columna < tabla->columnCount(); ++columna)
                     tabla->setItem(fila, columna, new QTableWidgetItem(QStringLiteral("—")));
             };
-            insertarResultado(0, QStringLiteral("Anime de catálogo"), 99001, 24, 2023,
-                              QStringLiteral("FALL"), QStringLiteral("TV"), QStringLiteral("FINISHED"));
-            insertarResultado(1, QStringLiteral("Anime no añadido 1"), 99002, 12, 2022,
-                              QStringLiteral("WINTER"), QStringLiteral("MOVIE"), QStringLiteral("RELEASING"));
-            insertarResultado(2, QStringLiteral("Anime no añadido 2"), 99003, 13, 2023,
-                              QStringLiteral("FALL"), QStringLiteral("OVA"), QStringLiteral("CANCELLED"));
+            insertarResultado(0,
+                              QStringLiteral("Anime de catálogo"),
+                              99001,
+                              24,
+                              2023,
+                              QStringLiteral("FALL"),
+                              QStringLiteral("TV"),
+                              QStringLiteral("FINISHED"));
+            insertarResultado(1,
+                              QStringLiteral("Anime no añadido 1"),
+                              99002,
+                              12,
+                              2022,
+                              QStringLiteral("WINTER"),
+                              QStringLiteral("MOVIE"),
+                              QStringLiteral("RELEASING"));
+            insertarResultado(2,
+                              QStringLiteral("Anime no añadido 2"),
+                              99003,
+                              13,
+                              2023,
+                              QStringLiteral("FALL"),
+                              QStringLiteral("OVA"),
+                              QStringLiteral("CANCELLED"));
             filtroAnio->setEnabled(true);
             filtroAnio->addItem(QStringLiteral("2023"), 2023);
             filtroAnio->addItem(QStringLiteral("2022"), 2022);
@@ -530,12 +548,12 @@ int main(int argc, char* argv[])
                                   "Añadir desde el catálogo a la lista local sin enlazar una cuenta AniList");
             correcto &= Comprobar(!agregar->isEnabled() && agregar->text() == QStringLiteral("Ya está en tu lista"),
                                   "Impedir añadir de nuevo un anime que ya está en la lista");
-            correcto &= Comprobar(
-                filtroAnio->findData(2023) > 0 && filtroTemporada->findData(QStringLiteral("FALL")) > 0 &&
-                    filtroTipo->findData(QStringLiteral("MOVIE")) > 0 &&
-                    filtroEstado->findData(QStringLiteral("RELEASING")) > 0 &&
-                    filtroMiLista->findData(1) > 0 && filtroMiLista->findData(2) > 0,
-                "Ofrecer filtros para los datos disponibles del catálogo y la pertenencia a la lista local");
+            correcto &=
+                Comprobar(filtroAnio->findData(2023) > 0 && filtroTemporada->findData(QStringLiteral("FALL")) > 0 &&
+                              filtroTipo->findData(QStringLiteral("MOVIE")) > 0 &&
+                              filtroEstado->findData(QStringLiteral("RELEASING")) > 0 &&
+                              filtroMiLista->findData(1) > 0 && filtroMiLista->findData(2) > 0,
+                          "Ofrecer filtros para los datos disponibles del catálogo y la pertenencia a la lista local");
 
             filtroAnio->setCurrentIndex(filtroAnio->findData(2023));
             correcto &= Comprobar(!tabla->isRowHidden(0) && tabla->isRowHidden(1) && !tabla->isRowHidden(2),

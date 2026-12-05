@@ -131,7 +131,8 @@ int main(int argc, char* argv[])
                 Aplicacion::Localizacion::Texto(QStringLiteral("Filtros")) == QStringLiteral("Filters") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("Torrents")) == QStringLiteral("Torrents") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("En mi lista")) == QStringLiteral("In my list") &&
-                Aplicacion::Localizacion::Texto(QStringLiteral("Fuera de mi lista")) == QStringLiteral("Not in my list") &&
+                Aplicacion::Localizacion::Texto(QStringLiteral("Fuera de mi lista")) ==
+                    QStringLiteral("Not in my list") &&
                 Aplicacion::Localizacion::Texto(QStringLiteral("%1 de %2 resultados para «%3».")) ==
                     QStringLiteral("%1 of %2 results for “%3”.") &&
                 Aplicacion::Localizacion::Texto(
