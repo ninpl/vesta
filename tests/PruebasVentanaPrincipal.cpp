@@ -318,10 +318,14 @@ int main(int argc, char* argv[])
                                           tablaListaAnime->item(4, 0)->text() == QStringLiteral("Anime de prueba 0"),
                                       "Ordenar por porcentaje de progreso descendente");
             }
-            if (tablaListaAnime) tablaListaAnime->setCurrentCell(-1, -1);
-            correcto &= Comprobar(editarAnime && !editarAnime->isEnabled() &&
-                eliminarAnime && !eliminarAnime->isEnabled() && agregarAnime && agregarAnime->isEnabled(),
-                "Deshabilitar edición y eliminación cuando no hay una selección");
+            if (tablaListaAnime)
+            {
+                tablaListaAnime->clearSelection();
+                tablaListaAnime->setCurrentCell(-1, -1);
+            }
+            correcto &= Comprobar(editarAnime && !editarAnime->isEnabled() && eliminarAnime &&
+                                      !eliminarAnime->isEnabled() && agregarAnime && agregarAnime->isEnabled(),
+                                  "Deshabilitar edición y eliminación cuando no hay una selección");
             if (filtroListaAnime && tablaListaAnime)
             {
                 filtroListaAnime->setText(QStringLiteral("Anime de prueba 2"));
