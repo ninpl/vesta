@@ -49,6 +49,7 @@
 #include <QStyledItemDelegate>
 #include <QTableWidget>
 #include <QTableWidgetItem>
+#include <QTabWidget>
 #include <QToolBar>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -1319,22 +1320,102 @@ namespace Aplicacion
     {
         auto* pagina = new QWidget;
         pagina->setObjectName(QStringLiteral("PaginaTorrents"));
-        auto* layout = new QVBoxLayout(pagina);
-        layout->setContentsMargins(30, 25, 30, 28);
-        layout->setSpacing(16);
-        layout->addWidget(CrearEncabezado(
-            QStringLiteral("Torrents"),
-            QStringLiteral(
-                "Interfaz prevista para buscar publicaciones, organizar la cola y seguir las transferencias."),
-            pagina));
 
-        auto* estadoMotor = new QFrame(pagina);
+        auto* exterior = new QVBoxLayout(pagina);
+        exterior->setContentsMargins(0, 0, 0, 0);
+        exterior->setSpacing(0);
+
+        // Barra contextual con la distribución de PageWidget de Taiga.
+        auto* barraSuperior = new QWidget(pagina);
+        barraSuperior->setObjectName(QStringLiteral("BarraPaginaTorrents"));
+        auto* disposicionBarra = new QHBoxLayout(barraSuperior);
+        disposicionBarra->setContentsMargins(16, 8, 16, 8);
+        disposicionBarra->setSpacing(4);
+
+        auto* busqueda = new QLineEdit(barraSuperior);
+        busqueda->setObjectName(QStringLiteral("BuscarTorrents"));
+        busqueda->setPlaceholderText(T(QStringLiteral("Buscar publicaciones...")));
+        busqueda->setEnabled(false);
+
+        auto* filtroEstado = new QComboBox(barraSuperior);
+        filtroEstado->setObjectName(QStringLiteral("FiltroEstadoTorrents"));
+        filtroEstado->addItems({T(QStringLiteral("Todos los estados")),
+                                T(QStringLiteral("En cola")),
+                                T(QStringLiteral("Descargando")),
+                                T(QStringLiteral("En pausa")),
+                                T(QStringLiteral("Completados")),
+                                T(QStringLiteral("Con errores"))});
+        filtroEstado->setEnabled(false);
+        filtroEstado->setMinimumWidth(150);
+
+        auto* ejecutarBusqueda = new QPushButton(T(QStringLiteral("Buscar")), barraSuperior);
+        ejecutarBusqueda->setObjectName(QStringLiteral("EjecutarBusquedaTorrents"));
+        ejecutarBusqueda->setEnabled(false);
+        auto* agregarMagnet = new QPushButton(T(QStringLiteral("Añadir magnet")), barraSuperior);
+        agregarMagnet->setObjectName(QStringLiteral("AgregarMagnetTorrents"));
+        agregarMagnet->setEnabled(false);
+        auto* agregarArchivo = new QPushButton(T(QStringLiteral("Abrir .torrent")), barraSuperior);
+        agregarArchivo->setObjectName(QStringLiteral("AbrirArchivoTorrent"));
+        agregarArchivo->setEnabled(false);
+
+        disposicionBarra->addWidget(busqueda, 1);
+        disposicionBarra->addWidget(filtroEstado);
+        disposicionBarra->addWidget(ejecutarBusqueda);
+        disposicionBarra->addWidget(agregarMagnet);
+        disposicionBarra->addWidget(agregarArchivo);
+
+        auto* barraAcciones = new QToolBar(barraSuperior);
+        barraAcciones->setObjectName(QStringLiteral("BarraAccionesTorrents"));
+        barraAcciones->setIconSize(QSize(18, 18));
+        auto* pausarTodo = new QAction(T(QStringLiteral("Pausar todo")), barraAcciones);
+        pausarTodo->setObjectName(QStringLiteral("PausarTodoTorrents"));
+        pausarTodo->setEnabled(false);
+        barraAcciones->addAction(pausarTodo);
+        auto* reanudarTodo = new QAction(T(QStringLiteral("Reanudar todo")), barraAcciones);
+        reanudarTodo->setObjectName(QStringLiteral("ReanudarTodoTorrents"));
+        reanudarTodo->setEnabled(false);
+        barraAcciones->addAction(reanudarTodo);
+        auto* accionMas = new QAction(T(QStringLiteral("Más")), barraAcciones);
+        accionMas->setObjectName(QStringLiteral("MasTorrents"));
+        accionMas->setEnabled(false);
+        barraAcciones->addAction(accionMas);
+        if (auto* botonMas = qobject_cast<QToolButton*>(barraAcciones->widgetForAction(accionMas)))
+        {
+            auto* menuMas = new QMenu(botonMas);
+            auto* limpiar = menuMas->addAction(T(QStringLiteral("Limpiar completados")));
+            limpiar->setObjectName(QStringLiteral("LimpiarCompletadosTorrents"));
+            limpiar->setEnabled(false);
+            auto* carpeta = menuMas->addAction(T(QStringLiteral("Abrir carpeta de descargas")));
+            carpeta->setObjectName(QStringLiteral("AbrirCarpetaDescargasTorrents"));
+            carpeta->setEnabled(false);
+            botonMas->setPopupMode(QToolButton::InstantPopup);
+            botonMas->setMenu(menuMas);
+        }
+        disposicionBarra->addStretch();
+        disposicionBarra->addWidget(barraAcciones);
+        exterior->addWidget(barraSuperior);
+
+        auto* separador = new QFrame(pagina);
+        separador->setObjectName(QStringLiteral("pageSeparator"));
+        separador->setProperty("themed", true);
+        separador->setFixedHeight(1);
+        exterior->addWidget(separador);
+
+        auto* zona = new QWidget(pagina);
+        auto* layout = new QVBoxLayout(zona);
+        layout->setContentsMargins(30, 25, 30, 28);
+        layout->setSpacing(14);
+        layout->addWidget(CrearEncabezado(
+            T(QStringLiteral("Torrents")),
+            T(QStringLiteral("Busca publicaciones y administra las transferencias desde una única vista.")),
+            zona));
+
+        auto* estadoMotor = new QFrame(zona);
         estadoMotor->setObjectName(QStringLiteral("EstadoMotorTorrents"));
         estadoMotor->setProperty("themed", true);
         auto* disposicionEstado = new QHBoxLayout(estadoMotor);
         disposicionEstado->setContentsMargins(16, 12, 16, 12);
         disposicionEstado->setSpacing(14);
-
         auto* indicadorEstado = new QLabel(T(QStringLiteral("INTEGRACIÓN PENDIENTE")), estadoMotor);
         indicadorEstado->setObjectName(QStringLiteral("IndicadorEstadoMotorTorrents"));
         auto* textosEstado = new QVBoxLayout;
@@ -1343,9 +1424,8 @@ namespace Aplicacion
         auto* tituloEstado = new QLabel(T(QStringLiteral("Cliente BitTorrent no integrado")), estadoMotor);
         tituloEstado->setObjectName(QStringLiteral("TituloEstadoMotorTorrents"));
         auto* descripcionEstado = new QLabel(
-            T(QStringLiteral(
-                "Vesta todavía no integra un cliente BitTorrent. Esta página muestra su estructura prevista; "
-                "no se realizan búsquedas ni transferencias.")),
+            T(QStringLiteral("La estructura de búsqueda, detalles y transferencias está preparada, pero todavía "
+                             "no hay un motor conectado. No se realizan búsquedas ni descargas.")),
             estadoMotor);
         descripcionEstado->setObjectName(QStringLiteral("DescripcionEstadoMotorTorrents"));
         descripcionEstado->setWordWrap(true);
@@ -1360,44 +1440,31 @@ namespace Aplicacion
         QLabel* valorEnCola{};
         QLabel* valorDescargando{};
         QLabel* valorCompletados{};
-        const QString detalleResumen = QStringLiteral("Se activará cuando se integre el cliente.");
-        resumen->addWidget(CrearTarjeta(QStringLiteral("En cola"), valorEnCola, detalleResumen, pagina), 0, 0);
-        resumen->addWidget(CrearTarjeta(QStringLiteral("Descargando"), valorDescargando, detalleResumen, pagina), 0, 1);
-        resumen->addWidget(CrearTarjeta(QStringLiteral("Completados"), valorCompletados, detalleResumen, pagina), 0, 2);
+        QLabel* valorVelocidad{};
+        const QString detalleResumen = QStringLiteral("Disponible al integrar el cliente.");
+        resumen->addWidget(CrearTarjeta(QStringLiteral("En cola"), valorEnCola, detalleResumen, zona), 0, 0);
+        resumen->addWidget(CrearTarjeta(QStringLiteral("Descargando"), valorDescargando, detalleResumen, zona), 0, 1);
+        resumen->addWidget(CrearTarjeta(QStringLiteral("Completados"), valorCompletados, detalleResumen, zona), 0, 2);
+        resumen->addWidget(CrearTarjeta(QStringLiteral("Velocidad total"), valorVelocidad, detalleResumen, zona), 0, 3);
         valorEnCola->setText(QStringLiteral("—"));
         valorDescargando->setText(QStringLiteral("—"));
         valorCompletados->setText(QStringLiteral("—"));
+        valorVelocidad->setText(QStringLiteral("—"));
         layout->addLayout(resumen);
 
-        auto* controles = new QHBoxLayout;
-        controles->setSpacing(8);
-        auto* busqueda = new QLineEdit(pagina);
-        busqueda->setObjectName(QStringLiteral("BuscarTorrents"));
-        busqueda->setPlaceholderText(T(QStringLiteral("Buscar publicaciones...")));
-        busqueda->setEnabled(false);
-        auto* filtroEstado = new QComboBox(pagina);
-        filtroEstado->setObjectName(QStringLiteral("FiltroEstadoTorrents"));
-        filtroEstado->addItems({T(QStringLiteral("Todos los estados")),
-                                T(QStringLiteral("En cola")),
-                                T(QStringLiteral("Descargando")),
-                                T(QStringLiteral("Completados"))});
-        filtroEstado->setEnabled(false);
-        filtroEstado->setMinimumWidth(150);
-        auto* ejecutarBusqueda = new QPushButton(T(QStringLiteral("Buscar")), pagina);
-        ejecutarBusqueda->setObjectName(QStringLiteral("EjecutarBusquedaTorrents"));
-        ejecutarBusqueda->setEnabled(false);
-        auto* agregarMagnet = new QPushButton(T(QStringLiteral("Añadir enlace magnet")), pagina);
-        agregarMagnet->setObjectName(QStringLiteral("AgregarMagnetTorrents"));
-        agregarMagnet->setEnabled(false);
-        controles->addWidget(busqueda, 1);
-        controles->addWidget(filtroEstado);
-        controles->addWidget(ejecutarBusqueda);
-        controles->addWidget(agregarMagnet);
-        layout->addLayout(controles);
+        auto* pestanas = new QTabWidget(zona);
+        pestanas->setObjectName(QStringLiteral("PestanasTorrents"));
+        auto* paginaPublicaciones = new QWidget(pestanas);
+        auto* disposicionPublicaciones = new QVBoxLayout(paginaPublicaciones);
+        disposicionPublicaciones->setContentsMargins(0, 8, 0, 0);
 
-        auto* panel = CrearPanel(QStringLiteral("Publicaciones y descargas"), pagina);
-        auto* disposicionPanel = new QVBoxLayout(panel);
-        auto* contenido = new QStackedWidget(panel);
+        auto* divisorResultados = new QSplitter(Qt::Horizontal, paginaPublicaciones);
+        divisorResultados->setObjectName(QStringLiteral("DivisorResultadosTorrents"));
+        divisorResultados->setChildrenCollapsible(false);
+        auto* panelPublicaciones = CrearPanel(QStringLiteral("Publicaciones"), divisorResultados);
+        panelPublicaciones->setObjectName(QStringLiteral("PanelPublicacionesTorrents"));
+        auto* disposicionPanelPublicaciones = new QVBoxLayout(panelPublicaciones);
+        auto* contenido = new QStackedWidget(panelPublicaciones);
         contenido->setObjectName(QStringLiteral("ContenidoTorrents"));
         contenido->setMinimumHeight(300);
 
@@ -1405,8 +1472,7 @@ namespace Aplicacion
         auto* disposicionVacio = new QVBoxLayout(vacio);
         disposicionVacio->setContentsMargins(24, 20, 24, 20);
         auto* estadoVacio = new QLabel(
-            T(QStringLiteral(
-                "Las publicaciones y transferencias aparecerán aquí cuando se integre un cliente BitTorrent.")),
+            T(QStringLiteral("Los resultados de búsqueda aparecerán aquí cuando se conecte un proveedor.")),
             vacio);
         estadoVacio->setObjectName(QStringLiteral("EstadoVacioTorrents"));
         estadoVacio->setAlignment(Qt::AlignCenter);
@@ -1417,21 +1483,134 @@ namespace Aplicacion
         contenido->addWidget(vacio);
 
         auto* tabla = CrearTabla(QStringLiteral("TablaTorrents"),
-                                 {QStringLiteral("Publicación"),
-                                  QStringLiteral("Anime"),
-                                  QStringLiteral("Tamaño"),
-                                  QStringLiteral("Estado"),
-                                  QStringLiteral("Progreso")},
+                                 {QStringLiteral("Publicación"), QStringLiteral("Anime"), QStringLiteral("Tamaño"),
+                                  QStringLiteral("Estado"), QStringLiteral("Progreso")},
                                  contenido);
         tabla->setSelectionMode(QAbstractItemView::NoSelection);
         tabla->setFocusPolicy(Qt::NoFocus);
+        tabla->setEnabled(false);
         contenido->addWidget(tabla);
         contenido->setCurrentWidget(vacio);
-        disposicionPanel->addWidget(contenido, 1);
-        layout->addWidget(panel, 1);
+        disposicionPanelPublicaciones->addWidget(contenido, 1);
+        divisorResultados->addWidget(panelPublicaciones);
+
+        auto* panelDetalles = CrearPanel(QStringLiteral("Detalles de la publicación"), divisorResultados);
+        panelDetalles->setObjectName(QStringLiteral("PanelDetallesTorrent"));
+        auto* disposicionDetalles = new QVBoxLayout(panelDetalles);
+        auto* formularioDetalles = new QFormLayout;
+        formularioDetalles->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
+        const auto agregarDetalle = [panelDetalles, formularioDetalles](const QString& nombre,
+                                                                         const QString& etiqueta,
+                                                                         const QString& valor)
+        {
+            auto* campo = new QLabel(valor, panelDetalles);
+            campo->setObjectName(nombre);
+            campo->setTextInteractionFlags(Qt::TextSelectableByMouse);
+            campo->setWordWrap(true);
+            formularioDetalles->addRow(T(etiqueta), campo);
+        };
+        agregarDetalle(QStringLiteral("DetalleNombreTorrent"), QStringLiteral("Nombre:"), QStringLiteral("—"));
+        agregarDetalle(QStringLiteral("DetalleGrupoTorrent"), QStringLiteral("Grupo:"), QStringLiteral("—"));
+        agregarDetalle(QStringLiteral("DetalleTamanoTorrent"), QStringLiteral("Tamaño:"), QStringLiteral("—"));
+        agregarDetalle(QStringLiteral("DetalleSemillasTorrent"), QStringLiteral("Semillas:"), QStringLiteral("—"));
+        agregarDetalle(QStringLiteral("DetalleClientesTorrent"), QStringLiteral("Clientes:"), QStringLiteral("—"));
+        agregarDetalle(QStringLiteral("DetalleHashTorrent"), QStringLiteral("Identificador:"), QStringLiteral("—"));
+        agregarDetalle(QStringLiteral("DetalleRastreadoresTorrent"), QStringLiteral("Rastreadores:"), QStringLiteral("—"));
+        disposicionDetalles->addLayout(formularioDetalles);
+        auto* descripcionDetalle = new QLabel(
+            T(QStringLiteral("Selecciona una publicación para consultar su descripción y los archivos incluidos.")),
+            panelDetalles);
+        descripcionDetalle->setObjectName(QStringLiteral("AvisoDetalleTorrent"));
+        descripcionDetalle->setWordWrap(true);
+        disposicionDetalles->addWidget(descripcionDetalle);
+        auto* descargarSeleccionado = new QPushButton(T(QStringLiteral("Añadir a la cola")), panelDetalles);
+        descargarSeleccionado->setObjectName(QStringLiteral("DescargarSeleccionTorrent"));
+        descargarSeleccionado->setEnabled(false);
+        disposicionDetalles->addStretch();
+        disposicionDetalles->addWidget(descargarSeleccionado);
+        divisorResultados->addWidget(panelDetalles);
+        divisorResultados->setStretchFactor(0, 3);
+        divisorResultados->setStretchFactor(1, 2);
+        divisorResultados->setSizes({650, 390});
+        disposicionPublicaciones->addWidget(divisorResultados, 1);
+        pestanas->addTab(paginaPublicaciones, T(QStringLiteral("Publicaciones")));
+
+        const auto crearPestanaTabla = [](const QString& titulo,
+                                          const QString& nombrePanel,
+                                          const QString& nombreEstado,
+                                          const QString& textoVacio,
+                                          const QString& nombreTabla,
+                                          const QStringList& columnas)
+        {
+            auto* paginaTabla = new QWidget;
+            auto* disposicionPagina = new QVBoxLayout(paginaTabla);
+            disposicionPagina->setContentsMargins(0, 8, 0, 0);
+            auto* panel = CrearPanel(titulo, paginaTabla);
+            panel->setObjectName(nombrePanel);
+            auto* disposicionPanel = new QVBoxLayout(panel);
+            auto* estado = new QLabel(T(textoVacio), panel);
+            estado->setObjectName(nombreEstado);
+            estado->setWordWrap(true);
+            auto* tablaPanel = CrearTabla(nombreTabla, columnas, panel);
+            tablaPanel->setSelectionMode(QAbstractItemView::NoSelection);
+            tablaPanel->setFocusPolicy(Qt::NoFocus);
+            tablaPanel->setEnabled(false);
+            disposicionPanel->addWidget(estado);
+            disposicionPanel->addWidget(tablaPanel, 1);
+            disposicionPagina->addWidget(panel, 1);
+            return paginaTabla;
+        };
+
+        pestanas->addTab(
+            crearPestanaTabla(QStringLiteral("Transferencias"), QStringLiteral("PanelTransferenciasTorrents"),
+                              QStringLiteral("EstadoVacioTransferenciasTorrents"),
+                              QStringLiteral("Las descargas activas y sus velocidades aparecerán aquí."),
+                              QStringLiteral("TablaTransferenciasTorrents"),
+                              {QStringLiteral("Publicación"), QStringLiteral("Estado"), QStringLiteral("Progreso"),
+                               QStringLiteral("Descarga"), QStringLiteral("Subida"), QStringLiteral("Tiempo restante")}),
+            T(QStringLiteral("Transferencias")));
+        pestanas->addTab(
+            crearPestanaTabla(QStringLiteral("Cola de descargas"), QStringLiteral("PanelColaTorrents"),
+                              QStringLiteral("EstadoVacioColaTorrents"),
+                              QStringLiteral("Las publicaciones pendientes de descarga aparecerán aquí."),
+                              QStringLiteral("TablaColaTorrents"),
+                              {QStringLiteral("Posición"), QStringLiteral("Publicación"), QStringLiteral("Prioridad"),
+                               QStringLiteral("Añadido"), QStringLiteral("Estado")}),
+            T(QStringLiteral("Cola")));
+        pestanas->addTab(
+            crearPestanaTabla(QStringLiteral("Descargas completadas"), QStringLiteral("PanelCompletadosTorrents"),
+                              QStringLiteral("EstadoVacioCompletadosTorrents"),
+                              QStringLiteral("Las descargas finalizadas y su ubicación aparecerán aquí."),
+                              QStringLiteral("TablaCompletadosTorrents"),
+                              {QStringLiteral("Publicación"), QStringLiteral("Tamaño"), QStringLiteral("Completado"),
+                               QStringLiteral("Ubicación"), QStringLiteral("Compartido")}),
+            T(QStringLiteral("Completados")));
+
+        layout->addWidget(pestanas, 1);
+        auto* estadoTransferencias = new QFrame(zona);
+        estadoTransferencias->setObjectName(QStringLiteral("EstadoTransferenciasTorrents"));
+        estadoTransferencias->setProperty("themed", true);
+        auto* disposicionTransferencias = new QHBoxLayout(estadoTransferencias);
+        disposicionTransferencias->setContentsMargins(12, 7, 12, 7);
+        disposicionTransferencias->setSpacing(18);
+        auto* estadoCliente = new QLabel(T(QStringLiteral("Cliente: no conectado")), estadoTransferencias);
+        estadoCliente->setObjectName(QStringLiteral("EstadoClienteTorrents"));
+        auto* velocidadDescarga = new QLabel(T(QStringLiteral("Descarga: —")), estadoTransferencias);
+        velocidadDescarga->setObjectName(QStringLiteral("VelocidadDescargaTorrents"));
+        auto* velocidadSubida = new QLabel(T(QStringLiteral("Subida: —")), estadoTransferencias);
+        velocidadSubida->setObjectName(QStringLiteral("VelocidadSubidaTorrents"));
+        auto* conexiones = new QLabel(T(QStringLiteral("Conexiones: —")), estadoTransferencias);
+        conexiones->setObjectName(QStringLiteral("ConexionesTorrents"));
+        disposicionTransferencias->addWidget(estadoCliente);
+        disposicionTransferencias->addWidget(velocidadDescarga);
+        disposicionTransferencias->addWidget(velocidadSubida);
+        disposicionTransferencias->addWidget(conexiones);
+        disposicionTransferencias->addStretch();
+        layout->addWidget(estadoTransferencias);
+
+        exterior->addWidget(zona, 1);
         return pagina;
     }
-
     QWidget* VentanaPrincipal::CrearPaginaPerfil()
     {
         auto* pagina = new QWidget;

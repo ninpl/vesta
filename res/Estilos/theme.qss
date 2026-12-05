@@ -52,7 +52,8 @@ QStatusBar#statusbar {
     border-top-color: @border;
 }
 
-QFrame#EstadoMotorTorrents {
+QFrame#EstadoMotorTorrents,
+QFrame#EstadoTransferenciasTorrents {
     background-color: @itemAlternate;
 }
 

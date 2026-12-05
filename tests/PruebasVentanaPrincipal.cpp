@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QDialog>
+#include <QFrame>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QEventLoop>
@@ -15,6 +16,7 @@
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QTableWidget>
+#include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QToolBar>
@@ -232,18 +234,40 @@ int main(int argc, char* argv[])
                               "Habilitar Torrents y reservar el acceso a Perfil hasta conectar AniList");
 
         auto* paginaTorrents = ventana.findChild<QWidget*>(QStringLiteral("PaginaTorrents"));
+        auto* barraPaginaTorrents = ventana.findChild<QWidget*>(QStringLiteral("BarraPaginaTorrents"));
+        auto* separadorPaginaTorrents = ventana.findChild<QFrame*>(QStringLiteral("pageSeparator"));
         auto* busquedaTorrents = ventana.findChild<QLineEdit*>(QStringLiteral("BuscarTorrents"));
         auto* filtroTorrents = ventana.findChild<QComboBox*>(QStringLiteral("FiltroEstadoTorrents"));
         auto* ejecutarBusquedaTorrents = ventana.findChild<QPushButton*>(QStringLiteral("EjecutarBusquedaTorrents"));
         auto* agregarMagnetTorrents = ventana.findChild<QPushButton*>(QStringLiteral("AgregarMagnetTorrents"));
+        auto* agregarArchivoTorrent = ventana.findChild<QPushButton*>(QStringLiteral("AbrirArchivoTorrent"));
         auto* tablaTorrents = ventana.findChild<QTableWidget*>(QStringLiteral("TablaTorrents"));
         auto* estadoVacioTorrents = ventana.findChild<QLabel*>(QStringLiteral("EstadoVacioTorrents"));
+        auto* pestanasTorrents = ventana.findChild<QTabWidget*>(QStringLiteral("PestanasTorrents"));
+        auto* panelDetallesTorrent = ventana.findChild<QWidget*>(QStringLiteral("PanelDetallesTorrent"));
+        auto* tablaTransferenciasTorrents =
+            ventana.findChild<QTableWidget*>(QStringLiteral("TablaTransferenciasTorrents"));
+        auto* tablaColaTorrents = ventana.findChild<QTableWidget*>(QStringLiteral("TablaColaTorrents"));
+        auto* tablaCompletadosTorrents =
+            ventana.findChild<QTableWidget*>(QStringLiteral("TablaCompletadosTorrents"));
+        auto* estadoTransferenciasTorrents =
+            ventana.findChild<QWidget*>(QStringLiteral("EstadoTransferenciasTorrents"));
+        auto* pausarTodoTorrents = ventana.findChild<QAction*>(QStringLiteral("PausarTodoTorrents"));
         correcto &= Comprobar(
-            paginaTorrents && busquedaTorrents && !busquedaTorrents->isEnabled() && filtroTorrents &&
-                !filtroTorrents->isEnabled() && ejecutarBusquedaTorrents && !ejecutarBusquedaTorrents->isEnabled() &&
-                agregarMagnetTorrents && !agregarMagnetTorrents->isEnabled() && tablaTorrents &&
-                tablaTorrents->rowCount() == 0 && tablaTorrents->columnCount() == 5 && estadoVacioTorrents,
-            "Crear la interfaz de Torrents sin habilitar búsquedas ni transferencias inexistentes");
+            paginaTorrents && barraPaginaTorrents && separadorPaginaTorrents &&
+                separadorPaginaTorrents->height() == 1 && busquedaTorrents && !busquedaTorrents->isEnabled() &&
+                filtroTorrents && !filtroTorrents->isEnabled() && ejecutarBusquedaTorrents &&
+                !ejecutarBusquedaTorrents->isEnabled() && agregarMagnetTorrents &&
+                !agregarMagnetTorrents->isEnabled() && agregarArchivoTorrent && !agregarArchivoTorrent->isEnabled() &&
+                tablaTorrents && !tablaTorrents->isEnabled() && tablaTorrents->rowCount() == 0 &&
+                tablaTorrents->columnCount() == 5 && estadoVacioTorrents && pestanasTorrents &&
+                pestanasTorrents->count() == 4 && pestanasTorrents->tabText(0) == QStringLiteral("Publicaciones") &&
+                pestanasTorrents->tabText(1) == QStringLiteral("Transferencias") &&
+                pestanasTorrents->tabText(2) == QStringLiteral("Cola") &&
+                pestanasTorrents->tabText(3) == QStringLiteral("Completados") && panelDetallesTorrent &&
+                tablaTransferenciasTorrents && tablaColaTorrents && tablaCompletadosTorrents &&
+                estadoTransferenciasTorrents && pausarTodoTorrents && !pausarTodoTorrents->isEnabled(),
+            "Crear las zonas de Torrents (búsqueda, detalles, transferencias, cola y completados) como placeholders sin backend");
 
         if (navegacion && paginas && torrents)
         {

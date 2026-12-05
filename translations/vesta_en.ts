@@ -446,5 +446,41 @@ Your progress. Your space.</translation></message>
     <message><source>Publicación</source><translation>Release</translation></message>
     <message><source>Tamaño</source><translation>Size</translation></message>
     <message><source>Las publicaciones y transferencias aparecerán aquí cuando se integre un cliente BitTorrent.</source><translation>Releases and transfers will appear here when a BitTorrent client is integrated.</translation></message>
+    <message><source>Con errores</source><translation>Failed</translation></message>
+    <message><source>Añadir magnet</source><translation>Add magnet link</translation></message>
+    <message><source>Abrir .torrent</source><translation>Open .torrent</translation></message>
+    <message><source>Pausar todo</source><translation>Pause all</translation></message>
+    <message><source>Reanudar todo</source><translation>Resume all</translation></message>
+    <message><source>Limpiar completados</source><translation>Clear completed</translation></message>
+    <message><source>Abrir carpeta de descargas</source><translation>Open downloads folder</translation></message>
+    <message><source>Busca publicaciones y administra las transferencias desde una única vista.</source><translation>Search releases and manage transfers in one place.</translation></message>
+    <message><source>La estructura de búsqueda, detalles y transferencias está preparada, pero todavía no hay un motor conectado. No se realizan búsquedas ni descargas.</source><translation>The search, details, and transfer views are ready, but no engine is connected yet. No searches or downloads are performed.</translation></message>
+    <message><source>Disponible al integrar el cliente.</source><translation>Available once the client is integrated.</translation></message>
+    <message><source>Velocidad total</source><translation>Total speed</translation></message>
+    <message><source>Publicaciones</source><translation>Releases</translation></message>
+    <message><source>Los resultados de búsqueda aparecerán aquí cuando se conecte un proveedor.</source><translation>Search results will appear here when a provider is connected.</translation></message>
+    <message><source>Detalles de la publicación</source><translation>Release details</translation></message>
+    <message><source>Grupo:</source><translation>Group:</translation></message>
+    <message><source>Semillas:</source><translation>Seeds:</translation></message>
+    <message><source>Clientes:</source><translation>Peers:</translation></message>
+    <message><source>Identificador:</source><translation>Identifier:</translation></message>
+    <message><source>Rastreadores:</source><translation>Trackers:</translation></message>
+    <message><source>Selecciona una publicación para consultar su descripción y los archivos incluidos.</source><translation>Select a release to view its description and included files.</translation></message>
+    <message><source>Añadir a la cola</source><translation>Add to queue</translation></message>
+    <message><source>Transferencias</source><translation>Transfers</translation></message>
+    <message><source>Las descargas activas y sus velocidades aparecerán aquí.</source><translation>Active downloads and their speeds will appear here.</translation></message>
+    <message><source>Posición</source><translation>Position</translation></message>
+    <message><source>Prioridad</source><translation>Priority</translation></message>
+    <message><source>Añadido</source><translation>Added</translation></message>
+    <message><source>Tiempo restante</source><translation>Remaining time</translation></message>
+    <message><source>Cola</source><translation>Queue</translation></message>
+    <message><source>Cola de descargas</source><translation>Download queue</translation></message>
+    <message><source>Las publicaciones pendientes de descarga aparecerán aquí.</source><translation>Releases waiting to be downloaded will appear here.</translation></message>
+    <message><source>Descargas completadas</source><translation>Completed downloads</translation></message>
+    <message><source>Las descargas finalizadas y su ubicación aparecerán aquí.</source><translation>Completed downloads and their location will appear here.</translation></message>
+    <message><source>Cliente: no conectado</source><translation>Client: disconnected</translation></message>
+    <message><source>Descarga: —</source><translation>Download: —</translation></message>
+    <message><source>Subida: —</source><translation>Upload: —</translation></message>
+    <message><source>Conexiones: —</source><translation>Connections: —</translation></message>
 </context>
 </TS>
