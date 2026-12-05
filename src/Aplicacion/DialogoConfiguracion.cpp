@@ -110,9 +110,10 @@ namespace
             estadoCuenta->setObjectName(QStringLiteral("EstadoCuentaAniList"));
             estadoCuenta->setWordWrap(true);
             layoutCuentas->addRow(QString{},estadoCuenta);
-            auto* ayudaAniList = new QLabel(
-                T(QStringLiteral("Registra Vesta en AniList Developers con la URI de redirección "
-                    "https://anilist.co/api/v2/oauth/pin.")), cuentas);
+            auto* ayudaAniList =
+                new QLabel(T(QStringLiteral("Registra Vesta en AniList Developers con la URI de redirección "
+                                            "https://anilist.co/api/v2/oauth/pin.")),
+                           cuentas);
             ayudaAniList->setWordWrap(true);
             layoutCuentas->addRow(QString{},ayudaAniList);
 
