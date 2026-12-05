@@ -131,9 +131,11 @@ int main(int argc, char* argv[])
         auto* vistaLista = ventana.findChild<QToolButton*>(QStringLiteral("VistaListaAnime"));
         auto* masLista = ventana.findChild<QToolButton*>(QStringLiteral("MasListaAnime"));
         auto* exportarMarkdown = masLista && masLista->menu()
-            ? masLista->menu()->findChild<QAction*>(QStringLiteral("ExportarListaMarkdown")) : nullptr;
+                                     ? masLista->menu()->findChild<QAction*>(QStringLiteral("ExportarListaMarkdown"))
+                                     : nullptr;
         auto* exportarXml = masLista && masLista->menu()
-            ? masLista->menu()->findChild<QAction*>(QStringLiteral("ExportarListaXml")) : nullptr;
+                                ? masLista->menu()->findChild<QAction*>(QStringLiteral("ExportarListaXml"))
+                                : nullptr;
         auto* tablaListaAnime = ventana.findChild<QTableWidget*>(QStringLiteral("TablaListaAnime"));
         auto* filtroListaAnime = ventana.findChild<QLineEdit*>(QStringLiteral("FiltroTextoListaAnime"));
         auto* agregarAnime = ventana.findChild<QPushButton*>(QStringLiteral("AgregarAnimeLista"));

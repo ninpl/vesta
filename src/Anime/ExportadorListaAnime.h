@@ -19,8 +19,8 @@ namespace Anime
     class ExportadorListaAnime final
     {
     public:
-        [[nodiscard]] static QByteArray Markdown(
-            const QVector<EntradaListaAnime>& entradas, const EtiquetasExportacionListaAnime& etiquetas);
+        [[nodiscard]] static QByteArray Markdown(const QVector<EntradaListaAnime>& entradas,
+                                                 const EtiquetasExportacionListaAnime& etiquetas);
         [[nodiscard]] static QByteArray Xml(const QVector<EntradaListaAnime>& entradas);
     };
-}
+} // namespace Anime

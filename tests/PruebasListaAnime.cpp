@@ -5,9 +5,9 @@
 #include <QDateTime>
 #include <QDir>
 #include <QTemporaryDir>
-#include <QXmlStreamReader>
 #include <QVariantList>
 #include <QVariantMap>
+#include <QXmlStreamReader>
 
 #include "Anime/ExportadorListaAnime.h"
 #include "Anime/ListaAnime.h"
@@ -51,42 +51,41 @@ int main(int argc, char* argv[])
 
         Anime::EtiquetasExportacionListaAnime etiquetas;
         etiquetas.tituloDocumento = QStringLiteral("Mi lista de anime");
-        etiquetas.columnas = {
-            QStringLiteral("Título"), QStringLiteral("Estado"), QStringLiteral("Episodios"),
-            QStringLiteral("Puntuación"), QStringLiteral("Última actualización")
-        };
-        etiquetas.estados = {
-            QStringLiteral("Viendo"), QStringLiteral("Completado"), QStringLiteral("En espera"),
-            QStringLiteral("Abandonado"), QStringLiteral("Por ver")
-        };
+        etiquetas.columnas = {QStringLiteral("Título"),
+                              QStringLiteral("Estado"),
+                              QStringLiteral("Episodios"),
+                              QStringLiteral("Puntuación"),
+                              QStringLiteral("Última actualización")};
+        etiquetas.estados = {QStringLiteral("Viendo"),
+                             QStringLiteral("Completado"),
+                             QStringLiteral("En espera"),
+                             QStringLiteral("Abandonado"),
+                             QStringLiteral("Por ver")};
         etiquetas.sinDato = QStringLiteral("—");
 
         const QByteArray markdown = Anime::ExportadorListaAnime::Markdown({entrada}, etiquetas);
         const QString textoMarkdown = QString::fromUtf8(markdown);
-        correcto &= Comprobar(textoMarkdown.startsWith(QStringLiteral("# Mi lista de anime")) &&
-                                  textoMarkdown.contains(QStringLiteral("Akira \\| Rebuild \\*Edition\\* & \\<Special\\> Cut")) &&
-                                  textoMarkdown.contains(QStringLiteral("| Viendo | 5 / 12 | 9/10 |")) &&
-                                  textoMarkdown.contains(QStringLiteral("2026-12-05T14:30:00")),
-                              "Exportar Markdown con escape de tablas, estado, progreso, puntuación y fecha");
+        correcto &= Comprobar(
+            textoMarkdown.startsWith(QStringLiteral("# Mi lista de anime")) &&
+                textoMarkdown.contains(QStringLiteral("Akira \\| Rebuild \\*Edition\\* & \\<Special\\> Cut")) &&
+                textoMarkdown.contains(QStringLiteral("| Viendo | 5 / 12 | 9/10 |")) &&
+                textoMarkdown.contains(QStringLiteral("2026-12-05T14:30:00")),
+            "Exportar Markdown con escape de tablas, estado, progreso, puntuación y fecha");
 
         const QByteArray xml = Anime::ExportadorListaAnime::Xml({entrada});
         QXmlStreamReader lector(xml);
-        while (!lector.atEnd())
-            lector.readNext();
-        correcto &= Comprobar(!lector.hasError() &&
-                                  xml.contains("anilist-id=\"123\"") &&
-                                  xml.contains("anilist-entry-id=\"456\"") &&
-                                  xml.contains("&amp; &lt;Special&gt;") &&
-                                  xml.contains("<status>watching</status>") &&
-                                  xml.contains("watched=\"5\"") && xml.contains("total=\"12\"") &&
-                                  xml.contains("<score>9</score>"),
+        while (!lector.atEnd()) lector.readNext();
+        correcto &= Comprobar(!lector.hasError() && xml.contains("anilist-id=\"123\"") &&
+                                  xml.contains("anilist-entry-id=\"456\"") && xml.contains("&amp; &lt;Special&gt;") &&
+                                  xml.contains("<status>watching</status>") && xml.contains("watched=\"5\"") &&
+                                  xml.contains("total=\"12\"") && xml.contains("<score>9</score>"),
                               "Exportar XML válido con identidades AniList y caracteres escapados");
 
         Anime::EntradaListaAnime sinDatos;
         sinDatos.titulo = QStringLiteral("Sin datos");
         sinDatos.estado = Anime::EstadoListaAnime::PorVer;
-        const QString markdownSinDatos = QString::fromUtf8(
-            Anime::ExportadorListaAnime::Markdown({sinDatos}, etiquetas));
+        const QString markdownSinDatos =
+            QString::fromUtf8(Anime::ExportadorListaAnime::Markdown({sinDatos}, etiquetas));
         correcto &= Comprobar(markdownSinDatos.contains(QStringLiteral("0 / ?")) &&
                                   markdownSinDatos.contains(QStringLiteral("| Por ver | 0 / ? | — | — |")),
                               "Representar explícitamente progreso, puntuación y fecha desconocidos");

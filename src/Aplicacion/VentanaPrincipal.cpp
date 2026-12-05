@@ -30,8 +30,8 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
-#include <QScrollArea>
 #include <QSaveFile>
+#include <QScrollArea>
 #include <QSignalBlocker>
 #include <QSize>
 #include <QSpinBox>
@@ -1156,11 +1156,11 @@ namespace Aplicacion
                                            QStringLiteral("VistaListaAnime"),
                                            {T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))},
                                            pagina));
-        auto* masLista = CrearBotonMenu(T(QStringLiteral("Más")),
-                                         QStringLiteral("MasListaAnime"),
-                                         {T(QStringLiteral("Exportar como Markdown...")),
-                                          T(QStringLiteral("Exportar como XML..."))},
-                                         pagina);
+        auto* masLista =
+            CrearBotonMenu(T(QStringLiteral("Más")),
+                           QStringLiteral("MasListaAnime"),
+                           {T(QStringLiteral("Exportar como Markdown...")), T(QStringLiteral("Exportar como XML..."))},
+                           pagina);
         const auto accionesMasLista = masLista->menu()->actions();
         if (accionesMasLista.size() >= 2)
         {
@@ -1168,10 +1168,8 @@ namespace Aplicacion
             accionExportarListaMarkdown_->setObjectName(QStringLiteral("ExportarListaMarkdown"));
             accionExportarListaXml_ = accionesMasLista.at(1);
             accionExportarListaXml_->setObjectName(QStringLiteral("ExportarListaXml"));
-            connect(accionExportarListaMarkdown_, &QAction::triggered, this,
-                    [this]() { ExportarListaAnime(false); });
-            connect(accionExportarListaXml_, &QAction::triggered, this,
-                    [this]() { ExportarListaAnime(true); });
+            connect(accionExportarListaMarkdown_, &QAction::triggered, this, [this]() { ExportarListaAnime(false); });
+            connect(accionExportarListaXml_, &QAction::triggered, this, [this]() { ExportarListaAnime(true); });
         }
         acciones->addWidget(masLista);
 
@@ -2397,19 +2395,16 @@ namespace Aplicacion
     void VentanaPrincipal::ExportarListaAnime(const bool xml)
     {
         const auto& entradas = listaAnime_.Entradas();
-        if (entradas.isEmpty())
-            return;
+        if (entradas.isEmpty()) return;
 
         const QString extension = xml ? QStringLiteral(".xml") : QStringLiteral(".md");
         const QString nombre = xml ? QStringLiteral("lista-anime.xml") : QStringLiteral("lista-anime.md");
-        const QString tipo = xml ? T(QStringLiteral("Archivos XML (*.xml)"))
-                                 : T(QStringLiteral("Archivos Markdown (*.md)"));
-        QString archivo = QFileDialog::getSaveFileName(
-            this, T(QStringLiteral("Exportar lista personal")), nombre, tipo);
-        if (archivo.isEmpty())
-            return;
-        if (!archivo.endsWith(extension, Qt::CaseInsensitive))
-            archivo += extension;
+        const QString tipo =
+            xml ? T(QStringLiteral("Archivos XML (*.xml)")) : T(QStringLiteral("Archivos Markdown (*.md)"));
+        QString archivo =
+            QFileDialog::getSaveFileName(this, T(QStringLiteral("Exportar lista personal")), nombre, tipo);
+        if (archivo.isEmpty()) return;
+        if (!archivo.endsWith(extension, Qt::CaseInsensitive)) archivo += extension;
 
         QByteArray contenido;
         if (xml)
@@ -2420,20 +2415,16 @@ namespace Aplicacion
         {
             Anime::EtiquetasExportacionListaAnime etiquetas;
             etiquetas.tituloDocumento = T(QStringLiteral("Mi lista de anime"));
-            etiquetas.columnas = {
-                T(QStringLiteral("Título")),
-                T(QStringLiteral("Estado")),
-                T(QStringLiteral("Episodios")),
-                T(QStringLiteral("Puntuación")),
-                T(QStringLiteral("Última actualización"))
-            };
-            etiquetas.estados = {
-                T(QStringLiteral("Viendo")),
-                T(QStringLiteral("Completado")),
-                T(QStringLiteral("En espera")),
-                T(QStringLiteral("Abandonado")),
-                T(QStringLiteral("Por ver"))
-            };
+            etiquetas.columnas = {T(QStringLiteral("Título")),
+                                  T(QStringLiteral("Estado")),
+                                  T(QStringLiteral("Episodios")),
+                                  T(QStringLiteral("Puntuación")),
+                                  T(QStringLiteral("Última actualización"))};
+            etiquetas.estados = {T(QStringLiteral("Viendo")),
+                                 T(QStringLiteral("Completado")),
+                                 T(QStringLiteral("En espera")),
+                                 T(QStringLiteral("Abandonado")),
+                                 T(QStringLiteral("Por ver"))};
             etiquetas.sinDato = QStringLiteral("—");
             contenido = Anime::ExportadorListaAnime::Markdown(entradas, etiquetas);
         }
@@ -2441,7 +2432,8 @@ namespace Aplicacion
         QSaveFile salida(archivo);
         if (!salida.open(QIODevice::WriteOnly))
         {
-            QMessageBox::warning(this, T(QStringLiteral("Exportar lista personal")),
+            QMessageBox::warning(this,
+                                 T(QStringLiteral("Exportar lista personal")),
                                  T(QStringLiteral("No se pudo exportar la lista: %1")).arg(salida.errorString()));
             return;
         }
@@ -2449,7 +2441,8 @@ namespace Aplicacion
         {
             const QString error = salida.errorString();
             salida.cancelWriting();
-            QMessageBox::warning(this, T(QStringLiteral("Exportar lista personal")),
+            QMessageBox::warning(this,
+                                 T(QStringLiteral("Exportar lista personal")),
                                  T(QStringLiteral("No se pudo exportar la lista: %1")).arg(error));
             return;
         }
