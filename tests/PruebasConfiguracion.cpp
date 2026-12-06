@@ -167,36 +167,33 @@ int main(int argc, char* argv[])
     auto* vistaLista = dialogo.findChild<QComboBox*>(QStringLiteral("VistaListaAnime"));
     auto* mostrarPortadas = dialogo.findChild<QCheckBox*>(QStringLiteral("MostrarPortadasListaAnime"));
     auto* mostrarProgreso = dialogo.findChild<QCheckBox*>(QStringLiteral("MostrarProgresoListaAnime"));
-    correcto &= Comprobar(ordenLista && !ordenLista->isEnabled() &&
-                              vistaLista && !vistaLista->isEnabled() &&
-                              mostrarPortadas && !mostrarPortadas->isEnabled() &&
-                              mostrarProgreso && !mostrarProgreso->isEnabled(),
-                          "Crear los controles pendientes de presentación de la lista de anime");
+    correcto &=
+        Comprobar(ordenLista && !ordenLista->isEnabled() && vistaLista && !vistaLista->isEnabled() && mostrarPortadas &&
+                      !mostrarPortadas->isEnabled() && mostrarProgreso && !mostrarProgreso->isEnabled(),
+                  "Crear los controles pendientes de presentación de la lista de anime");
 
     auto* estadoTorrents = dialogo.findChild<QLabel*>(QStringLiteral("EstadoPendienteTorrentsConfiguracion"));
     auto* clienteTorrents = dialogo.findChild<QComboBox*>(QStringLiteral("ClienteBitTorrent"));
     auto* directorioDescargas = dialogo.findChild<QLineEdit*>(QStringLiteral("DirectorioDescargasTorrents"));
     auto* seleccionarCliente = dialogo.findChild<QPushButton*>(QStringLiteral("SeleccionarClienteBitTorrent"));
-    correcto &= Comprobar(estadoTorrents && clienteTorrents && !clienteTorrents->isEnabled() &&
-                              directorioDescargas && !directorioDescargas->isEnabled() &&
-                              seleccionarCliente && !seleccionarCliente->isEnabled(),
-                          "Crear el panel de cliente BitTorrent como placeholder");
+    correcto &=
+        Comprobar(estadoTorrents && clienteTorrents && !clienteTorrents->isEnabled() && directorioDescargas &&
+                      !directorioDescargas->isEnabled() && seleccionarCliente && !seleccionarCliente->isEnabled(),
+                  "Crear el panel de cliente BitTorrent como placeholder");
 
     auto* descargasSimultaneas = dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteDescargasSimultaneas"));
     auto* velocidadDescarga = dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteVelocidadDescargaTorrents"));
     auto* velocidadSubida = dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteVelocidadSubidaTorrents"));
-    correcto &= Comprobar(descargasSimultaneas && !descargasSimultaneas->isEnabled() &&
-                              velocidadDescarga && !velocidadDescarga->isEnabled() &&
-                              velocidadSubida && !velocidadSubida->isEnabled(),
+    correcto &= Comprobar(descargasSimultaneas && !descargasSimultaneas->isEnabled() && velocidadDescarga &&
+                              !velocidadDescarga->isEnabled() && velocidadSubida && !velocidadSubida->isEnabled(),
                           "Crear los límites de transferencia como placeholders");
 
     auto* incluirTorrents = dialogo.findChild<QLineEdit*>(QStringLiteral("IncluirTorrents"));
     auto* excluirTorrents = dialogo.findChild<QLineEdit*>(QStringLiteral("ExcluirTorrents"));
     auto* semillasTorrents = dialogo.findChild<QSpinBox*>(QStringLiteral("SemillasMinimasTorrents"));
     auto* gruposVerificados = dialogo.findChild<QCheckBox*>(QStringLiteral("PreferirGruposVerificadosTorrents"));
-    correcto &= Comprobar(incluirTorrents && !incluirTorrents->isEnabled() &&
-                              excluirTorrents && !excluirTorrents->isEnabled() &&
-                              semillasTorrents && !semillasTorrents->isEnabled() &&
+    correcto &= Comprobar(incluirTorrents && !incluirTorrents->isEnabled() && excluirTorrents &&
+                              !excluirTorrents->isEnabled() && semillasTorrents && !semillasTorrents->isEnabled() &&
                               gruposVerificados && !gruposVerificados->isEnabled(),
                           "Crear los filtros de búsqueda como placeholders");
     if (categorias)
