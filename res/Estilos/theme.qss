@@ -98,3 +98,16 @@ QLabel#AvatarPerfilAniList {
 QFrame#TarjetaAnimeLista {
     background-color: @background;
 }
+
+QPushButton#TarjetaResultadoBusqueda {
+    background-color: @background;
+}
+
+QPushButton#TarjetaResultadoBusqueda:hover {
+    background-color: @itemHover;
+}
+
+QPushButton#TarjetaResultadoBusqueda:checked {
+    background-color: @itemSelected;
+    border-color: @progress;
+}
