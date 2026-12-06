@@ -18,6 +18,7 @@ class QNetworkAccessManager;
 class QNetworkReply;
 class QPushButton;
 class QStackedWidget;
+class QGridLayout;
 class QTableWidget;
 class QTreeWidget;
 class QTreeWidgetItem;
@@ -147,6 +148,9 @@ namespace Aplicacion
         QLabel* etiquetaResumenListaAnime_{};
         QLineEdit* filtroListaAnime_{};
         QTableWidget* tablaListaAnime_{};
+        QWidget* contenedorTarjetasListaAnime_{};
+        QGridLayout* disposicionTarjetasListaAnime_{};
+        QLabel* estadoVacioTarjetasListaAnime_{};
         QPushButton* botonSincronizarAniList_{};
         QPushButton* botonEditarListaAnime_{};
         QPushButton* botonEliminarListaAnime_{};
