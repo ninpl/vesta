@@ -2857,8 +2857,7 @@ namespace Aplicacion
                 const auto* titulo = _tablaResultadosBusqueda->item(fila, 0);
                 if (titulo && titulo->data(Qt::UserRole).toInt() == idSeleccionado)
                 {
-                    if (!_tablaResultadosBusqueda->isRowHidden(fila))
-                        _tablaResultadosBusqueda->setCurrentCell(fila, 0);
+                    if (!_tablaResultadosBusqueda->isRowHidden(fila)) _tablaResultadosBusqueda->setCurrentCell(fila, 0);
                     break;
                 }
             }
