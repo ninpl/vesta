@@ -37,6 +37,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPixmap>
+#include <QPoint>
 #include <QPushButton>
 #include <QSaveFile>
 #include <QScrollArea>
@@ -665,11 +666,14 @@ namespace Aplicacion
             accionExportarHistorial_->setEnabled(true);
         }
         if (auto* boton = findChild<QToolButton*>(QStringLiteral("MasHistorial"));
-            boton && boton->menu() && !boton->menu()->actions().isEmpty())
+            boton && boton->menu() && boton->menu()->actions().size() >= 3)
         {
-            accionLimpiarHistorial_ = boton->menu()->actions().front();
+            accionLimpiarHistorial_ = boton->menu()->actions().at(0);
             accionLimpiarHistorial_->setObjectName(QStringLiteral("AccionLimpiarHistorial"));
-            accionLimpiarHistorial_->setEnabled(true);
+            accionEliminarEntradaHistorial_ = boton->menu()->actions().at(1);
+            accionEliminarEntradaHistorial_->setObjectName(QStringLiteral("AccionEliminarEntradaHistorial"));
+            accionDetallesHistorial_ = boton->menu()->actions().at(2);
+            accionDetallesHistorial_->setObjectName(QStringLiteral("AccionDetallesHistorial"));
         }
 
         connect(navegacion_, &QTreeWidget::currentItemChanged, this,
@@ -787,6 +791,11 @@ namespace Aplicacion
             connect(accionExportarHistorial_, &QAction::triggered, this, &VentanaPrincipal::ExportarHistorial);
         if (accionLimpiarHistorial_)
             connect(accionLimpiarHistorial_, &QAction::triggered, this, &VentanaPrincipal::LimpiarHistorial);
+        if (accionEliminarEntradaHistorial_)
+            connect(accionEliminarEntradaHistorial_, &QAction::triggered, this,
+                    &VentanaPrincipal::EliminarEntradaHistorial);
+        if (accionDetallesHistorial_)
+            connect(accionDetallesHistorial_, &QAction::triggered, this, &VentanaPrincipal::MostrarDetallesHistorial);
         auto* accionBuscarAtajo = new QAction(this);
         accionBuscarAtajo->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_F));
         addAction(accionBuscarAtajo);
@@ -1456,7 +1465,9 @@ namespace Aplicacion
         acciones->addWidget(CrearBotonMenu(
             T(QStringLiteral("Más")),
             QStringLiteral("MasHistorial"),
-            {T(QStringLiteral("Limpiar historial...")), T(QStringLiteral("Limpiar cola de sincronización..."))},
+            {T(QStringLiteral("Limpiar historial...")),
+             T(QStringLiteral("Quitar detección seleccionada...")),
+             T(QStringLiteral("Ver detalles"))},
             pagina));
         acciones->addStretch();
         layout->addLayout(acciones);
@@ -1468,6 +1479,17 @@ namespace Aplicacion
             CrearTabla(QStringLiteral("TablaHistorial"),
                        {T(QStringLiteral("Contenido")), QStringLiteral("Aplicación"), T(QStringLiteral("Detectado"))},
                        pagina);
+        tablaHistorial_->setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(tablaHistorial_, &QTableWidget::customContextMenuRequested,
+                this, &VentanaPrincipal::MostrarMenuHistorial);
+        connect(tablaHistorial_, &QTableWidget::cellDoubleClicked, this,
+                [this](const int fila, int)
+                {
+                    if (tablaHistorial_) tablaHistorial_->setCurrentCell(fila, 0);
+                    MostrarDetallesHistorial();
+                });
+        connect(tablaHistorial_, &QTableWidget::currentCellChanged, this,
+                [this]() { ActualizarAccionesHistorial(); });
         layout->addWidget(tablaHistorial_, 1);
         return pagina;
     }
@@ -2011,6 +2033,17 @@ namespace Aplicacion
             accionExportarHistorial_->setEnabled(cantidad > 0);
         if (accionLimpiarHistorial_)
             accionLimpiarHistorial_->setEnabled(cantidad > 0);
+        ActualizarAccionesHistorial();
+    }
+
+    void VentanaPrincipal::ActualizarAccionesHistorial()
+    {
+        const int fila = tablaHistorial_ ? tablaHistorial_->currentRow() : -1;
+        const bool seleccionValida = fila >= 0 && fila < historial_.Entradas().size();
+        if (accionEliminarEntradaHistorial_)
+            accionEliminarEntradaHistorial_->setEnabled(seleccionValida);
+        if (accionDetallesHistorial_)
+            accionDetallesHistorial_->setEnabled(seleccionValida);
     }
 
     void VentanaPrincipal::SincronizarListaAniList()
@@ -3344,6 +3377,82 @@ namespace Aplicacion
         }
 
         statusBar()->showMessage(T(QStringLiteral("Lista personal exportada correctamente.")), 5000);
+    }
+
+    void VentanaPrincipal::MostrarMenuHistorial(const QPoint& posicion)
+    {
+        if (!tablaHistorial_) return;
+        const QTableWidgetItem* elemento = tablaHistorial_->itemAt(posicion);
+        if (!elemento) return;
+        tablaHistorial_->setCurrentCell(elemento->row(), 0);
+
+        QMenu menu(this);
+        QAction* detalles = menu.addAction(T(QStringLiteral("Ver detalles")));
+        QAction* eliminar = menu.addAction(T(QStringLiteral("Quitar del historial...")));
+        QAction* elegida = menu.exec(tablaHistorial_->viewport()->mapToGlobal(posicion));
+        if (elegida == detalles) MostrarDetallesHistorial();
+        else if (elegida == eliminar) EliminarEntradaHistorial();
+    }
+
+    void VentanaPrincipal::MostrarDetallesHistorial()
+    {
+        if (!tablaHistorial_) return;
+        const int fila = tablaHistorial_->currentRow();
+        if (fila < 0 || fila >= historial_.Entradas().size()) return;
+
+        const Multimedia::EntradaHistorialMultimedia& entrada = historial_.Entradas().at(fila);
+        QDialog dialogo(this);
+        dialogo.setObjectName(QStringLiteral("DialogoDetallesHistorial"));
+        dialogo.setWindowTitle(T(QStringLiteral("Detalles de detección")));
+        dialogo.setMinimumWidth(440);
+
+        auto* disposicion = new QVBoxLayout(&dialogo);
+        auto* formulario = new QFormLayout;
+        auto* contenido = new QLineEdit(entrada.contenido, &dialogo);
+        contenido->setObjectName(QStringLiteral("DetalleContenidoHistorial"));
+        contenido->setReadOnly(true);
+        auto* aplicacion = new QLineEdit(entrada.aplicacion, &dialogo);
+        aplicacion->setObjectName(QStringLiteral("DetalleAplicacionHistorial"));
+        aplicacion->setReadOnly(true);
+        auto* fecha = new QLineEdit(entrada.fecha.toString(Qt::ISODateWithMs), &dialogo);
+        fecha->setObjectName(QStringLiteral("DetalleFechaHistorial"));
+        fecha->setReadOnly(true);
+
+        formulario->addRow(T(QStringLiteral("Contenido:")), contenido);
+        formulario->addRow(T(QStringLiteral("Aplicación:")), aplicacion);
+        formulario->addRow(T(QStringLiteral("Fecha de detección:")), fecha);
+        disposicion->addLayout(formulario);
+
+        auto* botones = new QDialogButtonBox(QDialogButtonBox::Close, &dialogo);
+        disposicion->addWidget(botones);
+        connect(botones, &QDialogButtonBox::rejected, &dialogo, &QDialog::reject);
+        dialogo.exec();
+    }
+
+    void VentanaPrincipal::EliminarEntradaHistorial()
+    {
+        if (!tablaHistorial_) return;
+        const int fila = tablaHistorial_->currentRow();
+        if (fila < 0 || fila >= historial_.Entradas().size()) return;
+
+        const Multimedia::EntradaHistorialMultimedia entrada = historial_.Entradas().at(fila);
+        const auto respuesta = QMessageBox::question(
+            this,
+            T(QStringLiteral("Quitar detección")),
+            T(QStringLiteral("¿Quieres quitar «%1» del historial?")).arg(entrada.contenido),
+            QMessageBox::Yes | QMessageBox::No,
+            QMessageBox::No);
+        if (respuesta != QMessageBox::Yes) return;
+
+        QString error;
+        if (!historial_.Eliminar(fila, &error))
+        {
+            QMessageBox::warning(this, T(QStringLiteral("Quitar detección")), error);
+            return;
+        }
+
+        ActualizarTablaHistorial();
+        statusBar()->showMessage(T(QStringLiteral("Detección eliminada del historial.")), 4000);
     }
 
     void VentanaPrincipal::ExportarHistorial()
