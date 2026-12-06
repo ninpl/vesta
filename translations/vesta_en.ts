@@ -534,5 +534,15 @@ Your progress. Your space.</translation></message>
     <message><source>No hay resultados que coincidan con los filtros actuales.</source><translation>No results match the current filters.</translation></message>
     <message><source>Episodios: %1 · Puntuación: %2</source><translation>Episodes: %1 · Score: %2</translation></message>
     <message><source>AniList no proporciona esta clasificación en los resultados que recibe Vesta.</source><translation>AniList does not provide this classification in the results Vesta receives.</translation></message>
+    <message><source>Quitar detección seleccionada...</source><translation>Remove selected detection...</translation></message>
+    <message><source>Ver detalles</source><translation>View details</translation></message>
+    <message><source>Quitar del historial...</source><translation>Remove from history...</translation></message>
+    <message><source>Detalles de detección</source><translation>Detection details</translation></message>
+    <message><source>Contenido:</source><translation>Content:</translation></message>
+    <message><source>Aplicación:</source><translation>Application:</translation></message>
+    <message><source>Fecha de detección:</source><translation>Detection date:</translation></message>
+    <message><source>Quitar detección</source><translation>Remove detection</translation></message>
+    <message><source>¿Quieres quitar «%1» del historial?</source><translation>Do you want to remove “%1” from history?</translation></message>
+    <message><source>Detección eliminada del historial.</source><translation>Detection removed from history.</translation></message>
 </context>
 </TS>
