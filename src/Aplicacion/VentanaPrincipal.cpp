@@ -1298,16 +1298,40 @@ namespace Aplicacion
         auto* paginaTarjetas = CrearPanel(T(QStringLiteral("Vista de tarjetas")), vistasLista);
         paginaTarjetas->setObjectName(QStringLiteral("VistaTarjetasListaAnime"));
         auto* disposicionTarjetas = new QVBoxLayout(paginaTarjetas);
-        auto* avisoTarjetas = new QLabel(
-            T(QStringLiteral(
-                "La vista en tarjetas está preparada, pero su representación todavía no está implementada.")),
-            paginaTarjetas);
-        avisoTarjetas->setObjectName(QStringLiteral("EstadoPlaceholderTarjetasListaAnime"));
-        avisoTarjetas->setWordWrap(true);
-        avisoTarjetas->setAlignment(Qt::AlignCenter);
-        disposicionTarjetas->addStretch();
-        disposicionTarjetas->addWidget(avisoTarjetas);
-        disposicionTarjetas->addStretch();
+        disposicionTarjetas->setContentsMargins(6, 6, 6, 6);
+
+        auto* scrollTarjetas = new QScrollArea(paginaTarjetas);
+        scrollTarjetas->setObjectName(QStringLiteral("ScrollTarjetasListaAnime"));
+        scrollTarjetas->setWidgetResizable(true);
+        scrollTarjetas->setFrameShape(QFrame::NoFrame);
+
+        auto* contenidoTarjetas = new QWidget(scrollTarjetas);
+        auto* disposicionContenidoTarjetas = new QVBoxLayout(contenidoTarjetas);
+        disposicionContenidoTarjetas->setContentsMargins(8, 8, 8, 8);
+        disposicionContenidoTarjetas->setSpacing(12);
+
+        estadoVacioTarjetasListaAnime_ =
+            new QLabel(T(QStringLiteral("No hay títulos que mostrar con el filtro actual.")), contenidoTarjetas);
+        estadoVacioTarjetasListaAnime_->setObjectName(QStringLiteral("EstadoVacioTarjetasListaAnime"));
+        estadoVacioTarjetasListaAnime_->setAlignment(Qt::AlignCenter);
+        estadoVacioTarjetasListaAnime_->setWordWrap(true);
+        estadoVacioTarjetasListaAnime_->setMinimumHeight(140);
+
+        contenedorTarjetasListaAnime_ = new QWidget(contenidoTarjetas);
+        contenedorTarjetasListaAnime_->setObjectName(QStringLiteral("ContenedorTarjetasListaAnime"));
+        disposicionTarjetasListaAnime_ = new QGridLayout(contenedorTarjetasListaAnime_);
+        disposicionTarjetasListaAnime_->setObjectName(QStringLiteral("DistribucionTarjetasListaAnime"));
+        disposicionTarjetasListaAnime_->setContentsMargins(0, 0, 0, 0);
+        disposicionTarjetasListaAnime_->setHorizontalSpacing(12);
+        disposicionTarjetasListaAnime_->setVerticalSpacing(12);
+        for (int columna = 0; columna < 3; ++columna)
+            disposicionTarjetasListaAnime_->setColumnStretch(columna, 1);
+
+        disposicionContenidoTarjetas->addWidget(estadoVacioTarjetasListaAnime_);
+        disposicionContenidoTarjetas->addWidget(contenedorTarjetasListaAnime_);
+        disposicionContenidoTarjetas->addStretch();
+        scrollTarjetas->setWidget(contenidoTarjetas);
+        disposicionTarjetas->addWidget(scrollTarjetas, 1);
         vistasLista->addWidget(paginaTarjetas);
         layout->addWidget(vistasLista, 1);
 
@@ -2798,6 +2822,71 @@ namespace Aplicacion
         }
 
         tablaListaAnime_->setUpdatesEnabled(true);
+
+        if (disposicionTarjetasListaAnime_ && contenedorTarjetasListaAnime_ && estadoVacioTarjetasListaAnime_)
+        {
+            while (QLayoutItem* elemento = disposicionTarjetasListaAnime_->takeAt(0))
+            {
+                if (QWidget* widget = elemento->widget()) delete widget;
+                delete elemento;
+            }
+
+            const bool sinResultados = entradasVisibles.isEmpty();
+            estadoVacioTarjetasListaAnime_->setVisible(sinResultados);
+            contenedorTarjetasListaAnime_->setVisible(!sinResultados);
+
+            for (qsizetype indice = 0; indice < entradasVisibles.size(); ++indice)
+            {
+                const Anime::EntradaListaAnime& entrada = *entradasVisibles.at(indice);
+                auto* tarjeta = new QFrame(contenedorTarjetasListaAnime_);
+                tarjeta->setObjectName(QStringLiteral("TarjetaAnimeLista"));
+                tarjeta->setProperty("themed", true);
+                tarjeta->setMinimumHeight(132);
+
+                auto* disposicionTarjeta = new QVBoxLayout(tarjeta);
+                disposicionTarjeta->setContentsMargins(14, 12, 14, 12);
+                disposicionTarjeta->setSpacing(6);
+
+                auto* tituloTarjeta = new QLabel(entrada.titulo, tarjeta);
+                tituloTarjeta->setObjectName(QStringLiteral("TituloTarjetaAnimeLista"));
+                tituloTarjeta->setWordWrap(true);
+
+                auto* estadoTarjeta = new QLabel(NombreEstado(static_cast<int>(entrada.estado)), tarjeta);
+                estadoTarjeta->setObjectName(QStringLiteral("EstadoTarjetaAnimeLista"));
+
+                const QString episodiosTotales =
+                    entrada.episodiosTotales > 0 ? QString::number(entrada.episodiosTotales) : QStringLiteral("?");
+                auto* progresoTarjeta = new QLabel(
+                    T(QStringLiteral("%1 / %2 episodios")).arg(entrada.episodiosVistos).arg(episodiosTotales), tarjeta);
+                progresoTarjeta->setObjectName(QStringLiteral("DetalleTarjetaAnimeLista"));
+
+                const QString puntuacion = entrada.puntuacion >= 0
+                    ? QStringLiteral("%1 / 10").arg(entrada.puntuacion)
+                    : T(QStringLiteral("Sin puntuar"));
+                auto* puntuacionTarjeta =
+                    new QLabel(T(QStringLiteral("Puntuación: %1")).arg(puntuacion), tarjeta);
+                puntuacionTarjeta->setObjectName(QStringLiteral("DetalleTarjetaAnimeLista"));
+
+                const QString fechaActualizacion = entrada.ultimaActualizacion.isValid()
+                    ? entrada.ultimaActualizacion.toLocalTime().toString(QStringLiteral("dd/MM/yyyy"))
+                    : QStringLiteral("—");
+                auto* actualizacionTarjeta =
+                    new QLabel(T(QStringLiteral("Actualizado: %1")).arg(fechaActualizacion), tarjeta);
+                actualizacionTarjeta->setObjectName(QStringLiteral("DetalleTarjetaAnimeLista"));
+
+                disposicionTarjeta->addWidget(tituloTarjeta);
+                disposicionTarjeta->addWidget(estadoTarjeta);
+                disposicionTarjeta->addWidget(progresoTarjeta);
+                disposicionTarjeta->addWidget(puntuacionTarjeta);
+                disposicionTarjeta->addWidget(actualizacionTarjeta);
+                disposicionTarjeta->addStretch();
+
+                const int fila = static_cast<int>(indice / 3);
+                const int columna = static_cast<int>(indice % 3);
+                disposicionTarjetasListaAnime_->addWidget(tarjeta, fila, columna);
+            }
+        }
+
         if (!seleccion.isEmpty())
         {
             for (int fila = 0; fila < tablaListaAnime_->rowCount(); ++fila)
