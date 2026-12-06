@@ -85,19 +85,16 @@ namespace Multimedia
 
     bool HistorialMultimedia::Eliminar(const qsizetype indice, QString* error)
     {
-        if (error)
-            error->clear();
+        if (error) error->clear();
         if (indice < 0 || indice >= entradas_.size())
         {
-            if (error)
-                *error = QStringLiteral("La detección seleccionada ya no existe en el historial.");
+            if (error) *error = QStringLiteral("La detección seleccionada ya no existe en el historial.");
             return false;
         }
 
         QVector<EntradaHistorialMultimedia> nuevasEntradas = entradas_;
         nuevasEntradas.removeAt(indice);
-        if (!Guardar(nuevasEntradas, error))
-            return false;
+        if (!Guardar(nuevasEntradas, error)) return false;
 
         entradas_ = std::move(nuevasEntradas);
         return true;
