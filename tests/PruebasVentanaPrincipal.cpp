@@ -217,8 +217,7 @@ int main(int argc, char* argv[])
                 accionVistaTarjetas && accionVistaTarjetas->isEnabled() && exportarMarkdown &&
                 exportarMarkdown->isEnabled() && exportarXml && exportarXml->isEnabled() && abrirMonitorReproduccion &&
                 tablaListaAnime && tablaListaAnime->property("themed").toBool() && filtroListaAnime && agregarAnime &&
-                editarAnime && eliminarAnime &&
-                barraPaginaLista->layout()->contentsMargins() == QMargins(16, 8, 16, 8),
+                editarAnime && eliminarAnime && barraPaginaLista->layout()->contentsMargins() == QMargins(16, 8, 16, 8),
             "Reproducir la barra contextual de Taiga y construir las vistas de lista y tarjetas");
         bool contieneDeteccionPreparada = false;
         if (tablaHistorial)
