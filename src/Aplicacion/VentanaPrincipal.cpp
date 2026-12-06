@@ -7,6 +7,7 @@
 #include <QAbstractItemView>
 #include <QAction>
 #include <QActionGroup>
+#include <QActionGroup>
 #include <QBuffer>
 #include <QCloseEvent>
 #include <QComboBox>
@@ -135,6 +136,7 @@ namespace
     constexpr int RolBusquedaTemporada = Qt::UserRole + 3;
     constexpr int RolBusquedaFormato = Qt::UserRole + 4;
     constexpr int RolBusquedaEstado = Qt::UserRole + 5;
+    constexpr int RolBusquedaPuntuacion = Qt::UserRole + 6;
 
     constexpr auto ClavePagina = "Interfaz/VentanaPrincipal/Pagina";
     constexpr auto ClaveEstado = "Interfaz/VentanaPrincipal/EstadoLista";
@@ -1065,22 +1067,64 @@ namespace Aplicacion
         barraAcciones->setIconSize(QSize(18, 18));
         barraAcciones->setMovable(false);
         barraAcciones->setFloatable(false);
-        barraAcciones->addWidget(CrearBotonMenu(T(QStringLiteral("Ordenar")),
-                                                QStringLiteral("OrdenarBusqueda"),
-                                                {T(QStringLiteral("Título")),
-                                                 T(QStringLiteral("Popularidad")),
-                                                 T(QStringLiteral("Puntuación")),
-                                                 T(QStringLiteral("Fecha de inicio"))},
-                                                barraSuperior));
-        barraAcciones->addWidget(CrearBotonMenu(T(QStringLiteral("Vista")),
-                                                QStringLiteral("VistaBusqueda"),
-                                                {T(QStringLiteral("Lista")), T(QStringLiteral("Tarjetas"))},
-                                                barraSuperior));
-        barraAcciones->addWidget(
-            CrearBotonMenu(T(QStringLiteral("Más")),
-                           QStringLiteral("MasBusqueda"),
-                           {T(QStringLiteral("Ocultar contenido adulto")), T(QStringLiteral("Restablecer filtros"))},
-                           barraSuperior));
+        auto* botonOrdenar = CrearBotonMenu(
+            QStringLiteral("Ordenar"), QStringLiteral("OrdenarBusqueda"), {}, barraSuperior);
+        auto* menuOrdenar = botonOrdenar->menu();
+        menuOrdenar->clear();
+        _grupoOrdenBusqueda_ = new QActionGroup(this);
+        _grupoOrdenBusqueda_->setExclusive(true);
+
+        const auto agregarOrden = [this, menuOrdenar](const QString& texto,
+                                                       const QString& nombre,
+                                                       const int columna,
+                                                       const bool descendente)
+        {
+            auto* accion = menuOrdenar->addAction(T(texto));
+            accion->setObjectName(nombre);
+            accion->setCheckable(true);
+            _grupoOrdenBusqueda_->addAction(accion);
+            connect(accion, &QAction::triggered, this,
+                    [this, columna, descendente]() { OrdenarResultadosBusqueda(columna, descendente); });
+            return accion;
+        };
+        agregarOrden(QStringLiteral("Título"), QStringLiteral("OrdenBusquedaTitulo"), 0, false)->setChecked(true);
+        agregarOrden(QStringLiteral("Episodios"), QStringLiteral("OrdenBusquedaEpisodios"), 3, true);
+        agregarOrden(QStringLiteral("Puntuación"), QStringLiteral("OrdenBusquedaPuntuacion"), 4, true);
+        agregarOrden(QStringLiteral("Fecha de inicio"), QStringLiteral("OrdenBusquedaFecha"), 2, true);
+        barraAcciones->addWidget(botonOrdenar);
+
+        auto* botonVista = CrearBotonMenu(
+            QStringLiteral("Vista"), QStringLiteral("VistaBusqueda"), {}, barraSuperior);
+        botonVista->menu()->clear();
+        _grupoVistaBusqueda_ = new QActionGroup(this);
+        _grupoVistaBusqueda_->setExclusive(true);
+        const auto agregarVista = [this, botonVista](const QString& texto,
+                                                     const QString& nombre,
+                                                     const int indice)
+        {
+            auto* accion = botonVista->menu()->addAction(T(texto));
+            accion->setObjectName(nombre);
+            accion->setCheckable(true);
+            _grupoVistaBusqueda_->addAction(accion);
+            connect(accion, &QAction::triggered, this, [this, indice]() { CambiarVistaBusqueda(indice); });
+            return accion;
+        };
+        agregarVista(QStringLiteral("Lista"), QStringLiteral("VistaBusquedaLista"), 0)->setChecked(true);
+        agregarVista(QStringLiteral("Tarjetas"), QStringLiteral("VistaBusquedaTarjetas"), 1);
+        barraAcciones->addWidget(botonVista);
+
+        auto* botonMas = CrearBotonMenu(QStringLiteral("Más"), QStringLiteral("MasBusqueda"), {}, barraSuperior);
+        botonMas->menu()->clear();
+        auto* ocultarAdulto = botonMas->menu()->addAction(T(QStringLiteral("Ocultar contenido adulto")));
+        ocultarAdulto->setObjectName(QStringLiteral("OcultarContenidoAdultoBusqueda"));
+        ocultarAdulto->setCheckable(true);
+        ocultarAdulto->setEnabled(false);
+        ocultarAdulto->setToolTip(T(QStringLiteral(
+            "AniList no proporciona esta clasificación en los resultados que recibe Vesta.")));
+        auto* restablecerFiltros = botonMas->menu()->addAction(T(QStringLiteral("Restablecer filtros")));
+        restablecerFiltros->setObjectName(QStringLiteral("RestablecerFiltrosBusqueda"));
+        connect(restablecerFiltros, &QAction::triggered, this, &VentanaPrincipal::RestablecerFiltrosBusqueda);
+        barraAcciones->addWidget(botonMas);
         disposicionBarra->addStretch();
         disposicionBarra->addWidget(barraAcciones);
         exterior->addWidget(barraSuperior);
@@ -1116,7 +1160,49 @@ namespace Aplicacion
                                                T(QStringLiteral("Puntuación")),
                                                T(QStringLiteral("Estado"))},
                                               contenido);
-        layout->addWidget(_tablaResultadosBusqueda, 1);
+        _vistasResultadosBusqueda_ = new QStackedWidget(contenido);
+        _vistasResultadosBusqueda_->setObjectName(QStringLiteral("VistasResultadosBusqueda"));
+        _vistasResultadosBusqueda_->addWidget(_tablaResultadosBusqueda);
+
+        auto* paginaTarjetas = new QWidget(_vistasResultadosBusqueda_);
+        paginaTarjetas->setObjectName(QStringLiteral("VistaTarjetasBusqueda"));
+        auto* disposicionPaginaTarjetas = new QVBoxLayout(paginaTarjetas);
+        disposicionPaginaTarjetas->setContentsMargins(6, 6, 6, 6);
+
+        auto* scrollTarjetas = new QScrollArea(paginaTarjetas);
+        scrollTarjetas->setObjectName(QStringLiteral("ScrollTarjetasBusqueda"));
+        scrollTarjetas->setWidgetResizable(true);
+        scrollTarjetas->setFrameShape(QFrame::NoFrame);
+
+        auto* contenidoTarjetas = new QWidget(scrollTarjetas);
+        auto* disposicionContenidoTarjetas = new QVBoxLayout(contenidoTarjetas);
+        disposicionContenidoTarjetas->setContentsMargins(8, 8, 8, 8);
+        disposicionContenidoTarjetas->setSpacing(12);
+
+        _estadoVacioTarjetasBusqueda_ =
+            new QLabel(T(QStringLiteral("Los resultados en tarjetas aparecerán aquí.")), contenidoTarjetas);
+        _estadoVacioTarjetasBusqueda_->setObjectName(QStringLiteral("EstadoVacioTarjetasBusqueda"));
+        _estadoVacioTarjetasBusqueda_->setWordWrap(true);
+        _estadoVacioTarjetasBusqueda_->setAlignment(Qt::AlignCenter);
+        _estadoVacioTarjetasBusqueda_->setMinimumHeight(140);
+
+        _contenedorTarjetasBusqueda_ = new QWidget(contenidoTarjetas);
+        _contenedorTarjetasBusqueda_->setObjectName(QStringLiteral("ContenedorTarjetasBusqueda"));
+        _disposicionTarjetasBusqueda_ = new QGridLayout(_contenedorTarjetasBusqueda_);
+        _disposicionTarjetasBusqueda_->setObjectName(QStringLiteral("DistribucionTarjetasBusqueda"));
+        _disposicionTarjetasBusqueda_->setContentsMargins(0, 0, 0, 0);
+        _disposicionTarjetasBusqueda_->setHorizontalSpacing(12);
+        _disposicionTarjetasBusqueda_->setVerticalSpacing(12);
+        for (int columna = 0; columna < 3; ++columna)
+            _disposicionTarjetasBusqueda_->setColumnStretch(columna, 1);
+
+        disposicionContenidoTarjetas->addWidget(_estadoVacioTarjetasBusqueda_);
+        disposicionContenidoTarjetas->addWidget(_contenedorTarjetasBusqueda_);
+        disposicionContenidoTarjetas->addStretch();
+        scrollTarjetas->setWidget(contenidoTarjetas);
+        disposicionPaginaTarjetas->addWidget(scrollTarjetas, 1);
+        _vistasResultadosBusqueda_->addWidget(paginaTarjetas);
+        layout->addWidget(_vistasResultadosBusqueda_, 1);
         exterior->addWidget(contenido, 1);
 
         connect(
@@ -2290,6 +2376,7 @@ namespace Aplicacion
             _tablaResultadosBusqueda->setUpdatesEnabled(true);
         }
         ActualizarFiltrosBusqueda({});
+        AplicarFiltrosBusqueda();
         if (_etiquetaEstadoBusqueda)
             _etiquetaEstadoBusqueda->setText(T(QStringLiteral("Buscando en el catálogo de AniList...")));
         ActualizarAccionesBusqueda();
@@ -2313,6 +2400,7 @@ namespace Aplicacion
             _etiquetaEstadoBusqueda->setText(error);
             _tablaResultadosBusqueda->setUpdatesEnabled(true);
             ActualizarFiltrosBusqueda({});
+            ActualizarTarjetasBusqueda();
             ActualizarAccionesBusqueda();
             return;
         }
@@ -2329,6 +2417,7 @@ namespace Aplicacion
             titulo->setData(RolBusquedaTemporada, resultado.temporada);
             titulo->setData(RolBusquedaFormato, resultado.formato);
             titulo->setData(RolBusquedaEstado, resultado.estado);
+            titulo->setData(RolBusquedaPuntuacion, resultado.puntuacionMedia);
             _tablaResultadosBusqueda->setItem(fila, 0, titulo);
 
             auto* formato = new QTableWidgetItem(NombreFormatoAniList(resultado.formato));
@@ -2358,7 +2447,7 @@ namespace Aplicacion
 
         _consultaBusqueda_ = consulta;
         ActualizarFiltrosBusqueda(resultados);
-        AplicarFiltrosBusqueda();
+        OrdenarResultadosBusqueda(_columnaOrdenBusqueda_, _ordenDescendenteBusqueda_);
     }
 
     void VentanaPrincipal::AgregarResultadoBusqueda()
@@ -2554,6 +2643,7 @@ namespace Aplicacion
                                                      .arg(cantidadTotal)
                                                      .arg(_consultaBusqueda_));
         }
+        ActualizarTarjetasBusqueda();
         ActualizarAccionesBusqueda();
     }
 
@@ -2574,6 +2664,226 @@ namespace Aplicacion
         _botonAgregarResultadoBusqueda->setEnabled(disponible);
         _botonAgregarResultadoBusqueda->setText(duplicado ? T(QStringLiteral("Ya está en tu lista"))
                                                           : T(QStringLiteral("Añadir a mi lista")));
+
+        if (_contenedorTarjetasBusqueda_)
+        {
+            const auto tarjetas = _contenedorTarjetasBusqueda_->findChildren<QPushButton*>(
+                QStringLiteral("TarjetaResultadoBusqueda"));
+            for (QPushButton* tarjeta : tarjetas)
+                tarjeta->setChecked(tarjeta->property("filaResultado").toInt() == fila);
+        }
+    }
+
+    void VentanaPrincipal::ActualizarTarjetasBusqueda()
+    {
+        if (!_tablaResultadosBusqueda || !_disposicionTarjetasBusqueda_ || !_contenedorTarjetasBusqueda_ ||
+            !_estadoVacioTarjetasBusqueda_)
+            return;
+
+        while (QLayoutItem* elemento = _disposicionTarjetasBusqueda_->takeAt(0))
+        {
+            if (QWidget* widget = elemento->widget()) delete widget;
+            delete elemento;
+        }
+
+        int cantidadVisible = 0;
+        for (int fila = 0; fila < _tablaResultadosBusqueda->rowCount(); ++fila)
+        {
+            if (_tablaResultadosBusqueda->isRowHidden(fila)) continue;
+            const auto* titulo = _tablaResultadosBusqueda->item(fila, 0);
+            if (!titulo) continue;
+
+            const QString tipo = _tablaResultadosBusqueda->item(fila, 1)
+                ? _tablaResultadosBusqueda->item(fila, 1)->text() : QStringLiteral("—");
+            const QString temporada = _tablaResultadosBusqueda->item(fila, 2)
+                ? _tablaResultadosBusqueda->item(fila, 2)->text() : QStringLiteral("—");
+            const QString episodios = _tablaResultadosBusqueda->item(fila, 3)
+                ? _tablaResultadosBusqueda->item(fila, 3)->text() : QStringLiteral("—");
+            const QString puntuacion = _tablaResultadosBusqueda->item(fila, 4)
+                ? _tablaResultadosBusqueda->item(fila, 4)->text() : QStringLiteral("—");
+            const QString estado = _tablaResultadosBusqueda->item(fila, 5)
+                ? _tablaResultadosBusqueda->item(fila, 5)->text() : QStringLiteral("—");
+
+            auto* tarjeta = new QPushButton(_contenedorTarjetasBusqueda_);
+            tarjeta->setObjectName(QStringLiteral("TarjetaResultadoBusqueda"));
+            tarjeta->setCheckable(true);
+            tarjeta->setProperty("filaResultado", fila);
+            tarjeta->setMinimumHeight(142);
+            tarjeta->setToolTip(QStringLiteral("%1\n%2 · %3\n%4 episodios · %5\n%6")
+                                    .arg(titulo->text(), tipo, temporada, episodios, puntuacion, estado));
+            tarjeta->setAccessibleName(titulo->text());
+            tarjeta->setAccessibleDescription(QStringLiteral("%1, %2, %3 episodios, %4, %5")
+                                                  .arg(tipo, temporada, episodios, puntuacion, estado));
+
+            auto* disposicionTarjeta = new QVBoxLayout(tarjeta);
+            disposicionTarjeta->setContentsMargins(14, 12, 14, 12);
+            disposicionTarjeta->setSpacing(6);
+
+            auto* tituloTarjeta = new QLabel(titulo->text(), tarjeta);
+            tituloTarjeta->setObjectName(QStringLiteral("TituloTarjetaResultadoBusqueda"));
+            tituloTarjeta->setWordWrap(true);
+            auto* datosTarjeta = new QLabel(QStringLiteral("%1 · %2").arg(tipo, temporada), tarjeta);
+            datosTarjeta->setObjectName(QStringLiteral("DatosTarjetaResultadoBusqueda"));
+            datosTarjeta->setWordWrap(true);
+            auto* resumenTarjeta = new QLabel(
+                T(QStringLiteral("Episodios: %1 · Puntuación: %2")).arg(episodios, puntuacion), tarjeta);
+            resumenTarjeta->setObjectName(QStringLiteral("DatosTarjetaResultadoBusqueda"));
+            resumenTarjeta->setWordWrap(true);
+            auto* estadoTarjeta = new QLabel(estado, tarjeta);
+            estadoTarjeta->setObjectName(QStringLiteral("EstadoTarjetaResultadoBusqueda"));
+            estadoTarjeta->setWordWrap(true);
+
+            disposicionTarjeta->addWidget(tituloTarjeta);
+            disposicionTarjeta->addWidget(datosTarjeta);
+            disposicionTarjeta->addWidget(resumenTarjeta);
+            disposicionTarjeta->addWidget(estadoTarjeta);
+            disposicionTarjeta->addStretch();
+
+            const int indice = cantidadVisible++;
+            _disposicionTarjetasBusqueda_->addWidget(tarjeta, indice / 3, indice % 3);
+            connect(tarjeta, &QPushButton::clicked, this, [this, fila]()
+            {
+                if (_tablaResultadosBusqueda && fila < _tablaResultadosBusqueda->rowCount())
+                    _tablaResultadosBusqueda->setCurrentCell(fila, 0);
+                ActualizarAccionesBusqueda();
+            });
+        }
+
+        _contenedorTarjetasBusqueda_->setVisible(cantidadVisible > 0);
+        _estadoVacioTarjetasBusqueda_->setVisible(cantidadVisible == 0);
+        if (cantidadVisible == 0)
+        {
+            _estadoVacioTarjetasBusqueda_->setText(
+                _tablaResultadosBusqueda->rowCount() == 0
+                    ? T(QStringLiteral("Los resultados en tarjetas aparecerán aquí."))
+                    : T(QStringLiteral("No hay resultados que coincidan con los filtros actuales.")));
+        }
+    }
+
+    void VentanaPrincipal::OrdenarResultadosBusqueda(const int columna, const bool descendente)
+    {
+        if (!_tablaResultadosBusqueda) return;
+
+        struct FilaOrdenada
+        {
+            QVector<QTableWidgetItem*> celdas;
+            bool oculta{};
+            QString titulo;
+            QString tipo;
+            QString estado;
+            int fecha{};
+            int episodios{};
+            int puntuacion{-1};
+        };
+
+        const int filaSeleccionada = _tablaResultadosBusqueda->currentRow();
+        const int idSeleccionado = filaSeleccionada >= 0 && _tablaResultadosBusqueda->item(filaSeleccionada, 0)
+            ? _tablaResultadosBusqueda->item(filaSeleccionada, 0)->data(Qt::UserRole).toInt() : 0;
+        QVector<FilaOrdenada> filas;
+        filas.reserve(_tablaResultadosBusqueda->rowCount());
+
+        for (int fila = 0; fila < _tablaResultadosBusqueda->rowCount(); ++fila)
+        {
+            FilaOrdenada entrada;
+            entrada.oculta = _tablaResultadosBusqueda->isRowHidden(fila);
+            auto* elementoTitulo = _tablaResultadosBusqueda->item(fila, 0);
+            if (elementoTitulo)
+            {
+                entrada.titulo = elementoTitulo->text().toCaseFolded();
+                entrada.tipo = elementoTitulo->data(RolBusquedaFormato).toString();
+                entrada.estado = elementoTitulo->data(RolBusquedaEstado).toString();
+                const QString temporada = elementoTitulo->data(RolBusquedaTemporada).toString();
+                int ordenTemporada = 0;
+                if (temporada == QStringLiteral("WINTER")) ordenTemporada = 1;
+                else if (temporada == QStringLiteral("SPRING")) ordenTemporada = 2;
+                else if (temporada == QStringLiteral("SUMMER")) ordenTemporada = 3;
+                else if (temporada == QStringLiteral("FALL")) ordenTemporada = 4;
+                entrada.fecha = elementoTitulo->data(RolBusquedaAnio).toInt() * 10 + ordenTemporada;
+                entrada.episodios = elementoTitulo->data(Qt::UserRole + 1).toInt();
+                entrada.puntuacion = elementoTitulo->data(RolBusquedaPuntuacion).toInt();
+            }
+            entrada.celdas.reserve(_tablaResultadosBusqueda->columnCount());
+            for (int columnaActual = 0; columnaActual < _tablaResultadosBusqueda->columnCount(); ++columnaActual)
+                entrada.celdas.append(_tablaResultadosBusqueda->takeItem(fila, columnaActual));
+            filas.append(std::move(entrada));
+        }
+
+        const auto comparar = [columna](const FilaOrdenada& izquierda, const FilaOrdenada& derecha)
+        {
+            switch (columna)
+            {
+            case 1: return QString::compare(izquierda.tipo, derecha.tipo, Qt::CaseInsensitive);
+            case 2: return izquierda.fecha < derecha.fecha ? -1 : izquierda.fecha > derecha.fecha ? 1 : 0;
+            case 3: return izquierda.episodios < derecha.episodios ? -1 :
+                           izquierda.episodios > derecha.episodios ? 1 : 0;
+            case 4: return izquierda.puntuacion < derecha.puntuacion ? -1 :
+                           izquierda.puntuacion > derecha.puntuacion ? 1 : 0;
+            case 5: return QString::compare(izquierda.estado, derecha.estado, Qt::CaseInsensitive);
+            default: return QString::compare(izquierda.titulo, derecha.titulo, Qt::CaseInsensitive);
+            }
+        };
+
+        std::stable_sort(filas.begin(), filas.end(), [&](const FilaOrdenada& izquierda, const FilaOrdenada& derecha)
+        {
+            const int resultado = comparar(izquierda, derecha);
+            return descendente ? resultado > 0 : resultado < 0;
+        });
+
+        _tablaResultadosBusqueda_->setUpdatesEnabled(false);
+        _tablaResultadosBusqueda_->setRowCount(0);
+        for (int indice = 0; indice < filas.size(); ++indice)
+        {
+            _tablaResultadosBusqueda_->insertRow(indice);
+            for (int columnaActual = 0; columnaActual < filas.at(indice).celdas.size(); ++columnaActual)
+                _tablaResultadosBusqueda_->setItem(indice, columnaActual, filas.at(indice).celdas.at(columnaActual));
+            _tablaResultadosBusqueda_->setRowHidden(indice, filas.at(indice).oculta);
+        }
+        _tablaResultadosBusqueda_->setUpdatesEnabled(true);
+
+        _columnaOrdenBusqueda_ = columna;
+        _ordenDescendenteBusqueda_ = descendente;
+        if (idSeleccionado > 0)
+        {
+            for (int fila = 0; fila < _tablaResultadosBusqueda_->rowCount(); ++fila)
+            {
+                const auto* titulo = _tablaResultadosBusqueda_->item(fila, 0);
+                if (titulo && titulo->data(Qt::UserRole).toInt() == idSeleccionado)
+                {
+                    if (!_tablaResultadosBusqueda_->isRowHidden(fila))
+                        _tablaResultadosBusqueda_->setCurrentCell(fila, 0);
+                    break;
+                }
+            }
+        }
+
+        AplicarFiltrosBusqueda();
+        if (_grupoOrdenBusqueda_)
+        {
+            for (QAction* accion : _grupoOrdenBusqueda_->actions())
+            {
+                const int accionColumna = accion->objectName() == QStringLiteral("OrdenBusquedaTitulo") ? 0
+                    : accion->objectName() == QStringLiteral("OrdenBusquedaEpisodios") ? 3
+                    : accion->objectName() == QStringLiteral("OrdenBusquedaPuntuacion") ? 4 : 2;
+                accion->setChecked(accionColumna == columna);
+            }
+        }
+    }
+
+    void VentanaPrincipal::CambiarVistaBusqueda(const int vista)
+    {
+        if (!_vistasResultadosBusqueda_) return;
+        _vistasResultadosBusqueda_->setCurrentIndex(vista == 1 ? 1 : 0);
+        ActualizarAccionesBusqueda();
+    }
+
+    void VentanaPrincipal::RestablecerFiltrosBusqueda()
+    {
+        for (QComboBox* filtro : {_filtroAnioBusqueda_, _filtroTemporadaBusqueda_, _filtroTipoBusqueda_,
+                                  _filtroEstadoBusqueda_, _filtroListaBusqueda_})
+        {
+            if (filtro) filtro->setCurrentIndex(0);
+        }
+        OrdenarResultadosBusqueda(0, false);
     }
 
     void VentanaPrincipal::AgregarAnimeLista()
