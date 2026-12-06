@@ -164,18 +164,41 @@ int main(int argc, char* argv[])
     correcto &= Comprobar(opciones && opciones->verticalHeader()->isHidden(),
         "Ocultar los encabezados verticales de la tabla de opciones avanzadas");
     auto* ordenLista = dialogo.findChild<QComboBox*>(QStringLiteral("OrdenListaAnime"));
-    auto* directorioDescargas = dialogo.findChild<QLineEdit*>(QStringLiteral("DirectorioDescargasTorrents"));
-    auto* descargasSimultaneas = dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteDescargasSimultaneas"));
-    auto* incluirTorrents = dialogo.findChild<QLineEdit*>(QStringLiteral("IncluirTorrents"));
-    auto* semillasTorrents = dialogo.findChild<QSpinBox*>(QStringLiteral("SemillasMinimasTorrents"));
-    auto* seleccionarCliente = dialogo.findChild<QPushButton*>(QStringLiteral("SeleccionarClienteBitTorrent"));
+    auto* vistaLista = dialogo.findChild<QComboBox*>(QStringLiteral("VistaListaAnime"));
+    auto* mostrarPortadas = dialogo.findChild<QCheckBox*>(QStringLiteral("MostrarPortadasListaAnime"));
+    auto* mostrarProgreso = dialogo.findChild<QCheckBox*>(QStringLiteral("MostrarProgresoListaAnime"));
     correcto &= Comprobar(ordenLista && !ordenLista->isEnabled() &&
+                              vistaLista && !vistaLista->isEnabled() &&
+                              mostrarPortadas && !mostrarPortadas->isEnabled() &&
+                              mostrarProgreso && !mostrarProgreso->isEnabled(),
+                          "Crear los controles pendientes de presentación de la lista de anime");
+
+    auto* estadoTorrents = dialogo.findChild<QLabel*>(QStringLiteral("EstadoPendienteTorrentsConfiguracion"));
+    auto* clienteTorrents = dialogo.findChild<QComboBox*>(QStringLiteral("ClienteBitTorrent"));
+    auto* directorioDescargas = dialogo.findChild<QLineEdit*>(QStringLiteral("DirectorioDescargasTorrents"));
+    auto* seleccionarCliente = dialogo.findChild<QPushButton*>(QStringLiteral("SeleccionarClienteBitTorrent"));
+    correcto &= Comprobar(estadoTorrents && clienteTorrents && !clienteTorrents->isEnabled() &&
                               directorioDescargas && !directorioDescargas->isEnabled() &&
-                              descargasSimultaneas && !descargasSimultaneas->isEnabled() &&
-                              incluirTorrents && !incluirTorrents->isEnabled() &&
-                              semillasTorrents && !semillasTorrents->isEnabled() &&
                               seleccionarCliente && !seleccionarCliente->isEnabled(),
-                          "Mostrar controles de Lista y Torrents como placeholders sin acciones activas");
+                          "Crear el panel de cliente BitTorrent como placeholder");
+
+    auto* descargasSimultaneas = dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteDescargasSimultaneas"));
+    auto* velocidadDescarga = dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteVelocidadDescargaTorrents"));
+    auto* velocidadSubida = dialogo.findChild<QSpinBox*>(QStringLiteral("LimiteVelocidadSubidaTorrents"));
+    correcto &= Comprobar(descargasSimultaneas && !descargasSimultaneas->isEnabled() &&
+                              velocidadDescarga && !velocidadDescarga->isEnabled() &&
+                              velocidadSubida && !velocidadSubida->isEnabled(),
+                          "Crear los límites de transferencia como placeholders");
+
+    auto* incluirTorrents = dialogo.findChild<QLineEdit*>(QStringLiteral("IncluirTorrents"));
+    auto* excluirTorrents = dialogo.findChild<QLineEdit*>(QStringLiteral("ExcluirTorrents"));
+    auto* semillasTorrents = dialogo.findChild<QSpinBox*>(QStringLiteral("SemillasMinimasTorrents"));
+    auto* gruposVerificados = dialogo.findChild<QCheckBox*>(QStringLiteral("PreferirGruposVerificadosTorrents"));
+    correcto &= Comprobar(incluirTorrents && !incluirTorrents->isEnabled() &&
+                              excluirTorrents && !excluirTorrents->isEnabled() &&
+                              semillasTorrents && !semillasTorrents->isEnabled() &&
+                              gruposVerificados && !gruposVerificados->isEnabled(),
+                          "Crear los filtros de búsqueda como placeholders");
     if (categorias)
     {
         const auto buscar = [](QTreeWidget* arbol, const QString& nombre)
