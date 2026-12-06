@@ -234,3 +234,31 @@ QLabel#EstadoTarjetaAnimeLista,
 QLabel#DetalleTarjetaAnimeLista {
     color: palette(mid);
 }
+
+/* Search result cards */
+QPushButton#TarjetaResultadoBusqueda {
+    border: 1px solid @border;
+    border-radius: 5px;
+    background-color: @background;
+    text-align: left;
+}
+
+QPushButton#TarjetaResultadoBusqueda:hover {
+    background-color: @itemHover;
+}
+
+QPushButton#TarjetaResultadoBusqueda:checked {
+    border-color: @progress;
+    background-color: @itemSelected;
+}
+
+QLabel#TituloTarjetaResultadoBusqueda {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+QLabel#DatosTarjetaResultadoBusqueda,
+QLabel#EstadoTarjetaResultadoBusqueda,
+QLabel#EstadoVacioTarjetasBusqueda {
+    color: palette(mid);
+}
