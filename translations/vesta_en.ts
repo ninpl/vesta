@@ -525,5 +525,10 @@ Your progress. Your space.</translation></message>
     <message><source>Reglas para localizar publicaciones y priorizar sus características.</source><translation>Rules for finding releases and prioritizing their characteristics.</translation></message>
     <message><source>Torrents / Descargas</source><translation>Torrents / Downloads</translation></message>
     <message><source>Torrents / Filtros</source><translation>Torrents / Filters</translation></message>
+    <message><source>No hay títulos que mostrar con el filtro actual.</source><translation>There are no titles to show with the current filter.</translation></message>
+    <message><source>%1 / %2 episodios</source><translation>%1 / %2 episodes</translation></message>
+    <message><source>Puntuación: %1</source><translation>Score: %1</translation></message>
+    <message><source>Sin puntuar</source><translation>Not rated</translation></message>
+    <message><source>Actualizado: %1</source><translation>Updated: %1</translation></message>
 </context>
 </TS>
