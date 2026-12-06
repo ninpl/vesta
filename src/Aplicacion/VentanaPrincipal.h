@@ -10,6 +10,7 @@
 
 namespace Base { class Configuracion; }
 class QAction;
+class QActionGroup;
 class QComboBox;
 class QCloseEvent;
 class QLabel;
@@ -73,6 +74,10 @@ namespace Aplicacion
                                       const QString& error);
         void AgregarResultadoBusqueda();
         void ActualizarAccionesBusqueda();
+        void ActualizarTarjetasBusqueda();
+        void OrdenarResultadosBusqueda(int columna, bool descendente);
+        void CambiarVistaBusqueda(int vista);
+        void RestablecerFiltrosBusqueda();
         void ActualizarFiltrosBusqueda(const QVector<Anime::ResultadoBusquedaAniList>& resultados);
         void AplicarFiltrosBusqueda();
         void EditarAnimeLista();
@@ -110,6 +115,14 @@ namespace Aplicacion
         QLineEdit* busquedaGlobal_{};
         QLabel* _etiquetaEstadoBusqueda{};
         QTableWidget* _tablaResultadosBusqueda{};
+        QStackedWidget* _vistasResultadosBusqueda_{};
+        QWidget* _contenedorTarjetasBusqueda_{};
+        QGridLayout* _disposicionTarjetasBusqueda_{};
+        QLabel* _estadoVacioTarjetasBusqueda_{};
+        QActionGroup* _grupoOrdenBusqueda_{};
+        QActionGroup* _grupoVistaBusqueda_{};
+        int _columnaOrdenBusqueda_{};
+        bool _ordenDescendenteBusqueda_{};
         QPushButton* _botonAgregarResultadoBusqueda{};
         QComboBox* _filtroAnioBusqueda_{};
         QComboBox* _filtroTemporadaBusqueda_{};
