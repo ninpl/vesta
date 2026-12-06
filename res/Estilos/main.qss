@@ -218,3 +218,19 @@ QLabel#AvatarPerfilAniList {
     font-size: 24px;
     font-weight: 700;
 }
+
+/* Anime list cards */
+QFrame#TarjetaAnimeLista {
+    border: 1px solid @border;
+    border-radius: 5px;
+}
+
+QLabel#TituloTarjetaAnimeLista {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+QLabel#EstadoTarjetaAnimeLista,
+QLabel#DetalleTarjetaAnimeLista {
+    color: palette(mid);
+}
