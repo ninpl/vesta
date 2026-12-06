@@ -145,9 +145,8 @@ int main(int argc, char* argv[])
         auto* contenidoVistasLista = ventana.findChild<QStackedWidget*>(QStringLiteral("ContenidoListaAnime"));
         auto* vistaTarjetasLista = ventana.findChild<QWidget*>(QStringLiteral("VistaTarjetasListaAnime"));
         auto* avisoTarjetasLista = ventana.findChild<QLabel*>(QStringLiteral("EstadoVacioTarjetasListaAnime"));
-        auto* tarjetasLista = paginaLista
-            ? paginaLista->findChildren<QFrame*>(QStringLiteral("TarjetaAnimeLista"))
-            : QList<QFrame*>{};
+        auto* tarjetasLista =
+            paginaLista ? paginaLista->findChildren<QFrame*>(QStringLiteral("TarjetaAnimeLista")) : QList<QFrame*>{};
         auto* accionVistaLista =
             vistaLista && vistaLista->menu()
                 ? vistaLista->menu()->findChild<QAction*>(QStringLiteral("AccionVistaListaAnimeLista"))
@@ -213,12 +212,12 @@ int main(int argc, char* argv[])
                 ordenarLista && ordenarLista->menu() && vistaLista && vistaLista->menu() && masLista &&
                 masLista->menu() && contenidoVistasLista && contenidoVistasLista->count() == 2 &&
                 contenidoVistasLista->currentIndex() == 0 && vistaTarjetasLista && avisoTarjetasLista &&
-                avisoTarjetasLista->isHidden() && tarjetasLista.size() == 5 &&
-                accionVistaLista && accionVistaLista->isEnabled() && accionVistaLista->isCheckable() &&
-                accionVistaLista->isChecked() && accionVistaTarjetas && accionVistaTarjetas->isEnabled() &&
-                exportarMarkdown && exportarMarkdown->isEnabled() && exportarXml && exportarXml->isEnabled() &&
-                abrirMonitorReproduccion && tablaListaAnime && tablaListaAnime->property("themed").toBool() &&
-                filtroListaAnime && agregarAnime && editarAnime && eliminarAnime &&
+                avisoTarjetasLista->isHidden() && tarjetasLista.size() == 5 && accionVistaLista &&
+                accionVistaLista->isEnabled() && accionVistaLista->isCheckable() && accionVistaLista->isChecked() &&
+                accionVistaTarjetas && accionVistaTarjetas->isEnabled() && exportarMarkdown &&
+                exportarMarkdown->isEnabled() && exportarXml && exportarXml->isEnabled() && abrirMonitorReproduccion &&
+                tablaListaAnime && tablaListaAnime->property("themed").toBool() && filtroListaAnime && agregarAnime &&
+                editarAnime && eliminarAnime &&
                 barraPaginaLista->layout()->contentsMargins() == QMargins(16, 8, 16, 8),
             "Reproducir la barra contextual de Taiga y construir las vistas de lista y tarjetas");
         bool contieneDeteccionPreparada = false;
@@ -235,14 +234,12 @@ int main(int argc, char* argv[])
             }
         }
         if (accionVistaTarjetas) accionVistaTarjetas->trigger();
-        correcto &= Comprobar(contenidoVistasLista && contenidoVistasLista->currentIndex() == 1 &&
-                                  paginaLista &&
+        correcto &= Comprobar(contenidoVistasLista && contenidoVistasLista->currentIndex() == 1 && paginaLista &&
                                   paginaLista->findChildren<QFrame*>(QStringLiteral("TarjetaAnimeLista")).size() == 5,
                               "Mostrar las tarjetas de anime con los datos de la lista personal");
         if (filtroListaAnime) filtroListaAnime->setText(QStringLiteral("Anime de prueba 0"));
-        const auto tarjetasFiltradas = paginaLista
-            ? paginaLista->findChildren<QFrame*>(QStringLiteral("TarjetaAnimeLista"))
-            : QList<QFrame*>{};
+        const auto tarjetasFiltradas =
+            paginaLista ? paginaLista->findChildren<QFrame*>(QStringLiteral("TarjetaAnimeLista")) : QList<QFrame*>{};
         bool tituloTarjetaFiltrada = false;
         for (const QFrame* tarjeta : tarjetasFiltradas)
         {
@@ -259,8 +256,7 @@ int main(int argc, char* argv[])
                               "Mostrar el estado vacío cuando ningún anime coincide con el filtro");
         if (filtroListaAnime) filtroListaAnime->setText(QString{});
         if (accionVistaLista) accionVistaLista->trigger();
-        correcto &= Comprobar(contenidoVistasLista && contenidoVistasLista->currentIndex() == 0 &&
-                                  paginaLista &&
+        correcto &= Comprobar(contenidoVistasLista && contenidoVistasLista->currentIndex() == 0 && paginaLista &&
                                   paginaLista->findChildren<QFrame*>(QStringLiteral("TarjetaAnimeLista")).size() == 5,
                               "Volver a la vista de lista conservando las tarjetas preparadas");
 
