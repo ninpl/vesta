@@ -109,6 +109,43 @@ int main(int argc, char* argv[])
         "Limitar el historial a 250 entradas y descartar primero las más antiguas"
     );
 
+    const QString contenidoEliminado = historial.Entradas().at(10).contenido;
+    correcto &= Comprobar(
+        !historial.Eliminar(-1, &error) && !error.isEmpty() &&
+        historial.Entradas().size() == Multimedia::HistorialMultimedia::MaximoEntradas,
+        "Rechazar índices negativos sin alterar el historial"
+    );
+    correcto &= Comprobar(
+        historial.Eliminar(10, &error) && error.isEmpty() &&
+        historial.Entradas().size() == Multimedia::HistorialMultimedia::MaximoEntradas - 1,
+        "Eliminar una detección concreta y conservar las restantes"
+    );
+    bool conservaOtrasEntradas = false;
+    bool conservaDeteccionEliminada = false;
+    for (const Multimedia::EntradaHistorialMultimedia& entrada : historial.Entradas())
+    {
+        conservaOtrasEntradas |= entrada.contenido == QStringLiteral("Elemento 254");
+        conservaDeteccionEliminada |= entrada.contenido == contenidoEliminado;
+    }
+    correcto &= Comprobar(conservaOtrasEntradas && !conservaDeteccionEliminada,
+        "Retirar únicamente la detección indicada");
+    {
+        Base::Configuracion configuracionRestaurada(archivoConfiguracion);
+        Multimedia::HistorialMultimedia restaurado(configuracionRestaurada);
+        bool apareceEliminada = false;
+        for (const Multimedia::EntradaHistorialMultimedia& entrada : restaurado.Entradas())
+            apareceEliminada |= entrada.contenido == contenidoEliminado;
+        correcto &= Comprobar(
+            restaurado.Entradas().size() == Multimedia::HistorialMultimedia::MaximoEntradas - 1 &&
+            !apareceEliminada,
+            "Persistir la eliminación individual al reconstruir el historial"
+        );
+    }
+    correcto &= Comprobar(
+        !historial.Eliminar(historial.Entradas().size(), &error) && !error.isEmpty(),
+        "Rechazar índices fuera del historial sin alterar sus entradas"
+    );
+
     correcto &= Comprobar(historial.Limpiar(&error) && historial.Entradas().isEmpty(),
         "Limpiar el historial y persistir el cambio");
     {
