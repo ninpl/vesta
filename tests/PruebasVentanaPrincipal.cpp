@@ -572,11 +572,30 @@ int main(int argc, char* argv[])
         auto* filtroTipo = ventana.findChild<QComboBox*>(QStringLiteral("FiltroTipoBusqueda"));
         auto* filtroEstado = ventana.findChild<QComboBox*>(QStringLiteral("FiltroEstadoBusqueda"));
         auto* filtroMiLista = ventana.findChild<QComboBox*>(QStringLiteral("FiltroListaBusqueda"));
+        auto* vistasResultados = ventana.findChild<QStackedWidget*>(QStringLiteral("VistasResultadosBusqueda"));
+        auto* vistaTarjetas = ventana.findChild<QWidget*>(QStringLiteral("VistaTarjetasBusqueda"));
+        auto* estadoVacioTarjetas = ventana.findChild<QLabel*>(QStringLiteral("EstadoVacioTarjetasBusqueda"));
+        auto* botonOrdenar = ventana.findChild<QToolButton*>(QStringLiteral("OrdenarBusqueda"));
+        auto* botonVista = ventana.findChild<QToolButton*>(QStringLiteral("VistaBusqueda"));
+        auto* botonMas = ventana.findChild<QToolButton*>(QStringLiteral("MasBusqueda"));
+        auto* accionOrdenFecha = ventana.findChild<QAction*>(QStringLiteral("OrdenBusquedaFecha"));
+        auto* accionOrdenTitulo = ventana.findChild<QAction*>(QStringLiteral("OrdenBusquedaTitulo"));
+        auto* accionVistaTarjetas = ventana.findChild<QAction*>(QStringLiteral("VistaBusquedaTarjetas"));
+        auto* accionVistaLista = ventana.findChild<QAction*>(QStringLiteral("VistaBusquedaLista"));
+        auto* accionRestablecer = ventana.findChild<QAction*>(QStringLiteral("RestablecerFiltrosBusqueda"));
+        auto* accionAdulto = ventana.findChild<QAction*>(QStringLiteral("OcultarContenidoAdultoBusqueda"));
         correcto &= Comprobar(tabla && agregar && filtroAnio && filtroTemporada && filtroTipo && filtroEstado &&
                                   filtroMiLista && !agregar->isEnabled() && !filtroAnio->isEnabled() &&
                                   !filtroTemporada->isEnabled() && !filtroTipo->isEnabled() &&
-                                  !filtroEstado->isEnabled() && !filtroMiLista->isEnabled(),
-                              "Crear los filtros de catálogo y mantenerlos inactivos hasta recibir resultados");
+                                  !filtroEstado->isEnabled() && !filtroMiLista->isEnabled() &&
+                                  vistasResultados && vistasResultados->count() == 2 && vistaTarjetas &&
+                                  estadoVacioTarjetas && botonOrdenar && botonOrdenar->menu() &&
+                                  botonVista && botonVista->menu() && botonMas && botonMas->menu() &&
+                                  accionOrdenFecha && accionOrdenTitulo && accionOrdenTitulo->isChecked() &&
+                                  accionVistaTarjetas && accionVistaLista && accionVistaLista->isChecked() &&
+                                  accionRestablecer && accionRestablecer->isEnabled() && accionAdulto &&
+                                  !accionAdulto->isEnabled(),
+                              "Crear filtros, vistas y menús contextuales de búsqueda con acciones disponibles");
         if (navegacion && tabla && agregar && filtroAnio && filtroTemporada && filtroTipo && filtroEstado &&
             filtroMiLista)
         {
@@ -637,6 +656,37 @@ int main(int argc, char* argv[])
             filtroEstado->setEnabled(true);
             filtroEstado->addItem(QStringLiteral("En emisión"), QStringLiteral("RELEASING"));
             filtroMiLista->setEnabled(true);
+
+            if (accionOrdenFecha) accionOrdenFecha->trigger();
+            correcto &= Comprobar(tabla->item(0, 0)->text() == QStringLiteral("Anime de catálogo") &&
+                                      tabla->item(1, 0)->text() == QStringLiteral("Anime no añadido 2") &&
+                                      tabla->item(2, 0)->text() == QStringLiteral("Anime no añadido 1"),
+                                  "Ordenar los resultados por fecha de inicio descendente");
+            if (accionOrdenTitulo) accionOrdenTitulo->trigger();
+            correcto &= Comprobar(tabla->item(0, 0)->text() == QStringLiteral("Anime de catálogo") &&
+                                      tabla->item(1, 0)->text() == QStringLiteral("Anime no añadido 1"),
+                                  "Restaurar el orden alfabético desde el menú contextual");
+
+            if (accionVistaTarjetas) accionVistaTarjetas->trigger();
+            auto tarjetasResultado = ventana.findChildren<QPushButton*>(QStringLiteral("TarjetaResultadoBusqueda"));
+            correcto &= Comprobar(vistasResultados && vistasResultados->currentIndex() == 1 &&
+                                      tarjetasResultado.size() == 3 && estadoVacioTarjetas->isHidden(),
+                                  "Mostrar una tarjeta por cada resultado visible del catálogo");
+            if (tarjetasResultado.size() > 1) tarjetasResultado.at(1)->click();
+            correcto &= Comprobar(tabla->currentRow() == 1 && agregar->isEnabled(),
+                                  "Sincronizar la selección de una tarjeta con la acción de añadir a la lista");
+            if (accionVistaLista) accionVistaLista->trigger();
+            correcto &= Comprobar(vistasResultados && vistasResultados->currentIndex() == 0,
+                                  "Cambiar de tarjetas a tabla en la vista de búsqueda");
+
+            filtroAnio->setCurrentIndex(filtroAnio->findData(2023));
+            filtroTipo->setCurrentIndex(filtroTipo->findData(QStringLiteral("MOVIE")));
+            if (accionRestablecer) accionRestablecer->trigger();
+            correcto &= Comprobar(filtroAnio->currentIndex() == 0 && filtroTemporada->currentIndex() == 0 &&
+                                      filtroTipo->currentIndex() == 0 && filtroEstado->currentIndex() == 0 &&
+                                      filtroMiLista->currentIndex() == 0,
+                                  "Restablecer todos los filtros desde el menú Más");
+
             tabla->setCurrentCell(0, 0);
             correcto &=
                 Comprobar(agregar->isEnabled(), "Habilitar el alta local al seleccionar un resultado del catálogo");
