@@ -175,6 +175,9 @@ int main(int argc, char* argv[])
         auto* tablaHistorial = ventana.findChild<QTableWidget*>(QStringLiteral("TablaHistorial"));
         auto* botonExportarHistorial = ventana.findChild<QToolButton*>(QStringLiteral("ExportarHistorial"));
         auto* botonMasHistorial = ventana.findChild<QToolButton*>(QStringLiteral("MasHistorial"));
+        auto* accionEliminarHistorial =
+            ventana.findChild<QAction*>(QStringLiteral("AccionEliminarEntradaHistorial"));
+        auto* accionDetallesHistorial = ventana.findChild<QAction*>(QStringLiteral("AccionDetallesHistorial"));
         correcto &= Comprobar(paginas && paginas->count() == 8,
             "Crear las páginas principales de Taiga y el monitor de Vesta");
         auto* inicio = BuscarItem(navegacion, QStringLiteral("NavegacionInicio"));
@@ -232,6 +235,11 @@ int main(int argc, char* argv[])
                 }
             }
         }
+        if (tablaHistorial && tablaHistorial->rowCount() > 0)
+            tablaHistorial->setCurrentCell(0, 0);
+        correcto &= Comprobar(accionEliminarHistorial && accionEliminarHistorial->isEnabled() &&
+                                  accionDetallesHistorial && accionDetallesHistorial->isEnabled(),
+                              "Activar detalles y eliminación individual al seleccionar una detección");
         if (accionVistaTarjetas) accionVistaTarjetas->trigger();
         correcto &= Comprobar(contenidoVistasLista && contenidoVistasLista->currentIndex() == 1 && paginaLista &&
                                   paginaLista->findChildren<QFrame*>(QStringLiteral("TarjetaAnimeLista")).size() == 5,
@@ -259,19 +267,26 @@ int main(int argc, char* argv[])
                                   paginaLista->findChildren<QFrame*>(QStringLiteral("TarjetaAnimeLista")).size() == 5,
                               "Volver a la vista de lista conservando las tarjetas preparadas");
 
+        if (tablaHistorial)
+        {
+            tablaHistorial->clearSelection();
+            tablaHistorial->setCurrentCell(-1, -1);
+        }
         correcto &= Comprobar(
             tablaHistorial && tablaHistorial->columnCount() == 3 &&
             tablaHistorial->horizontalHeaderItem(0) &&
             tablaHistorial->horizontalHeaderItem(0)->text() == QStringLiteral("Contenido") &&
             tablaHistorial->rowCount() >= 1 && contieneDeteccionPreparada &&
+            tablaHistorial->contextMenuPolicy() == Qt::CustomContextMenu &&
             botonExportarHistorial && botonExportarHistorial->menu() &&
             !botonExportarHistorial->menu()->actions().isEmpty() &&
             botonExportarHistorial->menu()->actions().front()->isEnabled() &&
             botonMasHistorial && botonMasHistorial->menu() &&
-            botonMasHistorial->menu()->actions().size() >= 2 &&
+            botonMasHistorial->menu()->actions().size() == 3 &&
             botonMasHistorial->menu()->actions().front()->isEnabled() &&
-            !botonMasHistorial->menu()->actions().at(1)->isEnabled(),
-            "Mostrar el historial local y activar exportación y limpieza cuando hay detecciones");
+            accionEliminarHistorial && !accionEliminarHistorial->isEnabled() &&
+            accionDetallesHistorial && !accionDetallesHistorial->isEnabled(),
+            "Mostrar exportación, limpieza y acciones contextuales sin selección en el historial");
 
         auto* torrents = BuscarItem(navegacion, QStringLiteral("NavegacionTorrents"));
         auto* perfil = BuscarItem(navegacion, QStringLiteral("NavegacionPerfil"));
