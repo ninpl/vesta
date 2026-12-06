@@ -145,7 +145,7 @@ int main(int argc, char* argv[])
         auto* contenidoVistasLista = ventana.findChild<QStackedWidget*>(QStringLiteral("ContenidoListaAnime"));
         auto* vistaTarjetasLista = ventana.findChild<QWidget*>(QStringLiteral("VistaTarjetasListaAnime"));
         auto* avisoTarjetasLista = ventana.findChild<QLabel*>(QStringLiteral("EstadoVacioTarjetasListaAnime"));
-        auto* tarjetasLista =
+        auto tarjetasLista =
             paginaLista ? paginaLista->findChildren<QFrame*>(QStringLiteral("TarjetaAnimeLista")) : QList<QFrame*>{};
         auto* accionVistaLista =
             vistaLista && vistaLista->menu()
