@@ -34,6 +34,11 @@ namespace Multimedia
         );
 
         /// <summary>
+        /// Retira una detección concreta conservando el resto del historial local.
+        /// </summary>
+        [[nodiscard]] bool Eliminar(qsizetype indice, QString* error = nullptr);
+
+        /// <summary>
         /// Vacía el historial local sin afectar a los archivos multimedia.
         /// </summary>
         [[nodiscard]] bool Limpiar(QString* error = nullptr);
