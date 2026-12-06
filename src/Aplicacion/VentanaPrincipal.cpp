@@ -2837,28 +2837,28 @@ namespace Aplicacion
                              return descendente ? resultado > 0 : resultado < 0;
                          });
 
-        _tablaResultadosBusqueda_->setUpdatesEnabled(false);
-        _tablaResultadosBusqueda_->setRowCount(0);
+        _tablaResultadosBusqueda->setUpdatesEnabled(false);
+        _tablaResultadosBusqueda->setRowCount(0);
         for (int indice = 0; indice < filas.size(); ++indice)
         {
-            _tablaResultadosBusqueda_->insertRow(indice);
+            _tablaResultadosBusqueda->insertRow(indice);
             for (int columnaActual = 0; columnaActual < filas.at(indice).celdas.size(); ++columnaActual)
-                _tablaResultadosBusqueda_->setItem(indice, columnaActual, filas.at(indice).celdas.at(columnaActual));
-            _tablaResultadosBusqueda_->setRowHidden(indice, filas.at(indice).oculta);
+                _tablaResultadosBusqueda->setItem(indice, columnaActual, filas.at(indice).celdas.at(columnaActual));
+            _tablaResultadosBusqueda->setRowHidden(indice, filas.at(indice).oculta);
         }
-        _tablaResultadosBusqueda_->setUpdatesEnabled(true);
+        _tablaResultadosBusqueda->setUpdatesEnabled(true);
 
         _columnaOrdenBusqueda_ = columna;
         _ordenDescendenteBusqueda_ = descendente;
         if (idSeleccionado > 0)
         {
-            for (int fila = 0; fila < _tablaResultadosBusqueda_->rowCount(); ++fila)
+            for (int fila = 0; fila < _tablaResultadosBusqueda->rowCount(); ++fila)
             {
-                const auto* titulo = _tablaResultadosBusqueda_->item(fila, 0);
+                const auto* titulo = _tablaResultadosBusqueda->item(fila, 0);
                 if (titulo && titulo->data(Qt::UserRole).toInt() == idSeleccionado)
                 {
-                    if (!_tablaResultadosBusqueda_->isRowHidden(fila))
-                        _tablaResultadosBusqueda_->setCurrentCell(fila, 0);
+                    if (!_tablaResultadosBusqueda->isRowHidden(fila))
+                        _tablaResultadosBusqueda->setCurrentCell(fila, 0);
                     break;
                 }
             }
