@@ -368,7 +368,7 @@ namespace
             disposicionServicio->addWidget(detalle);
             disposicion->addWidget(servicio);
         }
-        else if (titulo == QStringLiteral("Descargas"))
+        else if (titulo == QStringLiteral("Torrents / Descargas"))
         {
             auto* transferencias = new QGroupBox(T(QStringLiteral("Límites de transferencia")), contenedor);
             auto* formulario = new QFormLayout(transferencias);
@@ -407,7 +407,7 @@ namespace
                             comportamiento));
             disposicion->addWidget(comportamiento);
         }
-        else if (titulo == QStringLiteral("Filtros"))
+        else if (titulo == QStringLiteral("Torrents / Filtros"))
         {
             auto* reglas = new QGroupBox(T(QStringLiteral("Reglas de búsqueda")), contenedor);
             auto* formulario = new QFormLayout(reglas);
