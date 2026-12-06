@@ -11,6 +11,7 @@
 namespace Base { class Configuracion; }
 class QAction;
 class QActionGroup;
+class QPoint;
 class QComboBox;
 class QCloseEvent;
 class QLabel;
@@ -64,6 +65,10 @@ namespace Aplicacion
         void IrAdelante();
         void ActualizarHistorial();
         void ActualizarTablaHistorial();
+        void ActualizarAccionesHistorial();
+        void MostrarMenuHistorial(const QPoint& posicion);
+        void MostrarDetallesHistorial();
+        void EliminarEntradaHistorial();
         void ExportarHistorial();
         void LimpiarHistorial();
         void AgregarAnimeLista();
@@ -172,6 +177,8 @@ namespace Aplicacion
         QAction* accionSincronizarAniList_{};
         QAction* accionExportarHistorial_{};
         QAction* accionLimpiarHistorial_{};
+        QAction* accionEliminarEntradaHistorial_{};
+        QAction* accionDetallesHistorial_{};
         QAction* accionExportarListaMarkdown_{};
         QAction* accionExportarListaXml_{};
         QVector<int> historialPaginas_;
