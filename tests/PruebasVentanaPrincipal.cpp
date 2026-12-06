@@ -584,18 +584,16 @@ int main(int argc, char* argv[])
         auto* accionVistaLista = ventana.findChild<QAction*>(QStringLiteral("VistaBusquedaLista"));
         auto* accionRestablecer = ventana.findChild<QAction*>(QStringLiteral("RestablecerFiltrosBusqueda"));
         auto* accionAdulto = ventana.findChild<QAction*>(QStringLiteral("OcultarContenidoAdultoBusqueda"));
-        correcto &= Comprobar(tabla && agregar && filtroAnio && filtroTemporada && filtroTipo && filtroEstado &&
-                                  filtroMiLista && !agregar->isEnabled() && !filtroAnio->isEnabled() &&
-                                  !filtroTemporada->isEnabled() && !filtroTipo->isEnabled() &&
-                                  !filtroEstado->isEnabled() && !filtroMiLista->isEnabled() &&
-                                  vistasResultados && vistasResultados->count() == 2 && vistaTarjetas &&
-                                  estadoVacioTarjetas && botonOrdenar && botonOrdenar->menu() &&
-                                  botonVista && botonVista->menu() && botonMas && botonMas->menu() &&
-                                  accionOrdenFecha && accionOrdenTitulo && accionOrdenTitulo->isChecked() &&
-                                  accionVistaTarjetas && accionVistaLista && accionVistaLista->isChecked() &&
-                                  accionRestablecer && accionRestablecer->isEnabled() && accionAdulto &&
-                                  !accionAdulto->isEnabled(),
-                              "Crear filtros, vistas y menús contextuales de búsqueda con acciones disponibles");
+        correcto &= Comprobar(
+            tabla && agregar && filtroAnio && filtroTemporada && filtroTipo && filtroEstado && filtroMiLista &&
+                !agregar->isEnabled() && !filtroAnio->isEnabled() && !filtroTemporada->isEnabled() &&
+                !filtroTipo->isEnabled() && !filtroEstado->isEnabled() && !filtroMiLista->isEnabled() &&
+                vistasResultados && vistasResultados->count() == 2 && vistaTarjetas && estadoVacioTarjetas &&
+                botonOrdenar && botonOrdenar->menu() && botonVista && botonVista->menu() && botonMas &&
+                botonMas->menu() && accionOrdenFecha && accionOrdenTitulo && accionOrdenTitulo->isChecked() &&
+                accionVistaTarjetas && accionVistaLista && accionVistaLista->isChecked() && accionRestablecer &&
+                accionRestablecer->isEnabled() && accionAdulto && !accionAdulto->isEnabled(),
+            "Crear filtros, vistas y menús contextuales de búsqueda con acciones disponibles");
         if (navegacion && tabla && agregar && filtroAnio && filtroTemporada && filtroTipo && filtroEstado &&
             filtroMiLista)
         {
