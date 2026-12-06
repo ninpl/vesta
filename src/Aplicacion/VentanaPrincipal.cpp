@@ -792,7 +792,9 @@ namespace Aplicacion
         if (accionLimpiarHistorial_)
             connect(accionLimpiarHistorial_, &QAction::triggered, this, &VentanaPrincipal::LimpiarHistorial);
         if (accionEliminarEntradaHistorial_)
-            connect(accionEliminarEntradaHistorial_, &QAction::triggered, this,
+            connect(accionEliminarEntradaHistorial_,
+                    &QAction::triggered,
+                    this,
                     &VentanaPrincipal::EliminarEntradaHistorial);
         if (accionDetallesHistorial_)
             connect(accionDetallesHistorial_, &QAction::triggered, this, &VentanaPrincipal::MostrarDetallesHistorial);
@@ -1462,13 +1464,12 @@ namespace Aplicacion
                                            QStringLiteral("ExportarHistorial"),
                                            {T(QStringLiteral("Exportar historial..."))},
                                            pagina));
-        acciones->addWidget(CrearBotonMenu(
-            T(QStringLiteral("Más")),
-            QStringLiteral("MasHistorial"),
-            {T(QStringLiteral("Limpiar historial...")),
-             T(QStringLiteral("Quitar detección seleccionada...")),
-             T(QStringLiteral("Ver detalles"))},
-            pagina));
+        acciones->addWidget(CrearBotonMenu(T(QStringLiteral("Más")),
+                                           QStringLiteral("MasHistorial"),
+                                           {T(QStringLiteral("Limpiar historial...")),
+                                            T(QStringLiteral("Quitar detección seleccionada...")),
+                                            T(QStringLiteral("Ver detalles"))},
+                                           pagina));
         acciones->addStretch();
         layout->addLayout(acciones);
         etiquetaEstadoHistorial_ = new QLabel(pagina);
@@ -1480,16 +1481,17 @@ namespace Aplicacion
                        {T(QStringLiteral("Contenido")), QStringLiteral("Aplicación"), T(QStringLiteral("Detectado"))},
                        pagina);
         tablaHistorial_->setContextMenuPolicy(Qt::CustomContextMenu);
-        connect(tablaHistorial_, &QTableWidget::customContextMenuRequested,
-                this, &VentanaPrincipal::MostrarMenuHistorial);
-        connect(tablaHistorial_, &QTableWidget::cellDoubleClicked, this,
+        connect(
+            tablaHistorial_, &QTableWidget::customContextMenuRequested, this, &VentanaPrincipal::MostrarMenuHistorial);
+        connect(tablaHistorial_,
+                &QTableWidget::cellDoubleClicked,
+                this,
                 [this](const int fila, int)
                 {
                     if (tablaHistorial_) tablaHistorial_->setCurrentCell(fila, 0);
                     MostrarDetallesHistorial();
                 });
-        connect(tablaHistorial_, &QTableWidget::currentCellChanged, this,
-                [this]() { ActualizarAccionesHistorial(); });
+        connect(tablaHistorial_, &QTableWidget::currentCellChanged, this, [this]() { ActualizarAccionesHistorial(); });
         layout->addWidget(tablaHistorial_, 1);
         return pagina;
     }
@@ -2040,10 +2042,8 @@ namespace Aplicacion
     {
         const int fila = tablaHistorial_ ? tablaHistorial_->currentRow() : -1;
         const bool seleccionValida = fila >= 0 && fila < historial_.Entradas().size();
-        if (accionEliminarEntradaHistorial_)
-            accionEliminarEntradaHistorial_->setEnabled(seleccionValida);
-        if (accionDetallesHistorial_)
-            accionDetallesHistorial_->setEnabled(seleccionValida);
+        if (accionEliminarEntradaHistorial_) accionEliminarEntradaHistorial_->setEnabled(seleccionValida);
+        if (accionDetallesHistorial_) accionDetallesHistorial_->setEnabled(seleccionValida);
     }
 
     void VentanaPrincipal::SincronizarListaAniList()
@@ -3436,12 +3436,12 @@ namespace Aplicacion
         if (fila < 0 || fila >= historial_.Entradas().size()) return;
 
         const Multimedia::EntradaHistorialMultimedia entrada = historial_.Entradas().at(fila);
-        const auto respuesta = QMessageBox::question(
-            this,
-            T(QStringLiteral("Quitar detección")),
-            T(QStringLiteral("¿Quieres quitar «%1» del historial?")).arg(entrada.contenido),
-            QMessageBox::Yes | QMessageBox::No,
-            QMessageBox::No);
+        const auto respuesta =
+            QMessageBox::question(this,
+                                  T(QStringLiteral("Quitar detección")),
+                                  T(QStringLiteral("¿Quieres quitar «%1» del historial?")).arg(entrada.contenido),
+                                  QMessageBox::Yes | QMessageBox::No,
+                                  QMessageBox::No);
         if (respuesta != QMessageBox::Yes) return;
 
         QString error;
