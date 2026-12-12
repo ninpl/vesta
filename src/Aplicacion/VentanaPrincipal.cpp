@@ -1472,6 +1472,29 @@ namespace Aplicacion
                                            pagina));
         acciones->addStretch();
         layout->addLayout(acciones);
+
+        auto* filtros = new QHBoxLayout;
+        _filtroTextoHistorial = new QLineEdit(pagina);
+        _filtroTextoHistorial->setObjectName(QStringLiteral("FiltroTextoHistorial"));
+        _filtroTextoHistorial->setPlaceholderText(T(QStringLiteral("Buscar por contenido, aplicación o fecha...")));
+        _filtroTextoHistorial->setClearButtonEnabled(true);
+        filtros->addWidget(_filtroTextoHistorial, 1);
+
+        auto* etiquetaPeriodo = new QLabel(T(QStringLiteral("Fecha:")), pagina);
+        _filtroPeriodoHistorial = new QComboBox(pagina);
+        _filtroPeriodoHistorial->setObjectName(QStringLiteral("FiltroPeriodoHistorial"));
+        _filtroPeriodoHistorial->addItem(T(QStringLiteral("Todas las fechas")), 0);
+        _filtroPeriodoHistorial->addItem(T(QStringLiteral("Hoy")), 1);
+        _filtroPeriodoHistorial->addItem(T(QStringLiteral("Últimos 7 días")), 7);
+        _filtroPeriodoHistorial->addItem(T(QStringLiteral("Últimos 30 días")), 30);
+        filtros->addWidget(etiquetaPeriodo);
+        filtros->addWidget(_filtroPeriodoHistorial);
+        layout->addLayout(filtros);
+
+        connect(_filtroTextoHistorial, &QLineEdit::textChanged, this, &VentanaPrincipal::AplicarFiltrosHistorial);
+        connect(_filtroPeriodoHistorial, &QComboBox::currentTextChanged, this,
+                [this](const QString&) { AplicarFiltrosHistorial(); });
+
         etiquetaEstadoHistorial_ = new QLabel(pagina);
         etiquetaEstadoHistorial_->setObjectName(QStringLiteral("EstadoHistorial"));
         etiquetaEstadoHistorial_->setWordWrap(true);
@@ -2024,17 +2047,71 @@ namespace Aplicacion
         tablaHistorial_->setUpdatesEnabled(true);
 
         const int cantidad = static_cast<int>(entradas.size());
-        etiquetaEstadoHistorial_->setText(
-            cantidad == 0
-                ? T(QStringLiteral(
-                      "Todavía no hay detecciones guardadas. Se mostrarán cuando el monitor identifique un contenido."))
-                : T(QStringLiteral("%1 detecciones guardadas localmente. El historial conserva los cambios notificados "
-                                   "por el monitor."))
-                      .arg(cantidad));
         if (accionExportarHistorial_)
             accionExportarHistorial_->setEnabled(cantidad > 0);
         if (accionLimpiarHistorial_)
             accionLimpiarHistorial_->setEnabled(cantidad > 0);
+
+        AplicarFiltrosHistorial();
+    }
+
+    /// <summary>
+    /// Filtra las detecciones visibles por texto y fecha sin eliminar entradas del historial persistido.
+    /// </summary>
+    void VentanaPrincipal::AplicarFiltrosHistorial()
+    {
+        if (!tablaHistorial_ || !etiquetaEstadoHistorial_ ||
+            !_filtroTextoHistorial || !_filtroPeriodoHistorial)
+            return;
+
+        const auto& entradas = historial_.Entradas();
+        const QString consulta = _filtroTextoHistorial->text().trimmed();
+        const int periodo = _filtroPeriodoHistorial->currentData().toInt();
+        const QDateTime ahora = QDateTime::currentDateTime();
+        const QDateTime limite = periodo > 1 ? ahora.addDays(-periodo) : QDateTime{};
+        int visibles = 0;
+
+        for (qsizetype indice = 0; indice < entradas.size(); ++indice)
+        {
+            const Multimedia::EntradaHistorialMultimedia& entrada = entradas.at(indice);
+            const QDateTime fecha = entrada.fecha.toLocalTime();
+            const QString fechaTexto = fecha.toString(QStringLiteral("dd/MM/yyyy HH:mm:ss"));
+            const bool coincideTexto = consulta.isEmpty() ||
+                entrada.contenido.contains(consulta, Qt::CaseInsensitive) ||
+                entrada.aplicacion.contains(consulta, Qt::CaseInsensitive) ||
+                fechaTexto.contains(consulta, Qt::CaseInsensitive);
+            bool coincideFecha = true;
+
+            if (periodo == 1)
+                coincideFecha = fecha.date() == ahora.date();
+            else if (periodo > 1)
+                coincideFecha = fecha >= limite && fecha <= ahora;
+
+            const bool visible = coincideTexto && coincideFecha;
+            tablaHistorial_->setRowHidden(static_cast<int>(indice), !visible);
+            if (visible)
+                ++visibles;
+        }
+
+        const int filaActual = tablaHistorial_->currentRow();
+        if (filaActual >= 0 && tablaHistorial_->isRowHidden(filaActual))
+            tablaHistorial_->setCurrentCell(-1, -1);
+
+        const int cantidad = static_cast<int>(entradas.size());
+        const bool filtrosActivos = !consulta.isEmpty() || periodo != 0;
+        if (cantidad == 0)
+            etiquetaEstadoHistorial_->setText(T(QStringLiteral(
+                "Todavía no hay detecciones guardadas. Se mostrarán cuando el monitor identifique un contenido.")));
+        else if (filtrosActivos && visibles == 0)
+            etiquetaEstadoHistorial_->setText(T(QStringLiteral("No hay detecciones que coincidan con los filtros.")));
+        else if (filtrosActivos)
+            etiquetaEstadoHistorial_->setText(
+                T(QStringLiteral("Mostrando %1 de %2 detecciones.")).arg(visibles).arg(cantidad));
+        else
+            etiquetaEstadoHistorial_->setText(
+                T(QStringLiteral("%1 detecciones guardadas localmente. El historial conserva los cambios notificados "
+                                 "por el monitor.")).arg(cantidad));
+
         ActualizarAccionesHistorial();
     }
 

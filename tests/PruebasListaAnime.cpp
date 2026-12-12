@@ -1,10 +1,12 @@
 #include <algorithm>
 #include <cstdio>
 
+#include <QByteArray>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QTemporaryDir>
+#include <QTimeZone>
 #include <QVariantList>
 #include <QVariantMap>
 #include <QXmlStreamReader>
@@ -47,7 +49,10 @@ int main(int argc, char* argv[])
         entrada.episodiosVistos = 5;
         entrada.episodiosTotales = 12;
         entrada.puntuacion = 9;
-        entrada.ultimaActualizacion = QDateTime(QDate(2026, 12, 5), QTime(14, 30, 0), Qt::UTC);
+        entrada.ultimaActualizacion = QDateTime(
+            QDate(2026, 12, 5),
+            QTime(14, 30, 0),
+            QTimeZone(QByteArrayLiteral("UTC")));
 
         Anime::EtiquetasExportacionListaAnime etiquetas;
         etiquetas.tituloDocumento = QStringLiteral("Mi lista de anime");

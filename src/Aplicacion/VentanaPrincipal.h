@@ -65,6 +65,10 @@ namespace Aplicacion
         void IrAdelante();
         void ActualizarHistorial();
         void ActualizarTablaHistorial();
+        /// <summary>
+        /// Aplica los filtros de texto y fecha al historial sin modificar sus datos persistidos.
+        /// </summary>
+        void AplicarFiltrosHistorial();
         void ActualizarAccionesHistorial();
         void MostrarMenuHistorial(const QPoint& posicion);
         void MostrarDetallesHistorial();
@@ -173,6 +177,10 @@ namespace Aplicacion
         QPushButton* botonEditarListaAnime_{};
         QPushButton* botonEliminarListaAnime_{};
         QLabel* etiquetaEstadoHistorial_{};
+        /// Texto usado para filtrar contenido, reproductor y fecha del historial.
+        QLineEdit* _filtroTextoHistorial{};
+        /// Período temporal seleccionado para las detecciones del historial.
+        QComboBox* _filtroPeriodoHistorial{};
         QTableWidget* tablaHistorial_{};
         QAction* accionSincronizarAniList_{};
         QAction* accionExportarHistorial_{};

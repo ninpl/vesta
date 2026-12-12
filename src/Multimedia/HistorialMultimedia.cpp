@@ -206,9 +206,14 @@ namespace Multimedia
         else
             configuracion_.Eliminar(clave);
         QString errorRestauracion;
-        configuracion_.Sincronizar(&errorRestauracion);
+        const bool restauracionCorrecta = configuracion_.Sincronizar(&errorRestauracion);
         if (error)
+        {
             *error = errorGuardado;
+            if (!restauracionCorrecta)
+                *error += QStringLiteral(" Tampoco se pudo restaurar la configuración anterior: %1")
+                    .arg(errorRestauracion);
+        }
         return false;
     }
 }

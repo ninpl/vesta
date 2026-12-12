@@ -128,6 +128,14 @@ Your progress. Your space.</translation></message>
     <message><source>Limpiar cola de sincronización...</source><translation>Clear Sync Queue...</translation></message>
     <message><source>Contenido</source><translation>Content</translation></message>
     <message><source>Detectado</source><translation>Detected</translation></message>
+    <message><source>Buscar por contenido, aplicación o fecha...</source><translation>Search by content, application or date...</translation></message>
+    <message><source>Fecha:</source><translation>Date:</translation></message>
+    <message><source>Todas las fechas</source><translation>All dates</translation></message>
+    <message><source>Hoy</source><translation>Today</translation></message>
+    <message><source>Últimos 7 días</source><translation>Last 7 days</translation></message>
+    <message><source>Últimos 30 días</source><translation>Last 30 days</translation></message>
+    <message><source>No hay detecciones que coincidan con los filtros.</source><translation>No detections match these filters.</translation></message>
+    <message><source>Mostrando %1 de %2 detecciones.</source><translation>Showing %1 of %2 detections.</translation></message>
     <message><source>Estado de los reproductores y navegadores compatibles detectados en el equipo.</source><translation>Status of compatible players and browsers detected on this computer.</translation></message>
     <message><source>Buscando reproductores...</source><translation>Searching for players...</translation></message>
     <message><source>Esperando el primer resultado.</source><translation>Waiting for the first result.</translation></message>
