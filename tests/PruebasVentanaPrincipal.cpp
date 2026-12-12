@@ -105,17 +105,16 @@ int main(int argc, char* argv[])
     bool correcto = true;
     Multimedia::HistorialMultimedia historialPruebas(configuracion);
     const QDateTime fechaActual = QDateTime::currentDateTime();
-    correcto &= Comprobar(
-        historialPruebas.Registrar(QStringLiteral("VLC"), QStringLiteral("Frieren - S01E01"), fechaActual),
-        "Preparar una detección del día para la interfaz");
-    correcto &= Comprobar(
-        historialPruebas.Registrar(QStringLiteral("mpv"), QStringLiteral("Spy x Family - S01E05"),
-                                   fechaActual.addDays(-4)),
-        "Preparar una detección de hace cuatro días");
-    correcto &= Comprobar(
-        historialPruebas.Registrar(QStringLiteral("MPC-HC"), QStringLiteral("Cowboy Bebop - S01E01"),
-                                   fechaActual.addDays(-10)),
-        "Preparar una detección de hace diez días");
+    correcto &=
+        Comprobar(historialPruebas.Registrar(QStringLiteral("VLC"), QStringLiteral("Frieren - S01E01"), fechaActual),
+                  "Preparar una detección del día para la interfaz");
+    correcto &= Comprobar(historialPruebas.Registrar(
+                              QStringLiteral("mpv"), QStringLiteral("Spy x Family - S01E05"), fechaActual.addDays(-4)),
+                          "Preparar una detección de hace cuatro días");
+    correcto &=
+        Comprobar(historialPruebas.Registrar(
+                      QStringLiteral("MPC-HC"), QStringLiteral("Cowboy Bebop - S01E01"), fechaActual.addDays(-10)),
+                  "Preparar una detección de hace diez días");
     Anime::ListaAnime listaPruebas(configuracion);
     const QStringList titulosLista{
         QStringLiteral("Anime de prueba 0"), QStringLiteral("Anime de prueba 1"),
@@ -281,70 +280,58 @@ int main(int argc, char* argv[])
 
         const auto contarFilasVisiblesHistorial = [&tablaHistorial]()
         {
-            if (!tablaHistorial)
-                return 0;
+            if (!tablaHistorial) return 0;
             int cantidadVisible = 0;
             for (int fila = 0; fila < tablaHistorial->rowCount(); ++fila)
-                if (!tablaHistorial->isRowHidden(fila))
-                    ++cantidadVisible;
+                if (!tablaHistorial->isRowHidden(fila)) ++cantidadVisible;
             return cantidadVisible;
         };
-        correcto &= Comprobar(
-            filtroTextoHistorial && filtroPeriodoHistorial && etiquetaEstadoHistorial &&
-                contarFilasVisiblesHistorial() == 3,
-            "Crear búsqueda y filtro temporal con todas las detecciones visibles");
+        correcto &= Comprobar(filtroTextoHistorial && filtroPeriodoHistorial && etiquetaEstadoHistorial &&
+                                  contarFilasVisiblesHistorial() == 3,
+                              "Crear búsqueda y filtro temporal con todas las detecciones visibles");
 
         if (filtroTextoHistorial && etiquetaEstadoHistorial && tablaHistorial)
         {
             filtroTextoHistorial->setText(QStringLiteral("Frieren"));
-            correcto &= Comprobar(
-                contarFilasVisiblesHistorial() == 1 && !tablaHistorial->isRowHidden(0),
-                "Buscar el historial por el nombre del contenido");
+            correcto &= Comprobar(contarFilasVisiblesHistorial() == 1 && !tablaHistorial->isRowHidden(0),
+                                  "Buscar el historial por el nombre del contenido");
             filtroTextoHistorial->setText(QStringLiteral("MPC-HC"));
-            correcto &= Comprobar(
-                contarFilasVisiblesHistorial() == 1 && tablaHistorial->item(2, 1) &&
-                    tablaHistorial->item(2, 1)->text() == QStringLiteral("MPC-HC"),
-                "Buscar el historial por la aplicación reproductora");
+            correcto &= Comprobar(contarFilasVisiblesHistorial() == 1 && tablaHistorial->item(2, 1) &&
+                                      tablaHistorial->item(2, 1)->text() == QStringLiteral("MPC-HC"),
+                                  "Buscar el historial por la aplicación reproductora");
             filtroTextoHistorial->setText(fechaActual.toString(QStringLiteral("dd/MM/yyyy")));
-            correcto &= Comprobar(
-                contarFilasVisiblesHistorial() == 1 && !tablaHistorial->isRowHidden(0),
-                "Buscar el historial por la fecha mostrada");
+            correcto &= Comprobar(contarFilasVisiblesHistorial() == 1 && !tablaHistorial->isRowHidden(0),
+                                  "Buscar el historial por la fecha mostrada");
             filtroTextoHistorial->setText(QStringLiteral("sin coincidencias"));
-            correcto &= Comprobar(
-                contarFilasVisiblesHistorial() == 0 &&
-                    etiquetaEstadoHistorial->text() ==
-                        QStringLiteral("No hay detecciones que coincidan con los filtros.") &&
-                    accionEliminarHistorial && !accionEliminarHistorial->isEnabled() &&
-                    accionDetallesHistorial && !accionDetallesHistorial->isEnabled(),
-                "Ocultar resultados inexistentes, mostrar el estado vacío y desactivar acciones");
+            correcto &= Comprobar(contarFilasVisiblesHistorial() == 0 &&
+                                      etiquetaEstadoHistorial->text() ==
+                                          QStringLiteral("No hay detecciones que coincidan con los filtros.") &&
+                                      accionEliminarHistorial && !accionEliminarHistorial->isEnabled() &&
+                                      accionDetallesHistorial && !accionDetallesHistorial->isEnabled(),
+                                  "Ocultar resultados inexistentes, mostrar el estado vacío y desactivar acciones");
             filtroTextoHistorial->clear();
         }
         if (filtroPeriodoHistorial)
         {
             filtroPeriodoHistorial->setCurrentIndex(filtroPeriodoHistorial->findData(1));
-            correcto &= Comprobar(
-                contarFilasVisiblesHistorial() == 1,
-                "Filtrar únicamente las detecciones de hoy");
+            correcto &= Comprobar(contarFilasVisiblesHistorial() == 1, "Filtrar únicamente las detecciones de hoy");
             filtroPeriodoHistorial->setCurrentIndex(filtroPeriodoHistorial->findData(7));
-            correcto &= Comprobar(
-                contarFilasVisiblesHistorial() == 2,
-                "Incluir las detecciones de los últimos siete días");
+            correcto &=
+                Comprobar(contarFilasVisiblesHistorial() == 2, "Incluir las detecciones de los últimos siete días");
             filtroPeriodoHistorial->setCurrentIndex(filtroPeriodoHistorial->findData(30));
-            correcto &= Comprobar(
-                contarFilasVisiblesHistorial() == 3,
-                "Incluir las detecciones de los últimos treinta días");
+            correcto &=
+                Comprobar(contarFilasVisiblesHistorial() == 3, "Incluir las detecciones de los últimos treinta días");
             if (filtroTextoHistorial && etiquetaEstadoHistorial && tablaHistorial)
             {
                 filtroTextoHistorial->setText(QStringLiteral("Spy x Family"));
                 filtroPeriodoHistorial->setCurrentIndex(filtroPeriodoHistorial->findData(1));
-                correcto &= Comprobar(
-                    contarFilasVisiblesHistorial() == 0,
-                    "Combinar búsqueda y período mediante una conjunción");
+                correcto &= Comprobar(contarFilasVisiblesHistorial() == 0,
+                                      "Combinar búsqueda y período mediante una conjunción");
                 filtroPeriodoHistorial->setCurrentIndex(filtroPeriodoHistorial->findData(7));
-                correcto &= Comprobar(
-                    contarFilasVisiblesHistorial() == 1 && !tablaHistorial->isRowHidden(1) &&
-                        etiquetaEstadoHistorial->text() == QStringLiteral("Mostrando 1 de 3 detecciones."),
-                    "Actualizar el recuento al combinar búsqueda y período");
+                correcto &=
+                    Comprobar(contarFilasVisiblesHistorial() == 1 && !tablaHistorial->isRowHidden(1) &&
+                                  etiquetaEstadoHistorial->text() == QStringLiteral("Mostrando 1 de 3 detecciones."),
+                              "Actualizar el recuento al combinar búsqueda y período");
                 filtroTextoHistorial->clear();
             }
             filtroPeriodoHistorial->setCurrentIndex(filtroPeriodoHistorial->findData(0));

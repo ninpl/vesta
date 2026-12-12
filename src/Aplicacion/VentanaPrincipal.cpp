@@ -1492,7 +1492,9 @@ namespace Aplicacion
         layout->addLayout(filtros);
 
         connect(_filtroTextoHistorial, &QLineEdit::textChanged, this, &VentanaPrincipal::AplicarFiltrosHistorial);
-        connect(_filtroPeriodoHistorial, &QComboBox::currentTextChanged, this,
+        connect(_filtroPeriodoHistorial,
+                &QComboBox::currentTextChanged,
+                this,
                 [this](const QString&) { AplicarFiltrosHistorial(); });
 
         etiquetaEstadoHistorial_ = new QLabel(pagina);
@@ -2060,9 +2062,7 @@ namespace Aplicacion
     /// </summary>
     void VentanaPrincipal::AplicarFiltrosHistorial()
     {
-        if (!tablaHistorial_ || !etiquetaEstadoHistorial_ ||
-            !_filtroTextoHistorial || !_filtroPeriodoHistorial)
-            return;
+        if (!tablaHistorial_ || !etiquetaEstadoHistorial_ || !_filtroTextoHistorial || !_filtroPeriodoHistorial) return;
 
         const auto& entradas = historial_.Entradas();
         const QString consulta = _filtroTextoHistorial->text().trimmed();
@@ -2077,25 +2077,21 @@ namespace Aplicacion
             const QDateTime fecha = entrada.fecha.toLocalTime();
             const QString fechaTexto = fecha.toString(QStringLiteral("dd/MM/yyyy HH:mm:ss"));
             const bool coincideTexto = consulta.isEmpty() ||
-                entrada.contenido.contains(consulta, Qt::CaseInsensitive) ||
-                entrada.aplicacion.contains(consulta, Qt::CaseInsensitive) ||
-                fechaTexto.contains(consulta, Qt::CaseInsensitive);
+                                       entrada.contenido.contains(consulta, Qt::CaseInsensitive) ||
+                                       entrada.aplicacion.contains(consulta, Qt::CaseInsensitive) ||
+                                       fechaTexto.contains(consulta, Qt::CaseInsensitive);
             bool coincideFecha = true;
 
-            if (periodo == 1)
-                coincideFecha = fecha.date() == ahora.date();
-            else if (periodo > 1)
-                coincideFecha = fecha >= limite && fecha <= ahora;
+            if (periodo == 1) coincideFecha = fecha.date() == ahora.date();
+            else if (periodo > 1) coincideFecha = fecha >= limite && fecha <= ahora;
 
             const bool visible = coincideTexto && coincideFecha;
             tablaHistorial_->setRowHidden(static_cast<int>(indice), !visible);
-            if (visible)
-                ++visibles;
+            if (visible) ++visibles;
         }
 
         const int filaActual = tablaHistorial_->currentRow();
-        if (filaActual >= 0 && tablaHistorial_->isRowHidden(filaActual))
-            tablaHistorial_->setCurrentCell(-1, -1);
+        if (filaActual >= 0 && tablaHistorial_->isRowHidden(filaActual)) tablaHistorial_->setCurrentCell(-1, -1);
 
         const int cantidad = static_cast<int>(entradas.size());
         const bool filtrosActivos = !consulta.isEmpty() || periodo != 0;
@@ -2110,7 +2106,8 @@ namespace Aplicacion
         else
             etiquetaEstadoHistorial_->setText(
                 T(QStringLiteral("%1 detecciones guardadas localmente. El historial conserva los cambios notificados "
-                                 "por el monitor.")).arg(cantidad));
+                                 "por el monitor."))
+                    .arg(cantidad));
 
         ActualizarAccionesHistorial();
     }

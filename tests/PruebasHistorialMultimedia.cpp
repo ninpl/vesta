@@ -168,20 +168,15 @@ int main(int argc, char* argv[])
 
     const QString rutaBloqueo = temporal.filePath(QStringLiteral("bloqueo-configuracion"));
     QFile bloqueo(rutaBloqueo);
-    correcto &= Comprobar(
-        bloqueo.open(QIODevice::WriteOnly) && bloqueo.write("bloqueo", 7) == 7,
-        "Preparar un archivo que impide crear el directorio de configuración"
-    );
+    correcto &= Comprobar(bloqueo.open(QIODevice::WriteOnly) && bloqueo.write("bloqueo", 7) == 7,
+                          "Preparar un archivo que impide crear el directorio de configuración");
     bloqueo.close();
-    Base::Configuracion configuracionBloqueada(
-        QDir(rutaBloqueo).filePath(QStringLiteral("configuracion.ini")));
+    Base::Configuracion configuracionBloqueada(QDir(rutaBloqueo).filePath(QStringLiteral("configuracion.ini")));
     Multimedia::HistorialMultimedia historialBloqueado(configuracionBloqueada);
     correcto &= Comprobar(
         !historialBloqueado.Registrar(QStringLiteral("VLC"), QStringLiteral("Frieren"), fecha, &error) &&
-            historialBloqueado.Entradas().isEmpty() &&
-            error.contains(QStringLiteral("Tampoco se pudo restaurar")),
-        "Informar del fallo al guardar y también al restaurar la configuración anterior"
-    );
+            historialBloqueado.Entradas().isEmpty() && error.contains(QStringLiteral("Tampoco se pudo restaurar")),
+        "Informar del fallo al guardar y también al restaurar la configuración anterior");
 
     return correcto ? 0 : 1;
 }

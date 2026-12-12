@@ -211,8 +211,8 @@ namespace Multimedia
         {
             *error = errorGuardado;
             if (!restauracionCorrecta)
-                *error += QStringLiteral(" Tampoco se pudo restaurar la configuración anterior: %1")
-                    .arg(errorRestauracion);
+                *error +=
+                    QStringLiteral(" Tampoco se pudo restaurar la configuración anterior: %1").arg(errorRestauracion);
         }
         return false;
     }
