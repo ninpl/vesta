@@ -3,14 +3,14 @@
 #include <QAbstractItemView>
 #include <QCheckBox>
 #include <QComboBox>
-#include <QDialogButtonBox>
 #include <QDesktopServices>
-#include <QFrame>
+#include <QDialogButtonBox>
 #include <QFormLayout>
+#include <QFrame>
 #include <QGroupBox>
+#include <QHBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
-#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -20,12 +20,12 @@
 #include <QScrollArea>
 #include <QSpinBox>
 #include <QStackedWidget>
-#include <QTreeWidget>
-#include <QTreeWidgetItem>
 #include <QTableWidget>
 #include <QTableWidgetItem>
-#include <QVBoxLayout>
+#include <QTreeWidget>
+#include <QTreeWidgetItem>
 #include <QUrl>
+#include <QVBoxLayout>
 
 #include "Base/Configuracion.h"
 #include "Localizacion.h"
@@ -215,9 +215,9 @@ namespace
             intervalo->setSuffix(QStringLiteral(" s"));
             intervalo->setEnabled(true);
             QObject::connect(deteccion,
-                    &QCheckBox::toggled,
-                    intervalo,
-                    [intervalo](const bool activada) { intervalo->setEnabled(activada); });
+                             &QCheckBox::toggled,
+                             intervalo,
+                             [intervalo](const bool activada) { intervalo->setEnabled(activada); });
             formulario->addRow(T(QStringLiteral("Intervalo de consulta:")), intervalo);
             auto* demora=new QSpinBox(grupo);
             demora->setObjectName(QStringLiteral("RetrasoActualizacion"));
