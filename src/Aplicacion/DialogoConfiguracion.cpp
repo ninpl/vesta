@@ -202,14 +202,21 @@ namespace
         {
             auto* grupo = new QGroupBox(T(QStringLiteral("Detección multimedia")), contenedor);
             auto* formulario=new QFormLayout(grupo);
-            formulario->addRow(CrearOpcion(
-                QStringLiteral("Activar detección de reproductores"), QStringLiteral("DeteccionActivada"), grupo));
+            auto* deteccion = CrearOpcion(
+                QStringLiteral("Activar detección de reproductores"), QStringLiteral("DeteccionActivada"), grupo);
+            deteccion->setEnabled(true);
+            deteccion->setChecked(true);
+            formulario->addRow(deteccion);
             auto* intervalo=new QSpinBox(grupo);
             intervalo->setObjectName(QStringLiteral("IntervaloDeteccion"));
             intervalo->setRange(1,60);
             intervalo->setValue(2);
             intervalo->setSuffix(QStringLiteral(" s"));
-            intervalo->setEnabled(false);
+            intervalo->setEnabled(true);
+            connect(deteccion, &QCheckBox::toggled, intervalo, [intervalo](const bool activada)
+            {
+                intervalo->setEnabled(activada);
+            });
             formulario->addRow(T(QStringLiteral("Intervalo de consulta:")), intervalo);
             auto* demora=new QSpinBox(grupo);
             demora->setObjectName(QStringLiteral("RetrasoActualizacion"));
@@ -501,10 +508,14 @@ namespace
 
 namespace Aplicacion
 {
-    DialogoConfiguracion::DialogoConfiguracion(Base::Configuracion& configuracion, QWidget* padre)
+    DialogoConfiguracion::DialogoConfiguracion(
+        Base::Configuracion& configuracion,
+        QWidget* padre,
+        std::function<void()> aplicarConfiguracionMonitor)
         : QDialog(padre)
         , configuracion_(configuracion)
         , clienteAniList_(configuracion)
+        , _aplicarConfiguracionMonitor(aplicarConfiguracionMonitor)
     {
         setObjectName(QStringLiteral("DialogoConfiguracion"));
         setWindowTitle(T(QStringLiteral("Configuración de Vesta")));
@@ -677,6 +688,15 @@ namespace Aplicacion
         estadoAniList_ = findChild<QLabel*>(QStringLiteral("EstadoCuentaAniList"));
         esquemaColor_ = findChild<QComboBox*>(QStringLiteral("EsquemaColor"));
         idiomaInterfaz_ = findChild<QComboBox*>(QStringLiteral("IdiomaInterfaz"));
+        _deteccionActivada = findChild<QCheckBox*>(QStringLiteral("DeteccionActivada"));
+        _intervaloDeteccion = findChild<QSpinBox*>(QStringLiteral("IntervaloDeteccion"));
+
+        if (_deteccionActivada)
+            _deteccionActivada->setChecked(configuracion_.Obtener(
+                QStringLiteral("Multimedia/DeteccionActivada"), true).toBool());
+        if (_intervaloDeteccion)
+            _intervaloDeteccion->setValue(configuracion_.Obtener(
+                QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 2).toInt());
 
         if (esquemaColor_)
             esquemaColor_->setCurrentIndex(esquemaColor_->findData(
@@ -813,6 +833,12 @@ namespace Aplicacion
         const QString idiomaAnterior = Localizacion::Idioma();
         configuracion_.Establecer(QStringLiteral("Aplicacion/EsquemaColor"), esquema);
         configuracion_.Establecer(QStringLiteral("Aplicacion/Idioma"), idioma);
+        configuracion_.Establecer(
+            QStringLiteral("Multimedia/DeteccionActivada"),
+            _deteccionActivada ? _deteccionActivada->isChecked() : true);
+        configuracion_.Establecer(
+            QStringLiteral("Multimedia/IntervaloConsultaSegundos"),
+            _intervaloDeteccion ? _intervaloDeteccion->value() : 2);
         if (!configuracion_.Sincronizar(&error))
         {
             QMessageBox::warning(this,
@@ -822,7 +848,9 @@ namespace Aplicacion
         }
 
         Tema::Aplicar(esquema);
-        if (!Localizacion::Aplicar(idioma))
+        const bool idiomaAplicado = Localizacion::Aplicar(idioma);
+        if (_aplicarConfiguracionMonitor) _aplicarConfiguracionMonitor();
+        if (!idiomaAplicado)
         {
             if (estado_) estado_->setText(T(QStringLiteral("No se pudo cargar el idioma seleccionado.")));
             return false;

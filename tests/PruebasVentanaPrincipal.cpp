@@ -102,6 +102,15 @@ int main(int argc, char* argv[])
     video.close();
 
     Base::Configuracion configuracion(temporal.filePath(QStringLiteral("configuracion.ini")));
+    configuracion.Establecer(QStringLiteral("Multimedia/DeteccionActivada"), false);
+    configuracion.Establecer(QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 5);
+    QString errorConfiguracion;
+    if (!configuracion.Sincronizar(&errorConfiguracion))
+    {
+        std::fprintf(stderr, "[ERROR] No se pudo preparar la configuración: %s\n",
+                     qPrintable(errorConfiguracion));
+        return 1;
+    }
     bool correcto = true;
     Multimedia::HistorialMultimedia historialPruebas(configuracion);
     const QDateTime fechaActual = QDateTime::currentDateTime();
@@ -182,6 +191,8 @@ int main(int argc, char* argv[])
         auto* accionSincronizar = ventana.findChild<QAction*>(QStringLiteral("AccionSincronizarMenu"));
         auto* resumen = ventana.findChild<QLabel*>(QStringLiteral("ResumenBiblioteca"));
         auto* estadoBiblioteca = ventana.findChild<QLabel*>(QStringLiteral("EstadoBiblioteca"));
+        auto* aplicacionMonitor = ventana.findChild<QLabel*>(QStringLiteral("AplicacionMultimedia"));
+        auto* estadoMonitor = ventana.findChild<QLabel*>(QStringLiteral("EstadoMultimedia"));
         auto* tablaHistorial = ventana.findChild<QTableWidget*>(QStringLiteral("TablaHistorial"));
         auto* filtroTextoHistorial = ventana.findChild<QLineEdit*>(QStringLiteral("FiltroTextoHistorial"));
         auto* filtroPeriodoHistorial = ventana.findChild<QComboBox*>(QStringLiteral("FiltroPeriodoHistorial"));
@@ -217,6 +228,10 @@ int main(int argc, char* argv[])
             accionSincronizar && !sincronizar->isEnabled() && !accionSincronizar->isEnabled() &&
             resumen && estadoBiblioteca,
             "Crear las acciones de sincronización de AniList y mantenerlas desactivadas sin una cuenta conectada");
+        correcto &= Comprobar(
+            aplicacionMonitor && aplicacionMonitor->text() == QStringLiteral("Detección desactivada") &&
+                estadoMonitor && estadoMonitor->text() == QStringLiteral("Monitor detenido"),
+            "Respetar la preferencia persistida y mostrar el monitor detenido sin detección activa");
         auto* accionCarpeta = menuPrincipal && menuPrincipal->menu()
                                   ? menuPrincipal->menu()->findChild<QAction*>(QStringLiteral("AccionAgregarCarpeta"))
                                   : nullptr;

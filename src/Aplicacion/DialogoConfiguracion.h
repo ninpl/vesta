@@ -1,14 +1,19 @@
 #pragma once
 
+#include <functional>
+
 #include <QDialog>
-#include "Anime/ClienteAniList.h"
 #include <QString>
 #include <QStringList>
 
+#include "Anime/ClienteAniList.h"
+
+class QCheckBox;
 class QComboBox;
 class QLabel;
 class QLineEdit;
 class QPushButton;
+class QSpinBox;
 class QStackedWidget;
 class QTreeWidget;
 class QTreeWidgetItem;
@@ -21,7 +26,14 @@ namespace Aplicacion
     class DialogoConfiguracion final : public QDialog
     {
     public:
-        explicit DialogoConfiguracion(Base::Configuracion& configuracion, QWidget* padre = nullptr);
+        /// <summary>
+        /// Crea el diálogo y aplica los cambios del monitor cuando las preferencias se guardan.
+        /// </summary>
+        explicit DialogoConfiguracion(
+            Base::Configuracion& configuracion,
+            QWidget* padre = nullptr,
+            std::function<void()> aplicarConfiguracionMonitor = {}
+        );
 
     private:
         [[nodiscard]] QWidget* CrearPagina(
@@ -43,6 +55,12 @@ namespace Aplicacion
 
         Base::Configuracion& configuracion_;
         Anime::ClienteAniList clienteAniList_;
+        /// <summary>Callback del propietario para aplicar las preferencias del monitor multimedia.</summary>
+        std::function<void()> _aplicarConfiguracionMonitor{};
+        /// <summary>Indica si Vesta debe supervisar las aplicaciones multimedia compatibles.</summary>
+        QCheckBox* _deteccionActivada{};
+        /// <summary>Frecuencia de consulta del monitor, expresada en segundos.</summary>
+        QSpinBox* _intervaloDeteccion{};
         QComboBox* esquemaColor_{};
         QComboBox* idiomaInterfaz_{};
         QLineEdit* identificadorAniList_{};

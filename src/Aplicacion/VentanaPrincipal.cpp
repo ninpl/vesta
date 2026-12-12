@@ -689,7 +689,7 @@ namespace Aplicacion
         connect(busquedaGlobal_, &QLineEdit::returnPressed, this, &VentanaPrincipal::BuscarAnimeAniList);
         connect(ajustes, &QPushButton::clicked, this, [this]()
         {
-            DialogoConfiguracion dialogo(configuracion_, this);
+            DialogoConfiguracion dialogo(configuracion_, this, [this]() { AplicarConfiguracionMonitor(); });
             dialogo.exec();
             ActualizarEstadoSincronizacion();
         });
@@ -771,7 +771,7 @@ namespace Aplicacion
         connect(accionSalir, &QAction::triggered, this, &QWidget::close);
         connect(accionConfiguracionMenu, &QAction::triggered, this, [this]()
         {
-            DialogoConfiguracion dialogo(configuracion_, this);
+            DialogoConfiguracion dialogo(configuracion_, this, [this]() { AplicarConfiguracionMonitor(); });
             dialogo.exec();
             ActualizarEstadoSincronizacion();
         });
@@ -859,11 +859,7 @@ namespace Aplicacion
             });
         ActualizarTablaHistorial();
         ActualizarEstadoSincronizacion();
-        QString error;
-        if (monitor_.Iniciar(2000, &error))
-            statusBar()->showMessage(T(QStringLiteral("Buscando reproductores multimedia...")));
-        else
-            ActualizarError(error);
+        AplicarConfiguracionMonitor();
     }
 
     QTreeWidgetItem* VentanaPrincipal::AgregarNavegacion(
@@ -3613,6 +3609,51 @@ namespace Aplicacion
         etiquetaEstadoReproduccion_->setText(T(QStringLiteral("Detectado")));
         etiquetaContenidoReproduccion_->setText(T(QStringLiteral("%1 · %2")).arg(aplicacion, contenido));
         statusBar()->showMessage(T(QStringLiteral("Reproductor detectado: %1")).arg(aplicacion));
+    }
+
+    void VentanaPrincipal::AplicarConfiguracionMonitor()
+    {
+        const bool activada = configuracion_.Obtener(
+            QStringLiteral("Multimedia/DeteccionActivada"), true).toBool();
+        if (!activada)
+        {
+            monitor_.Detener();
+            ActualizarDeteccionDesactivada();
+            return;
+        }
+
+        const int intervaloSegundos = std::clamp(
+            configuracion_.Obtener(QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 2).toInt(), 1, 60);
+        const int intervaloMs = intervaloSegundos * 1000;
+        if (monitor_.EstaActivo() && monitor_.IntervaloMs() == intervaloMs) return;
+
+        if (monitor_.EstaActivo())
+            monitor_.Detener();
+
+        QString error;
+        if (!monitor_.Iniciar(intervaloMs, &error))
+        {
+            ActualizarError(error);
+            return;
+        }
+
+        ActualizarSinInstancias();
+        statusBar()->showMessage(T(QStringLiteral("Buscando reproductores multimedia...")));
+    }
+
+    void VentanaPrincipal::ActualizarDeteccionDesactivada()
+    {
+        etiquetaAplicacion_->setText(T(QStringLiteral("Detección desactivada")));
+        etiquetaContenido_->setText(T(QStringLiteral("Activa la detección en Configuración para buscar contenido.")));
+        etiquetaEstado_->setText(T(QStringLiteral("Monitor detenido")));
+        etiquetaError_->clear();
+        etiquetaError_->hide();
+        etiquetaResumenActividad_->setText(T(QStringLiteral("Detección desactivada")));
+        etiquetaEstadoResumen_->setText(T(QStringLiteral("Monitor detenido")));
+        etiquetaActividadDashboard_->setText(T(QStringLiteral("Desactivada")));
+        etiquetaEstadoReproduccion_->setText(T(QStringLiteral("Desactivada")));
+        etiquetaContenidoReproduccion_->setText(T(QStringLiteral("Detección desactivada")));
+        statusBar()->showMessage(T(QStringLiteral("Detección desactivada")));
     }
 
     void VentanaPrincipal::ActualizarSinInstancias()

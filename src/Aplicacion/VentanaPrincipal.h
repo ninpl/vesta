@@ -109,6 +109,14 @@ namespace Aplicacion
             const QString& identificadorLocal, bool correcta, const QString& error);
         void ActualizarResumenBiblioteca(const QStringList& directorios);
         void ActualizarInstancia(const QString& aplicacion, const QString& contenido, const QString& errorContenido);
+        /// <summary>
+        /// Aplica las preferencias persistidas de activación e intervalo del monitor multimedia.
+        /// </summary>
+        void AplicarConfiguracionMonitor();
+        /// <summary>
+        /// Actualiza la interfaz cuando el usuario ha desactivado la supervisión multimedia.
+        /// </summary>
+        void ActualizarDeteccionDesactivada();
         void ActualizarSinInstancias();
         void ActualizarError(const QString& error);
 

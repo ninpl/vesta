@@ -252,6 +252,10 @@ Your progress. Your space.</translation></message>
     <message><source>Detección multimedia</source><translation>Media detection</translation></message>
     <message><source>Activar detección de reproductores</source><translation>Enable player detection</translation></message>
     <message><source>Intervalo de consulta:</source><translation>Polling interval:</translation></message>
+    <message><source>Detección desactivada</source><translation>Media detection disabled</translation></message>
+    <message><source>Activa la detección en Configuración para buscar contenido.</source><translation>Enable detection in Settings to look for media content.</translation></message>
+    <message><source>Monitor detenido</source><translation>Monitor stopped</translation></message>
+    <message><source>Desactivada</source><translation>Disabled</translation></message>
     <message><source>Demora antes de actualizar:</source><translation>Delay before updating:</translation></message>
     <message><source>Pausar el retraso cuando el reproductor no esté enfocado</source><translation>Pause the delay when the player is not focused</translation></message>
     <message><source>Ignorar archivos fuera de las carpetas de biblioteca</source><translation>Ignore files outside library folders</translation></message>
