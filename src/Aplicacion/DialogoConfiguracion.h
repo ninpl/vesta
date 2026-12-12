@@ -29,11 +29,9 @@ namespace Aplicacion
         /// <summary>
         /// Crea el diálogo y aplica los cambios del monitor cuando las preferencias se guardan.
         /// </summary>
-        explicit DialogoConfiguracion(
-            Base::Configuracion& configuracion,
-            QWidget* padre = nullptr,
-            std::function<void()> aplicarConfiguracionMonitor = {}
-        );
+        explicit DialogoConfiguracion(Base::Configuracion& configuracion,
+                                      QWidget* padre = nullptr,
+                                      std::function<void()> aplicarConfiguracionMonitor = {});
 
     private:
         [[nodiscard]] QWidget* CrearPagina(

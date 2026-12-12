@@ -213,10 +213,10 @@ namespace
             intervalo->setValue(2);
             intervalo->setSuffix(QStringLiteral(" s"));
             intervalo->setEnabled(true);
-            connect(deteccion, &QCheckBox::toggled, intervalo, [intervalo](const bool activada)
-            {
-                intervalo->setEnabled(activada);
-            });
+            connect(deteccion,
+                    &QCheckBox::toggled,
+                    intervalo,
+                    [intervalo](const bool activada) { intervalo->setEnabled(activada); });
             formulario->addRow(T(QStringLiteral("Intervalo de consulta:")), intervalo);
             auto* demora=new QSpinBox(grupo);
             demora->setObjectName(QStringLiteral("RetrasoActualizacion"));
@@ -508,10 +508,9 @@ namespace
 
 namespace Aplicacion
 {
-    DialogoConfiguracion::DialogoConfiguracion(
-        Base::Configuracion& configuracion,
-        QWidget* padre,
-        std::function<void()> aplicarConfiguracionMonitor)
+    DialogoConfiguracion::DialogoConfiguracion(Base::Configuracion& configuracion,
+                                               QWidget* padre,
+                                               std::function<void()> aplicarConfiguracionMonitor)
         : QDialog(padre)
         , configuracion_(configuracion)
         , clienteAniList_(configuracion)
@@ -692,11 +691,11 @@ namespace Aplicacion
         _intervaloDeteccion = findChild<QSpinBox*>(QStringLiteral("IntervaloDeteccion"));
 
         if (_deteccionActivada)
-            _deteccionActivada->setChecked(configuracion_.Obtener(
-                QStringLiteral("Multimedia/DeteccionActivada"), true).toBool());
+            _deteccionActivada->setChecked(
+                configuracion_.Obtener(QStringLiteral("Multimedia/DeteccionActivada"), true).toBool());
         if (_intervaloDeteccion)
-            _intervaloDeteccion->setValue(configuracion_.Obtener(
-                QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 2).toInt());
+            _intervaloDeteccion->setValue(
+                configuracion_.Obtener(QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 2).toInt());
 
         if (esquemaColor_)
             esquemaColor_->setCurrentIndex(esquemaColor_->findData(
@@ -833,12 +832,10 @@ namespace Aplicacion
         const QString idiomaAnterior = Localizacion::Idioma();
         configuracion_.Establecer(QStringLiteral("Aplicacion/EsquemaColor"), esquema);
         configuracion_.Establecer(QStringLiteral("Aplicacion/Idioma"), idioma);
-        configuracion_.Establecer(
-            QStringLiteral("Multimedia/DeteccionActivada"),
-            _deteccionActivada ? _deteccionActivada->isChecked() : true);
-        configuracion_.Establecer(
-            QStringLiteral("Multimedia/IntervaloConsultaSegundos"),
-            _intervaloDeteccion ? _intervaloDeteccion->value() : 2);
+        configuracion_.Establecer(QStringLiteral("Multimedia/DeteccionActivada"),
+                                  _deteccionActivada ? _deteccionActivada->isChecked() : true);
+        configuracion_.Establecer(QStringLiteral("Multimedia/IntervaloConsultaSegundos"),
+                                  _intervaloDeteccion ? _intervaloDeteccion->value() : 2);
         if (!configuracion_.Sincronizar(&error))
         {
             QMessageBox::warning(this,

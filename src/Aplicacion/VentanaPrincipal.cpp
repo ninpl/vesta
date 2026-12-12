@@ -687,12 +687,15 @@ namespace Aplicacion
         connect(botonAtras_, &QPushButton::clicked, this, &VentanaPrincipal::IrAtras);
         connect(botonAdelante_, &QPushButton::clicked, this, &VentanaPrincipal::IrAdelante);
         connect(busquedaGlobal_, &QLineEdit::returnPressed, this, &VentanaPrincipal::BuscarAnimeAniList);
-        connect(ajustes, &QPushButton::clicked, this, [this]()
-        {
-            DialogoConfiguracion dialogo(configuracion_, this, [this]() { AplicarConfiguracionMonitor(); });
-            dialogo.exec();
-            ActualizarEstadoSincronizacion();
-        });
+        connect(ajustes,
+                &QPushButton::clicked,
+                this,
+                [this]()
+                {
+                    DialogoConfiguracion dialogo(configuracion_, this, [this]() { AplicarConfiguracionMonitor(); });
+                    dialogo.exec();
+                    ActualizarEstadoSincronizacion();
+                });
         connect(botonSincronizarAniList_, &QPushButton::clicked,
             this, &VentanaPrincipal::SincronizarListaAniList);
         connect(accionSincronizarAniList_, &QAction::triggered,
@@ -769,12 +772,15 @@ namespace Aplicacion
                     else QMessageBox::warning(this, T(QStringLiteral("Biblioteca")), error);
                 });
         connect(accionSalir, &QAction::triggered, this, &QWidget::close);
-        connect(accionConfiguracionMenu, &QAction::triggered, this, [this]()
-        {
-            DialogoConfiguracion dialogo(configuracion_, this, [this]() { AplicarConfiguracionMonitor(); });
-            dialogo.exec();
-            ActualizarEstadoSincronizacion();
-        });
+        connect(accionConfiguracionMenu,
+                &QAction::triggered,
+                this,
+                [this]()
+                {
+                    DialogoConfiguracion dialogo(configuracion_, this, [this]() { AplicarConfiguracionMonitor(); });
+                    dialogo.exec();
+                    ActualizarEstadoSincronizacion();
+                });
         connect(_accionPerfilMenu_, &QAction::triggered, this, [this]() { CambiarPagina(Perfil); });
         connect(_botonPerfil_, &QPushButton::clicked, this, [this]() { CambiarPagina(Perfil); });
         connect(accionAcercaDe,
@@ -3613,8 +3619,7 @@ namespace Aplicacion
 
     void VentanaPrincipal::AplicarConfiguracionMonitor()
     {
-        const bool activada = configuracion_.Obtener(
-            QStringLiteral("Multimedia/DeteccionActivada"), true).toBool();
+        const bool activada = configuracion_.Obtener(QStringLiteral("Multimedia/DeteccionActivada"), true).toBool();
         if (!activada)
         {
             monitor_.Detener();
@@ -3627,8 +3632,7 @@ namespace Aplicacion
         const int intervaloMs = intervaloSegundos * 1000;
         if (monitor_.EstaActivo() && monitor_.IntervaloMs() == intervaloMs) return;
 
-        if (monitor_.EstaActivo())
-            monitor_.Detener();
+        if (monitor_.EstaActivo()) monitor_.Detener();
 
         QString error;
         if (!monitor_.Iniciar(intervaloMs, &error))

@@ -38,18 +38,15 @@ int main(int argc, char* argv[])
         return 1;
     Base::Configuracion configuracion(temporal.filePath(QStringLiteral("configuracion.ini")));
     int aplicacionesMonitor = 0;
-    Aplicacion::DialogoConfiguracion dialogo(configuracion, nullptr, [&aplicacionesMonitor]()
-    {
-        ++aplicacionesMonitor;
-    });
+    Aplicacion::DialogoConfiguracion dialogo(
+        configuracion, nullptr, [&aplicacionesMonitor]() { ++aplicacionesMonitor; });
     auto* categorias = dialogo.findChild<QTreeWidget*>(QStringLiteral("CategoriasConfiguracion"));
     auto* paginas = dialogo.findChild<QStackedWidget*>(QStringLiteral("PaginasConfiguracion"));
     auto* opciones = dialogo.findChild<QTableWidget*>(QStringLiteral("OpcionesAvanzadas"));
     bool correcto = true;
     correcto &= Comprobar(categorias && paginas, "Crear navegación y páginas de configuración");
-    correcto &= Comprobar(
-        paginas && paginas->count() == 13,
-        "Crear las trece páginas de configuración, incluidos los marcadores pendientes");
+    correcto &= Comprobar(paginas && paginas->count() == 13,
+                          "Crear las trece páginas de configuración, incluidos los marcadores pendientes");
     correcto &= Comprobar(dialogo.findChild<QComboBox*>(QStringLiteral("ServicioPredeterminado")) &&
                               dialogo.findChild<QLineEdit*>(QStringLiteral("UsuarioAniList")) &&
                               dialogo.findChild<QLineEdit*>(QStringLiteral("IdentificadorAplicacionAniList")) &&
@@ -75,18 +72,17 @@ int main(int argc, char* argv[])
     auto* esquema = dialogo.findChild<QComboBox*>(QStringLiteral("EsquemaColor"));
     auto* idioma = dialogo.findChild<QComboBox*>(QStringLiteral("IdiomaInterfaz"));
     correcto &= Comprobar(autorizar && !autorizar->isEnabled() && desconectar && !desconectar->isEnabled() &&
-        identificador && deteccion && deteccion->isEnabled() && deteccion->isChecked() &&
-        intervaloDeteccion && intervaloDeteccion->isEnabled() && intervaloDeteccion->value() == 2 &&
-        limpiar && !limpiar->isEnabled(),
-        "Habilitar detección multimedia y mantener pendientes las opciones sin implementar");
+                              identificador && deteccion && deteccion->isEnabled() && deteccion->isChecked() &&
+                              intervaloDeteccion && intervaloDeteccion->isEnabled() &&
+                              intervaloDeteccion->value() == 2 && limpiar && !limpiar->isEnabled(),
+                          "Habilitar detección multimedia y mantener pendientes las opciones sin implementar");
     if (deteccion && intervaloDeteccion)
     {
         deteccion->setChecked(false);
-        correcto &= Comprobar(!intervaloDeteccion->isEnabled(),
-            "Deshabilitar el intervalo cuando se desactiva la detección");
+        correcto &=
+            Comprobar(!intervaloDeteccion->isEnabled(), "Deshabilitar el intervalo cuando se desactiva la detección");
         deteccion->setChecked(true);
-        correcto &= Comprobar(intervaloDeteccion->isEnabled(),
-            "Habilitar el intervalo cuando se activa la detección");
+        correcto &= Comprobar(intervaloDeteccion->isEnabled(), "Habilitar el intervalo cuando se activa la detección");
         intervaloDeteccion->setValue(5);
     }
     if (identificador && autorizar)
@@ -103,11 +99,11 @@ int main(int argc, char* argv[])
             configuracion.Obtener(QStringLiteral("Cuentas/AniList/IdentificadorAplicacion")).toString() ==
                 QStringLiteral("98765"),
             "Persistir el ID de aplicación de AniList");
-        correcto &= Comprobar(
-            configuracion.Obtener(QStringLiteral("Multimedia/DeteccionActivada"), false).toBool() &&
-                configuracion.Obtener(QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 0).toInt() == 5 &&
-                aplicacionesMonitor == 1,
-            "Persistir y aplicar el intervalo del monitor desde el botón Aplicar");
+        correcto &= Comprobar(configuracion.Obtener(QStringLiteral("Multimedia/DeteccionActivada"), false).toBool() &&
+                                  configuracion.Obtener(QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 0).toInt() ==
+                                      5 &&
+                                  aplicacionesMonitor == 1,
+                              "Persistir y aplicar el intervalo del monitor desde el botón Aplicar");
         correcto &= Comprobar(
             configuracion.Obtener(QStringLiteral("Aplicacion/EsquemaColor")).toString() == QStringLiteral("oscuro") &&
                 configuracion.Obtener(QStringLiteral("Aplicacion/Idioma")).toString() == QStringLiteral("en"),
@@ -179,14 +175,16 @@ int main(int argc, char* argv[])
                 Aplicacion::Localizacion::Texto(QStringLiteral("Reglas para localizar contenido compartido.")) ==
                     QStringLiteral("Rules for locating shared content."),
             "Traducir los textos visibles de historial, perfil y Torrents");
-        correcto &= Comprobar(
-            Aplicacion::Localizacion::Texto(QStringLiteral("Detección desactivada")) ==
-                QStringLiteral("Media detection disabled") &&
-                Aplicacion::Localizacion::Texto(QStringLiteral("Activa la detección en Configuración para buscar contenido.")) ==
-                    QStringLiteral("Enable detection in Settings to look for media content.") &&
-                Aplicacion::Localizacion::Texto(QStringLiteral("Monitor detenido")) == QStringLiteral("Monitor stopped") &&
-                Aplicacion::Localizacion::Texto(QStringLiteral("Desactivada")) == QStringLiteral("Disabled"),
-            "Traducir los estados de activación del monitor multimedia");
+        correcto &=
+            Comprobar(Aplicacion::Localizacion::Texto(QStringLiteral("Detección desactivada")) ==
+                              QStringLiteral("Media detection disabled") &&
+                          Aplicacion::Localizacion::Texto(
+                              QStringLiteral("Activa la detección en Configuración para buscar contenido.")) ==
+                              QStringLiteral("Enable detection in Settings to look for media content.") &&
+                          Aplicacion::Localizacion::Texto(QStringLiteral("Monitor detenido")) ==
+                              QStringLiteral("Monitor stopped") &&
+                          Aplicacion::Localizacion::Texto(QStringLiteral("Desactivada")) == QStringLiteral("Disabled"),
+                      "Traducir los estados de activación del monitor multimedia");
         correcto &= Comprobar(Aplicacion::Localizacion::Aplicar(QStringLiteral("es")) &&
                                   Aplicacion::Localizacion::Texto(QStringLiteral("Inicio")) == QStringLiteral("Inicio"),
                               "Restaurar el idioma español");
@@ -200,21 +198,17 @@ int main(int argc, char* argv[])
                     configuracion.Obtener(QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 0).toInt() == 5 &&
                     aplicacionesMonitor == 2,
                 "Persistir la desactivación del monitor y notificar el segundo cambio aplicado");
-            correcto &= Comprobar(
-                Aplicacion::Localizacion::Aplicar(QStringLiteral("es")),
-                "Restaurar el idioma español tras aplicar la desactivación del monitor");
+            correcto &= Comprobar(Aplicacion::Localizacion::Aplicar(QStringLiteral("es")),
+                                  "Restaurar el idioma español tras aplicar la desactivación del monitor");
         }
     }
     {
         Aplicacion::DialogoConfiguracion restaurado(configuracion);
-        const auto* deteccionRestaurada =
-            restaurado.findChild<QCheckBox*>(QStringLiteral("DeteccionActivada"));
-        const auto* intervaloRestaurado =
-            restaurado.findChild<QSpinBox*>(QStringLiteral("IntervaloDeteccion"));
-        correcto &= Comprobar(
-            deteccionRestaurada && !deteccionRestaurada->isChecked() && intervaloRestaurado &&
-                !intervaloRestaurado->isEnabled() && intervaloRestaurado->value() == 5,
-            "Recuperar la detección desactivada y el intervalo guardado al reabrir configuración");
+        const auto* deteccionRestaurada = restaurado.findChild<QCheckBox*>(QStringLiteral("DeteccionActivada"));
+        const auto* intervaloRestaurado = restaurado.findChild<QSpinBox*>(QStringLiteral("IntervaloDeteccion"));
+        correcto &= Comprobar(deteccionRestaurada && !deteccionRestaurada->isChecked() && intervaloRestaurado &&
+                                  !intervaloRestaurado->isEnabled() && intervaloRestaurado->value() == 5,
+                              "Recuperar la detección desactivada y el intervalo guardado al reabrir configuración");
     }
     correcto &= Comprobar(esquema && esquema->isEnabled() && idioma && idioma->isEnabled(),
                           "Habilitar la selección de tema e idioma de la interfaz");
