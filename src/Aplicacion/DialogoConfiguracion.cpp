@@ -15,6 +15,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMessageBox>
+#include <QObject>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSpinBox>
@@ -213,7 +214,7 @@ namespace
             intervalo->setValue(2);
             intervalo->setSuffix(QStringLiteral(" s"));
             intervalo->setEnabled(true);
-            connect(deteccion,
+            QObject::connect(deteccion,
                     &QCheckBox::toggled,
                     intervalo,
                     [intervalo](const bool activada) { intervalo->setEnabled(activada); });
