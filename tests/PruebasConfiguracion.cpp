@@ -99,11 +99,11 @@ int main(int argc, char* argv[])
             configuracion.Obtener(QStringLiteral("Cuentas/AniList/IdentificadorAplicacion")).toString() ==
                 QStringLiteral("98765"),
             "Persistir el ID de aplicación de AniList");
-        correcto &= Comprobar(configuracion.Obtener(QStringLiteral("Multimedia/DeteccionActivada"), false).toBool() &&
-                                  configuracion.Obtener(QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 0).toInt() ==
-                                      5 &&
-                                  aplicacionesMonitor == 1,
-                              "Persistir y aplicar el intervalo del monitor desde el botón Aplicar");
+        correcto &= Comprobar(
+            configuracion.Obtener(QStringLiteral("Multimedia/DeteccionActivada"), false).toBool() &&
+                configuracion.Obtener(QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 0).toInt() == 5 &&
+                aplicacionesMonitor == 1,
+            "Persistir y aplicar el intervalo del monitor desde el botón Aplicar");
         correcto &= Comprobar(
             configuracion.Obtener(QStringLiteral("Aplicacion/EsquemaColor")).toString() == QStringLiteral("oscuro") &&
                 configuracion.Obtener(QStringLiteral("Aplicacion/Idioma")).toString() == QStringLiteral("en"),
