@@ -60,6 +60,15 @@ namespace Multimedia
 
         [[nodiscard]] int IntervaloMs() const noexcept;
 
+        /// <summary>
+        /// Establece los reproductores que el detector debe omitir en el siguiente sondeo.
+        /// Si cambia la lista, invalida la consulta preparada para reconstruirla al iniciar.
+        /// </summary>
+        void EstablecerPerfilesDesactivados(const QStringList& nombres);
+
+        /// <summary>Devuelve los nombres de perfil excluidos actualmente.</summary>
+        [[nodiscard]] const QStringList& PerfilesDesactivados() const noexcept;
+
     signals:
         /// <summary>
         /// Publica cambios en reproductor, contenido, error o identidad de la instancia.
@@ -96,11 +105,13 @@ namespace Multimedia
         DeteccionMultimedia detector_;
         SeguimientoMultimedia seguimiento_;
         std::shared_ptr<FuncionConsultaMonitorMultimedia> funcionConsulta_;
+        QStringList _perfilesDesactivados;
         quint64 generacion_{};
         int intervaloMs_{};
         bool activo_{};
         bool consultaPendiente_{};
         bool sinInstanciasNotificado_{};
+        bool _consultaPersonalizada{};
         QString ultimoError_;
         QString ultimaAplicacion_;
         QString ultimoContenido_;

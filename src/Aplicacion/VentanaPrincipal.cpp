@@ -3630,9 +3630,13 @@ namespace Aplicacion
         const int intervaloSegundos = std::clamp(
             configuracion_.Obtener(QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 2).toInt(), 1, 60);
         const int intervaloMs = intervaloSegundos * 1000;
-        if (monitor_.EstaActivo() && monitor_.IntervaloMs() == intervaloMs) return;
+        const QStringList perfilesDesactivados =
+            configuracion_.Obtener(QStringLiteral("Multimedia/PerfilesDesactivados")).toStringList();
+        const bool cambiaronPerfiles = perfilesDesactivados != monitor_.PerfilesDesactivados();
+        if (monitor_.EstaActivo() && monitor_.IntervaloMs() == intervaloMs && !cambiaronPerfiles) return;
 
         if (monitor_.EstaActivo()) monitor_.Detener();
+        monitor_.EstablecerPerfilesDesactivados(perfilesDesactivados);
 
         QString error;
         if (!monitor_.Iniciar(intervaloMs, &error))

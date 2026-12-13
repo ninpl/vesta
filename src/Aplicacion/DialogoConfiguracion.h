@@ -59,6 +59,7 @@ namespace Aplicacion
         QCheckBox* _deteccionActivada{};
         /// <summary>Frecuencia de consulta del monitor, expresada en segundos.</summary>
         QSpinBox* _intervaloDeteccion{};
+        QListWidget* _listaReproductores{};
         QComboBox* esquemaColor_{};
         QComboBox* idiomaInterfaz_{};
         QLineEdit* identificadorAniList_{};

@@ -414,6 +414,7 @@ namespace Multimedia
 
         struct ContextoEnumeracion
         {
+            const DeteccionMultimedia& detector;
             const QVector<PerfilMultimedia>& perfiles;
             ResultadoDeteccionMultimedia& resultado;
         };
@@ -481,7 +482,8 @@ namespace Multimedia
 
             for (const PerfilMultimedia& perfil : contexto.perfiles)
             {
-                if (!DeteccionMultimedia::Coincide(perfil, ejecutable, claseVentana))
+                if (contexto.detector.EstaPerfilDesactivado(perfil.nombre) ||
+                    !DeteccionMultimedia::Coincide(perfil, ejecutable, claseVentana))
                     continue;
 
                 contexto.resultado.instancias.push_back({
@@ -845,7 +847,7 @@ namespace Multimedia
 
 #ifdef Q_OS_WIN
         resultado.soportado = true;
-        ContextoEnumeracion contexto{perfiles_, resultado};
+        ContextoEnumeracion contexto{*this, perfiles_, resultado};
         ::SetLastError(ERROR_SUCCESS);
 
         if (!::EnumWindows(EnumerarVentana, reinterpret_cast<LPARAM>(&contexto)))
@@ -1386,5 +1388,21 @@ namespace Multimedia
     const QVector<PerfilMultimedia>& DeteccionMultimedia::Perfiles() const noexcept
     {
         return perfiles_;
+    }
+
+    void DeteccionMultimedia::EstablecerPerfilesDesactivados(const QStringList& nombres)
+    {
+        _perfilesDesactivados.clear();
+        for (const QString& nombre : nombres)
+        {
+            const QString clave = nombre.trimmed().toCaseFolded();
+            if (!clave.isEmpty())
+                _perfilesDesactivados.insert(clave);
+        }
+    }
+
+    bool DeteccionMultimedia::EstaPerfilDesactivado(const QString& nombre) const
+    {
+        return _perfilesDesactivados.contains(nombre.trimmed().toCaseFolded());
     }
 }

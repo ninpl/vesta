@@ -5,6 +5,7 @@
 #include <memory>
 #include <utility>
 
+#include <QSet>
 #include <QtConcurrentRun>
 
 namespace Multimedia
@@ -30,9 +31,12 @@ namespace Multimedia
         : QObject(padre)
     {
         if (funcionConsulta)
+        {
             funcionConsulta_ = std::make_shared<FuncionConsultaMonitorMultimedia>(
                 std::move(funcionConsulta)
             );
+            _consultaPersonalizada = true;
+        }
 
         connect(&temporizador_, &QTimer::timeout, this, &MonitorMultimedia::Consultar);
         connect(
@@ -145,6 +149,35 @@ namespace Multimedia
     int MonitorMultimedia::IntervaloMs() const noexcept
     {
         return intervaloMs_;
+    }
+
+    void MonitorMultimedia::EstablecerPerfilesDesactivados(const QStringList& nombres)
+    {
+        QStringList normalizados;
+        QSet<QString> vistos;
+        for (const QString& nombre : nombres)
+        {
+            const QString limpio = nombre.trimmed();
+            const QString clave = limpio.toCaseFolded();
+            if (clave.isEmpty() || vistos.contains(clave))
+                continue;
+
+            vistos.insert(clave);
+            normalizados.push_back(limpio);
+        }
+
+        if (_perfilesDesactivados == normalizados)
+            return;
+
+        _perfilesDesactivados = std::move(normalizados);
+        detector_.EstablecerPerfilesDesactivados(_perfilesDesactivados);
+        if (!_consultaPersonalizada)
+            funcionConsulta_.reset();
+    }
+
+    const QStringList& MonitorMultimedia::PerfilesDesactivados() const noexcept
+    {
+        return _perfilesDesactivados;
     }
 
     void MonitorMultimedia::Consultar()

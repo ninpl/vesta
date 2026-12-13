@@ -556,5 +556,7 @@ Your progress. Your space.</translation></message>
     <message><source>Quitar detección</source><translation>Remove detection</translation></message>
     <message><source>¿Quieres quitar «%1» del historial?</source><translation>Do you want to remove “%1” from history?</translation></message>
     <message><source>Detección eliminada del historial.</source><translation>Detection removed from history.</translation></message>
+    <message><source>Desmarca los reproductores que Vesta no debe detectar.</source><translation>Uncheck the media players Vesta should not detect.</translation></message>
+    <message><source>No se pudo cargar el catálogo de reproductores: %1</source><translation>Could not load the media player catalogue: %1</translation></message>
 </context>
 </TS>

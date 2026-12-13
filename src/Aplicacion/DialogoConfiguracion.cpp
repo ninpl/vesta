@@ -14,6 +14,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QListWidgetItem>
 #include <QMessageBox>
 #include <QObject>
 #include <QPushButton>
@@ -29,6 +30,7 @@
 
 #include "Base/Configuracion.h"
 #include "Localizacion.h"
+#include "Multimedia/DeteccionMultimedia.h"
 #include "Tema.h"
 
 namespace
@@ -245,11 +247,32 @@ namespace
             auto* layoutGrupo=new QVBoxLayout(grupo);
             auto* lista=new QListWidget(grupo);
             lista->setObjectName(QStringLiteral("ListaReproductoresConfiguracion"));
+            lista->setSelectionMode(QAbstractItemView::NoSelection);
             lista->setAlternatingRowColors(true);
-            lista->setMinimumHeight(160);
-            lista->setEnabled(false);
+            lista->setMinimumHeight(190);
+
+            Multimedia::DeteccionMultimedia detector;
+            const auto carga = detector.CargarDesdeRecurso();
+            if (carga.correcto)
+            {
+                for (const Multimedia::PerfilMultimedia& perfil : detector.Perfiles())
+                {
+                    if (perfil.tipo != Multimedia::TipoAplicacionMultimedia::Reproductor)
+                        continue;
+
+                    auto* elemento = new QListWidgetItem(perfil.nombre, lista);
+                    elemento->setFlags(elemento->flags() | Qt::ItemIsUserCheckable);
+                    elemento->setCheckState(Qt::Checked);
+                }
+            }
+            lista->setEnabled(carga.correcto && lista->count() > 0);
+
             auto* estado = new QLabel(
-                T(QStringLiteral("La detección utiliza el catálogo de reproductores integrado en Vesta.")), grupo);
+                carga.correcto
+                    ? T(QStringLiteral("Desmarca los reproductores que Vesta no debe detectar."))
+                    : T(QStringLiteral("No se pudo cargar el catálogo de reproductores: %1")).arg(carga.error),
+                grupo);
+            estado->setObjectName(QStringLiteral("EstadoCatalogoReproductores"));
             estado->setWordWrap(true);
             layoutGrupo->addWidget(lista);
             layoutGrupo->addWidget(estado);
@@ -690,6 +713,21 @@ namespace Aplicacion
         idiomaInterfaz_ = findChild<QComboBox*>(QStringLiteral("IdiomaInterfaz"));
         _deteccionActivada = findChild<QCheckBox*>(QStringLiteral("DeteccionActivada"));
         _intervaloDeteccion = findChild<QSpinBox*>(QStringLiteral("IntervaloDeteccion"));
+        _listaReproductores = findChild<QListWidget*>(QStringLiteral("ListaReproductoresConfiguracion"));
+
+        if (_listaReproductores)
+        {
+            const QStringList perfilesDesactivados =
+                configuracion_.Obtener(QStringLiteral("Multimedia/PerfilesDesactivados")).toStringList();
+            for (int indice = 0; indice < _listaReproductores->count(); ++indice)
+            {
+                auto* elemento = _listaReproductores->item(indice);
+                elemento->setCheckState(
+                    perfilesDesactivados.contains(elemento->text(), Qt::CaseInsensitive)
+                        ? Qt::Unchecked
+                        : Qt::Checked);
+            }
+        }
 
         if (_deteccionActivada)
             _deteccionActivada->setChecked(
@@ -837,6 +875,24 @@ namespace Aplicacion
                                   _deteccionActivada ? _deteccionActivada->isChecked() : true);
         configuracion_.Establecer(QStringLiteral("Multimedia/IntervaloConsultaSegundos"),
                                   _intervaloDeteccion ? _intervaloDeteccion->value() : 2);
+        if (_listaReproductores && _listaReproductores->isEnabled())
+        {
+            QStringList perfilesDesactivados =
+                configuracion_.Obtener(QStringLiteral("Multimedia/PerfilesDesactivados")).toStringList();
+            for (int indice = 0; indice < _listaReproductores->count(); ++indice)
+            {
+                const auto* elemento = _listaReproductores->item(indice);
+                for (int existente = perfilesDesactivados.size() - 1; existente >= 0; --existente)
+                {
+                    if (QString::compare(perfilesDesactivados.at(existente), elemento->text(),
+                                         Qt::CaseInsensitive) == 0)
+                        perfilesDesactivados.removeAt(existente);
+                }
+                if (elemento->checkState() == Qt::Unchecked)
+                    perfilesDesactivados.push_back(elemento->text());
+            }
+            configuracion_.Establecer(QStringLiteral("Multimedia/PerfilesDesactivados"), perfilesDesactivados);
+        }
         if (!configuracion_.Sincronizar(&error))
         {
             QMessageBox::warning(this,

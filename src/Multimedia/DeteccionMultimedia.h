@@ -4,6 +4,7 @@
 #include <QString>
 #include <QStringList>
 #include <QRegularExpression>
+#include <QSet>
 #include <QtGlobal>
 #include <QVector>
 
@@ -240,8 +241,20 @@ namespace Multimedia
 
         [[nodiscard]] const QVector<PerfilMultimedia>& Perfiles() const noexcept;
 
+        /// <summary>
+        /// Establece los perfiles que deben excluirse de la enumeración de ventanas.
+        /// Los nombres se comparan sin distinguir mayúsculas y minúsculas.
+        /// </summary>
+        void EstablecerPerfilesDesactivados(const QStringList& nombres);
+
+        /// <summary>
+        /// Indica si el perfil indicado está excluido de la detección.
+        /// </summary>
+        [[nodiscard]] bool EstaPerfilDesactivado(const QString& nombre) const;
+
     private:
         QVector<PerfilMultimedia> perfiles_;
+        QSet<QString> _perfilesDesactivados;
     };
 
     enum class CambioSeguimientoMultimedia : unsigned char

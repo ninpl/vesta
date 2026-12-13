@@ -768,5 +768,18 @@ int main()
         "Extraer titulo mediante formato personalizado"
     );
 
+    detector.EstablecerPerfilesDesactivados(
+        {QStringLiteral("  REPRODUCTOR DE PRUEBA "), QStringLiteral("reproductor de prueba")});
+    correcto &= Comprobar(
+        detector.EstaPerfilDesactivado(QStringLiteral("Reproductor de prueba")) &&
+            detector.EstaPerfilDesactivado(QStringLiteral(" REPRODUCTOR DE PRUEBA")),
+        "Excluir perfiles sin distinguir mayúsculas, espacios ni duplicados"
+    );
+    detector.EstablecerPerfilesDesactivados({});
+    correcto &= Comprobar(
+        !detector.EstaPerfilDesactivado(QStringLiteral("Reproductor de prueba")),
+        "Restaurar un perfil a la detección"
+    );
+
     return correcto ? 0 : 1;
 }
