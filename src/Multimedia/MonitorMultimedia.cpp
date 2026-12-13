@@ -159,20 +159,17 @@ namespace Multimedia
         {
             const QString limpio = nombre.trimmed();
             const QString clave = limpio.toCaseFolded();
-            if (clave.isEmpty() || vistos.contains(clave))
-                continue;
+            if (clave.isEmpty() || vistos.contains(clave)) continue;
 
             vistos.insert(clave);
             normalizados.push_back(limpio);
         }
 
-        if (_perfilesDesactivados == normalizados)
-            return;
+        if (_perfilesDesactivados == normalizados) return;
 
         _perfilesDesactivados = std::move(normalizados);
         detector_.EstablecerPerfilesDesactivados(_perfilesDesactivados);
-        if (!_consultaPersonalizada)
-            funcionConsulta_.reset();
+        if (!_consultaPersonalizada) funcionConsulta_.reset();
     }
 
     const QStringList& MonitorMultimedia::PerfilesDesactivados() const noexcept

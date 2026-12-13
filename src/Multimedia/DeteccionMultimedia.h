@@ -1,12 +1,12 @@
 #pragma once
 
 #include <QByteArray>
-#include <QString>
-#include <QStringList>
 #include <QRegularExpression>
 #include <QSet>
-#include <QtGlobal>
+#include <QString>
+#include <QStringList>
 #include <QVector>
+#include <QtGlobal>
 
 #include "Texto/AnalizadorNombres.h"
 

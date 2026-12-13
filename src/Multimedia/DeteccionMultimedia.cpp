@@ -1396,8 +1396,7 @@ namespace Multimedia
         for (const QString& nombre : nombres)
         {
             const QString clave = nombre.trimmed().toCaseFolded();
-            if (!clave.isEmpty())
-                _perfilesDesactivados.insert(clave);
+            if (!clave.isEmpty()) _perfilesDesactivados.insert(clave);
         }
     }
 

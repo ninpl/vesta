@@ -14,7 +14,6 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
-#include <QListWidgetItem>
 #include <QMessageBox>
 #include <QObject>
 #include <QPushButton>
@@ -257,8 +256,7 @@ namespace
             {
                 for (const Multimedia::PerfilMultimedia& perfil : detector.Perfiles())
                 {
-                    if (perfil.tipo != Multimedia::TipoAplicacionMultimedia::Reproductor)
-                        continue;
+                    if (perfil.tipo != Multimedia::TipoAplicacionMultimedia::Reproductor) continue;
 
                     auto* elemento = new QListWidgetItem(perfil.nombre, lista);
                     elemento->setFlags(elemento->flags() | Qt::ItemIsUserCheckable);
@@ -723,9 +721,7 @@ namespace Aplicacion
             {
                 auto* elemento = _listaReproductores->item(indice);
                 elemento->setCheckState(
-                    perfilesDesactivados.contains(elemento->text(), Qt::CaseInsensitive)
-                        ? Qt::Unchecked
-                        : Qt::Checked);
+                    perfilesDesactivados.contains(elemento->text(), Qt::CaseInsensitive) ? Qt::Unchecked : Qt::Checked);
             }
         }
 
@@ -884,12 +880,11 @@ namespace Aplicacion
                 const auto* elemento = _listaReproductores->item(indice);
                 for (int existente = perfilesDesactivados.size() - 1; existente >= 0; --existente)
                 {
-                    if (QString::compare(perfilesDesactivados.at(existente), elemento->text(),
-                                         Qt::CaseInsensitive) == 0)
+                    if (QString::compare(perfilesDesactivados.at(existente), elemento->text(), Qt::CaseInsensitive) ==
+                        0)
                         perfilesDesactivados.removeAt(existente);
                 }
-                if (elemento->checkState() == Qt::Unchecked)
-                    perfilesDesactivados.push_back(elemento->text());
+                if (elemento->checkState() == Qt::Unchecked) perfilesDesactivados.push_back(elemento->text());
             }
             configuracion_.Establecer(QStringLiteral("Multimedia/PerfilesDesactivados"), perfilesDesactivados);
         }

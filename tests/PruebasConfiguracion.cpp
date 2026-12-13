@@ -7,7 +7,6 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
-#include <QListWidgetItem>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QStackedWidget>
@@ -41,8 +40,7 @@ int main(int argc, char* argv[])
     configuracion.Establecer(QStringLiteral("Multimedia/PerfilesDesactivados"),
                              QStringList{QStringLiteral("Microsoft Edge")});
     QString errorInicial;
-    if (!configuracion.Sincronizar(&errorInicial))
-        return 1;
+    if (!configuracion.Sincronizar(&errorInicial)) return 1;
     int aplicacionesMonitor = 0;
     Aplicacion::DialogoConfiguracion dialogo(
         configuracion, nullptr, [&aplicacionesMonitor]() { ++aplicacionesMonitor; });
@@ -78,13 +76,12 @@ int main(int argc, char* argv[])
     auto* limpiar = dialogo.findChild<QPushButton*>(QStringLiteral("LimpiarCache"));
     auto* esquema = dialogo.findChild<QComboBox*>(QStringLiteral("EsquemaColor"));
     auto* idioma = dialogo.findChild<QComboBox*>(QStringLiteral("IdiomaInterfaz"));
-    correcto &= Comprobar(autorizar && !autorizar->isEnabled() && desconectar && !desconectar->isEnabled() &&
-                              identificador && deteccion && deteccion->isEnabled() && deteccion->isChecked() &&
-                              intervaloDeteccion && intervaloDeteccion->isEnabled() &&
-                              intervaloDeteccion->value() == 2 && listaReproductores &&
-                              listaReproductores->isEnabled() && listaReproductores->count() == 35 &&
-                              limpiar && !limpiar->isEnabled(),
-                          "Habilitar detección y configurar los 35 reproductores del catálogo");
+    correcto &= Comprobar(
+        autorizar && !autorizar->isEnabled() && desconectar && !desconectar->isEnabled() && identificador &&
+            deteccion && deteccion->isEnabled() && deteccion->isChecked() && intervaloDeteccion &&
+            intervaloDeteccion->isEnabled() && intervaloDeteccion->value() == 2 && listaReproductores &&
+            listaReproductores->isEnabled() && listaReproductores->count() == 35 && limpiar && !limpiar->isEnabled(),
+        "Habilitar detección y configurar los 35 reproductores del catálogo");
     QListWidgetItem* reproductorVlc = nullptr;
     if (listaReproductores)
     {
@@ -94,8 +91,7 @@ int main(int argc, char* argv[])
     }
     correcto &= Comprobar(reproductorVlc && reproductorVlc->checkState() == Qt::Checked,
                           "Activar todos los reproductores por defecto");
-    if (reproductorVlc)
-        reproductorVlc->setCheckState(Qt::Unchecked);
+    if (reproductorVlc) reproductorVlc->setCheckState(Qt::Unchecked);
 
     if (deteccion && intervaloDeteccion)
     {
@@ -122,11 +118,10 @@ int main(int argc, char* argv[])
             "Persistir el ID de aplicación de AniList");
         const QStringList perfilesDesactivados =
             configuracion.Obtener(QStringLiteral("Multimedia/PerfilesDesactivados")).toStringList();
-        correcto &= Comprobar(
-            perfilesDesactivados.contains(QStringLiteral("VLC media player")) &&
-                perfilesDesactivados.contains(QStringLiteral("Microsoft Edge")) &&
-                perfilesDesactivados.size() == 2,
-            "Persistir el reproductor desactivado sin borrar exclusiones de navegadores");
+        correcto &= Comprobar(perfilesDesactivados.contains(QStringLiteral("VLC media player")) &&
+                                  perfilesDesactivados.contains(QStringLiteral("Microsoft Edge")) &&
+                                  perfilesDesactivados.size() == 2,
+                              "Persistir el reproductor desactivado sin borrar exclusiones de navegadores");
         correcto &= Comprobar(
             configuracion.Obtener(QStringLiteral("Multimedia/DeteccionActivada"), false).toBool() &&
                 configuracion.Obtener(QStringLiteral("Multimedia/IntervaloConsultaSegundos"), 0).toInt() == 5 &&
@@ -237,8 +232,8 @@ int main(int argc, char* argv[])
         const auto* listaRestaurada =
             restaurado.findChild<QListWidget*>(QStringLiteral("ListaReproductoresConfiguracion"));
         const auto elementosVlc = listaRestaurada
-            ? listaRestaurada->findItems(QStringLiteral("VLC media player"), Qt::MatchExactly)
-            : QList<QListWidgetItem*>{};
+                                      ? listaRestaurada->findItems(QStringLiteral("VLC media player"), Qt::MatchExactly)
+                                      : QList<QListWidgetItem*>{};
         correcto &= Comprobar(deteccionRestaurada && !deteccionRestaurada->isChecked() && intervaloRestaurado &&
                                   !intervaloRestaurado->isEnabled() && intervaloRestaurado->value() == 5,
                               "Recuperar la detección desactivada y el intervalo guardado al reabrir configuración");
