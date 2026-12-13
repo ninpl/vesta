@@ -534,6 +534,10 @@ if(BUILD_TESTING)
         src/Anime/ClienteAniList.h
         src/Base/Configuracion.cpp
         src/Base/Configuracion.h
+        src/Multimedia/DeteccionMultimedia.cpp
+        src/Multimedia/DeteccionMultimedia.h
+        src/Texto/AnalizadorNombres.cpp
+        src/Texto/AnalizadorNombres.h
     )
 
     target_include_directories(PruebasConfiguracion PRIVATE
@@ -547,6 +551,10 @@ if(BUILD_TESTING)
         Qt6::Svg
         Qt6::Widgets
     )
+
+    if(WIN32)
+        target_link_libraries(PruebasConfiguracion PRIVATE user32 uiautomationcore ole32 oleaut32)
+    endif()
 
     target_compile_features(PruebasConfiguracion PRIVATE cxx_std_23)
 
